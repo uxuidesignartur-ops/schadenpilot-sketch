@@ -853,6 +853,7 @@ html.real .s2-call{top:calc(env(safe-area-inset-top,0px) + 20px)}
 .stepl span.saved{color:#3D7A4A;font-weight:600}
 .btn:disabled{background:#E6E6E6;color:#5E5E5E}
 .ta textarea::placeholder,.inp::placeholder{color:#767676}
+.panel,.pn-fab,html.real .pn-fab{display:none!important}
 </style>
 </head>
 <body>
@@ -2378,7 +2379,7 @@ document.addEventListener('click',e=>{
  if(on('data-sheetclose')||on('data-leave'))$('#phone').querySelectorAll('.tip').forEach(x=>x.remove());
  if(on('data-leave')){U.cam=null;U.sheet='leave';render();return;}
  if(on('data-lvkeep')){const tg=S.toggles,en=S.entry;stopCode();S=freshState(en,tg);resetU();topReset=true;render();setHash('start');toast('Saved as a draft. You’ll find it in My claims.',3200);return;}
- if(on('data-lvdel')){tipAbove(on('data-lvdel'),'Not part of this prototype');return;}
+ if(on('data-lvdel')){const tg=S.toggles,en=S.entry;stopCode();S=freshState(en,{...tg,danger:false});resetU();topReset=true;render();setHash('start');toast('Draft deleted');return;}
  /* Photos (p15–p20) — the same cards and sheet are used on Open items */
  if((el=on('data-phadd'))){U.phSlot=el.dataset.phadd;U.sheet='photo';render();setHash(current());return;}
  if(on('data-phcam')){U.cam=U.phSlot;U.sheet=null;render();setHash(current());return;}
