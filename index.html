@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schadenpilot accident sketch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, product-grade mobile UI, review notes in plain words
+   IDEA: a phone running the real step, next to a reviewer's notebook
+   PICTURE: the live phone prototype itself
+   COLOUR and TYPE: app greys and black, amber for "please check", Inter
+   LAYOUT: phone left, review rail right; rail stacks on top below 900px */
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:#E4E5E7;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#000;-webkit-font-smoothing:antialiased}
+body{overflow-x:clip}
+button,input,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #2F6FDB;outline-offset:2px}
+.page{display:flex;gap:40px;align-items:flex-start;justify-content:center;padding:32px 24px 48px;min-height:100vh}
+.device{flex:0 0 auto;padding:12px;background:#111;border-radius:56px;box-shadow:0 30px 70px rgba(0,0,0,.22);position:sticky;top:24px}
+.screen{width:390px;height:844px;border-radius:44px;overflow:hidden;background:#FBFBFB;position:relative;display:flex;flex-direction:column}
+/* rail */
+.rail{flex:1 1 0;max-width:470px;display:flex;flex-direction:column;gap:14px}
+.rail .card{background:#fff;border:1px solid #DADBDD;border-radius:16px;padding:16px}
+.rail h1{font-size:24px;line-height:1.15;font-weight:700}
+.rail .lead{font-size:14px;color:rgba(0,0,0,.6);margin-top:6px;line-height:1.45}
+.rail h3{font-size:13px;font-weight:600;color:rgba(0,0,0,.6);margin-bottom:10px}
+.scen{display:grid;gap:6px}
+.scen button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #E4E4E4;background:#fff;border-radius:12px;padding:8px 10px;min-height:44px;font-size:14px}
+.scen button b{font-weight:600}
+.scen button span.s{color:rgba(0,0,0,.6);font-size:13px}
+.scen button .k{flex:0 0 26px;height:26px;border-radius:50%;background:#F1F1F1;display:grid;place-items:center;font-weight:700;font-size:13px}
+.scen button.on{border-color:#1F1F1F;box-shadow:inset 0 0 0 1px #1F1F1F}
+.scen button.on .k{background:#1F1F1F;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid #D6D6D6;background:#fff;border-radius:999px;padding:0 12px;min-height:36px;font-size:13px;font-weight:500}
+.chips button.on{background:#1F1F1F;color:#fff;border-color:#1F1F1F}
+blockquote{font-size:15px;line-height:1.5;border-left:3px solid #1F1F1F;padding:2px 0 2px 12px}
+.sample{font-size:13px;color:rgba(0,0,0,.6);margin-top:10px}
+.note-title{font-weight:600;font-size:15px;margin-bottom:4px}
+.note{font-size:14px;line-height:1.5;color:rgba(0,0,0,.75)}
+/* phone chrome */
+.status{height:47px;flex:0 0 47px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-weight:600;font-size:16px}
+.status .r{display:flex;gap:6px;align-items:center}
+.header{flex:0 0 60px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.header h2{font-size:16px;font-weight:600}
+.hbtn{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #ECECEC;display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#body{flex:1;display:flex;flex-direction:column;min-height:0}
+.scroll{position:relative;flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.pad{padding:4px 16px 20px}
+.footer{padding:10px 16px 6px;background:#FBFBFB;border-top:1px solid #EFEFEF}
+.home{height:22px;flex:0 0 22px;display:grid;place-items:center;background:#FBFBFB}
+.home i{width:134px;height:5px;border-radius:3px;background:#000}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:12px;font-weight:700;font-size:16px;border:0}
+.btn-p{background:#1F1F1F;color:#fff}
+.btn-p:disabled{background:#BDBDBD;cursor:default}
+.btn-s{background:#fff;border:1px solid #D6D6D6;color:#000}
+.link{display:block;width:100%;min-height:44px;background:none;border:0;font-weight:700;font-size:15px;text-align:center}
+.ai{display:inline-flex;align-items:center;gap:5px;background:#000;color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:5px 10px 5px 8px}
+.title{font-size:24px;line-height:1.2;font-weight:700;margin-top:10px}
+.sub{font-size:15px;line-height:1.45;color:rgba(0,0,0,.6);margin-top:6px}
+.card{background:#fff;border:1px solid #E4E4E4;border-radius:16px}
+.panel{background:#F1F1F1;border-radius:14px}
+/* map */
+.mapwrap{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid #E4E4E4;background:#fff}
+#map{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.ov-tl{position:absolute;top:8px;left:8px}
+.ov-tr{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.rbtn{width:44px;height:44px;border-radius:50%;background:#fff;border:0;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.rbtn:disabled{opacity:.4;cursor:default}
+.pbtn{height:44px;border-radius:22px;background:#fff;border:0;display:flex;align-items:center;gap:6px;padding:0 14px 0 11px;font-weight:600;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.pbtn.on{background:#1F1F1F;color:#fff}
+.ov-b{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.banner{background:#1F1F1F;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.banner span{flex:1}
+.banner button{background:none;border:0;color:#fff;font-weight:700;font-size:14px;min-height:44px;padding:0 10px;text-decoration:underline}
+.scrub{background:rgba(255,255,255,.95);border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 12px;height:44px;box-shadow:0 1px 4px rgba(0,0,0,.15);font-size:13px;color:rgba(0,0,0,.6)}
+.scrub input{flex:1;accent-color:#1F1F1F;height:44px}
+.seg{display:flex;background:#F1F1F1;border-radius:12px;padding:3px;margin-top:10px}
+.seg button{flex:1;min-height:44px;border:0;background:none;border-radius:10px;font-weight:600;font-size:14px;color:rgba(0,0,0,.6)}
+.seg button.on{background:#fff;color:#000;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.toolbar{margin-top:10px;background:#fff;border:1px solid #E4E4E4;border-radius:14px;padding:8px}
+.tb-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tb-row .grow{flex:1}
+.tb-txt{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;flex:1;padding-left:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #D6D6D6;background:#fff;font-weight:600;font-size:14px}
+.chip.dark{background:#1F1F1F;border-color:#1F1F1F;color:#fff}
+.chip.danger{color:#B42318}
+.hint{font-size:13px;color:rgba(0,0,0,.6);padding:6px 4px 2px}
+.lb{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#000;color:#fff;font-size:12px;font-weight:700;flex:0 0 24px}
+/* description */
+.desc{margin-top:12px;padding:12px 14px}
+.desc .h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:rgba(0,0,0,.6)}
+.desc p{font-size:14px;line-height:1.45;margin-top:4px}
+.desc p.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.desc button{background:none;border:0;font-weight:700;font-size:13px;min-height:32px;padding:0 2px}
+/* checks */
+.checks{margin-top:12px;background:#FFF6E8;border:1px solid #F0C98A;border-radius:14px;padding:12px;color:#8A5200;transition:opacity .5s}
+.checks .pill{display:inline-flex;align-items:center;gap:6px;background:#FCE6C2;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}
+.checks .it{padding:10px 0 2px;border-top:1px solid #F3D9AE;margin-top:10px}
+.checks .it:first-of-type{border-top:0;margin-top:4px}
+.checks .it p{font-size:14px;line-height:1.4}
+.checks .it p button{background:none;border:0;font:inherit;color:inherit;font-weight:700;text-align:left;padding:0;text-decoration:underline;text-underline-offset:2px}
+.checks .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.checks .acts button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #F0C98A;background:#fff;color:#8A5200;font-weight:700;font-size:14px}
+.checks .acts button.dark{background:#8A5200;border-color:#8A5200;color:#fff}
+.checks.ok{background:#E9F5EC;border-color:#A9D5B5;color:#1D6B38}
+.checks.ok .pill{background:#CFEAD7}
+.checks.fade{opacity:0}
+/* legend */
+.sec{font-size:13px;font-weight:600;color:rgba(0,0,0,.6);margin:18px 2px 8px}
+.legend{overflow:hidden}
+.lrow{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;min-height:56px;border-top:1px solid #EFEFEF}
+.lrow:first-child{border-top:0}
+.lrow .sw{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:0 0 30px;border:1px solid rgba(0,0,0,.18)}
+.lrow .tx{flex:1}
+.lrow .tx b{display:block;font-size:15px;font-weight:600}
+.lrow .tx span{display:block;font-size:13px;color:rgba(0,0,0,.6);margin-top:1px}
+.lrow .edit{background:none;border:0;font-weight:700;font-size:14px;min-height:44px;min-width:56px;padding:0 8px}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:#F1F1F1;color:rgba(0,0,0,.6);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px}
+.tag.amber{background:#FCE6C2;color:#8A5200}
+.lrow .tx b .tag{display:inline-block;margin-top:0;font-size:12px}
+.srow{display:flex;align-items:center;gap:12px;padding:6px 12px;min-height:44px;font-size:14px;border-top:1px solid #EFEFEF}
+.srow:first-child{border-top:0}
+.srow .tx{flex:1}
+/* voice */
+.vfield{position:relative;margin-top:8px}
+.vfield textarea{display:block;width:100%;min-height:72px;resize:none;border:1px solid #D6D6D6;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.35;background:#fff}
+.vfield textarea:disabled{background:#F7F7F7;color:rgba(0,0,0,.5)}
+.wave{position:absolute;inset:0;border-radius:12px;background:#fff;border:1px solid #B42318;display:none;align-items:center;gap:12px;padding:0 14px}
+.wave.on{display:flex}
+.wave .bars{display:flex;gap:3px;align-items:center;height:28px}
+.wave .bars i{width:3px;border-radius:2px;background:#B42318;animation:wv 0.9s ease-in-out infinite}
+.wave .bars i:nth-child(2n){animation-delay:.15s}.wave .bars i:nth-child(3n){animation-delay:.3s}.wave .bars i:nth-child(4n){animation-delay:.45s}
+@keyframes wv{0%,100%{height:6px}50%{height:26px}}
+.wave .lt{font-size:15px;line-height:1.3}
+.wave .lt b{display:block;color:#B42318;font-size:13px}
+.vrow{display:flex;gap:8px;margin-top:8px}
+.mic{flex:0 0 48px;width:48px;height:48px;border-radius:50%;border:1px solid #D6D6D6;background:#fff;display:grid;place-items:center}
+.mic.on{background:#B42318;border-color:#B42318;color:#fff;animation:pulse 1.2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.45)}100%{box-shadow:0 0 0 12px rgba(180,35,24,0)}}
+.vrow .btn{flex:1}
+.vstat{font-size:14px;line-height:1.4;margin-top:8px}
+.vstat .proc{display:flex;align-items:center;gap:8px;color:rgba(0,0,0,.6)}
+.msg{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;display:flex;gap:8px;align-items:flex-start}
+.msg.warn{background:#FFF6E8;border:1px solid #F0C98A;color:#8A5200}
+.msg.err{background:#FEF3F2;border:1px solid #F5C2BD;color:#B42318}
+.msg.okk{background:#E9F5EC;border:1px solid #A9D5B5;color:#1D6B38}
+.msg .ic{flex:0 0 auto;margin-top:1px}
+.disc{display:flex;gap:8px;font-size:13px;line-height:1.45;color:rgba(0,0,0,.6);margin-top:16px;padding:12px;background:#F1F1F1;border-radius:14px}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(0,0,0,.15);border-top-color:#1F1F1F;animation:sp .8s linear infinite;flex:0 0 auto}
+.spin.big{width:44px;height:44px;border-width:4px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* loading */
+.loadwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px 60px;text-align:center}
+.loadwrap h1{font-size:22px;font-weight:700;margin-top:22px}
+.loadwrap .sub{max-width:300px}
+.steps{list-style:none;margin-top:26px;text-align:left;width:100%;max-width:290px}
+.steps li{display:flex;align-items:center;gap:12px;min-height:40px;font-size:15px;color:rgba(0,0,0,.4)}
+.steps li .dot{width:24px;height:24px;border-radius:50%;border:1.8px solid #D6D6D6;display:grid;place-items:center;flex:0 0 24px}
+.steps li.doing{color:#000}.steps li.doing .dot{border-color:#1F1F1F}
+.steps li.doing .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:#1F1F1F;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.steps li.done{color:#000}.steps li.done .dot{background:#1D6B38;border-color:#1D6B38;color:#fff}
+/* more */
+.need{list-style:none;margin-top:14px}
+.need li{display:flex;gap:12px;padding:10px 0;border-top:1px solid #EFEFEF}
+.need li:first-child{border-top:0}
+.need li .n{width:24px;height:24px;border-radius:50%;background:#F1F1F1;display:grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 24px}
+.need b{display:block;font-size:15px;font-weight:600}
+.need span{display:block;font-size:13px;color:rgba(0,0,0,.6);margin-top:2px}
+.flabel{font-size:13px;font-weight:600;color:rgba(0,0,0,.6);margin:18px 2px 0}
+.stack{display:grid;gap:8px}
+/* saved */
+.done-col{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:20px}
+.bigcheck{width:76px;height:76px;border-radius:50%;background:#E9F5EC;color:#1D6B38;display:grid;place-items:center}
+.thumb{width:100%;margin-top:20px;overflow:hidden;padding:0}
+.thumb svg{display:block;width:100%;height:auto}
+.thumb .cap{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-size:13px;color:rgba(0,0,0,.6);border-top:1px solid #EFEFEF;text-align:left;gap:8px}
+/* overlays */
+#overlay{position:absolute;inset:0;pointer-events:none;z-index:20}
+#overlay.on{pointer-events:auto}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);animation:fi .2s}
+@keyframes fi{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:8px 20px 28px;max-height:86%;overflow-y:auto;animation:su .25s ease-out}
+@keyframes su{from{transform:translateY(40px);opacity:.4}}
+.grab{width:36px;height:5px;border-radius:3px;background:#D6D6D6;margin:0 auto 14px}
+.sheet h3{font-size:20px;font-weight:700}
+.sheet .sub{margin-top:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.opt{border:1px solid #E4E4E4;background:#fff;border-radius:14px;padding:10px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;font-size:14px;min-height:44px}
+.opt.on{border-color:#1F1F1F;box-shadow:inset 0 0 0 1px #1F1F1F;background:#FAFAFA}
+.opt svg{width:100%;max-width:120px;height:auto}
+.flab{font-size:13px;font-weight:600;color:rgba(0,0,0,.6);margin:16px 0 8px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px;border:1px solid #D6D6D6;border-radius:12px;background:#fff;font-size:14px;font-weight:600}
+.tchip.on{border-color:#1F1F1F;background:#1F1F1F;color:#fff}
+.swatches{display:flex;flex-wrap:wrap;gap:4px}
+.swb{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center}
+.swb i{width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:block}
+.swb.on i{box-shadow:0 0 0 2px #fff,0 0 0 4px #1F1F1F}
+.inp{width:100%;height:48px;border:1px solid #D6D6D6;border-radius:12px;padding:0 14px;font-size:16px;background:#fff}
+.help{font-size:13px;color:rgba(0,0,0,.6);margin-top:6px}
+.switch{position:relative;width:51px;height:31px;flex:0 0 51px;border-radius:16px;background:#D6D6D6;border:0;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.switch.on{background:#1D6B38}.switch.on::after{transform:translateX(20px)}
+.sl{border:1px solid #E4E4E4;border-radius:16px;overflow:hidden}
+.dialog{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:#fff;border-radius:20px;padding:22px 20px 16px;animation:fi .2s}
+.dialog h3{font-size:19px;font-weight:700}
+.dialog p{font-size:15px;color:rgba(0,0,0,.6);margin:6px 0 18px;line-height:1.45}
+.toast{position:absolute;left:16px;right:16px;top:58px;z-index:30;background:#1F1F1F;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:fi .2s}
+.ic{display:inline-block;vertical-align:middle;flex:0 0 auto}
+@media (max-width:900px){
+ .page{flex-direction:column;align-items:center;gap:24px}
+ .rail{order:-1;max-width:414px;width:100%;flex:none}
+ .device{position:relative;top:0}
+}
+@media (max-width:430px){
+ .page{padding:0 0 0;gap:0}
+ .rail{padding:16px;max-width:none}
+ .device{padding:0;background:none;border-radius:0;box-shadow:none;width:100%}
+ .screen{width:100%;height:100svh;border-radius:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="device">
+    <div class="screen" id="phone">
+      <div class="status"><span>9:41</span><span class="r" aria-hidden="true">
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4.5a9.5 9.5 0 0 1 13 0M4 7.3a6 6 0 0 1 8 0"/><circle cx="8" cy="10" r="1.2" fill="#000" stroke="none"/></svg>
+        <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="2"/><rect x="24" y="4" width="1.5" height="4" rx=".7" opacity=".4"/></svg>
+      </span></div>
+      <div class="header">
+        <button class="hbtn" data-act="back" aria-label="Back" id="hBack"></button>
+        <h2>Accident sketch</h2>
+        <button class="hbtn" data-act="close" aria-label="Close" id="hClose"></button>
+      </div>
+      <div id="body"></div>
+      <div class="home"><i></i></div>
+      <div id="overlay"></div>
+      <div id="toastHost"></div>
+    </div>
+  </div>
+  <aside class="rail" aria-label="Review rail">
+    <div class="card">
+      <h1>Accident sketch · review</h1>
+      <p class="lead">Clickable prototype of the Schadenpilot motor-claim step. Use the phone like a client would, or jump straight to any state.</p>
+    </div>
+    <div class="card"><h3>Scenario</h3><div class="scen" id="scenList"></div></div>
+    <div class="card"><h3>Jump to state</h3><div class="chips" id="chips"></div></div>
+    <div class="card"><h3>What the client told us</h3><blockquote id="railDesc"></blockquote><p class="sample">Sample data: descriptions, places and AI results are made up for this prototype.</p></div>
+    <div class="card"><h3>Why it works this way</h3><div class="note-title" id="noteTitle"></div><p class="note" id="railNote"></p></div>
+  </aside>
+</div>
+
+<script>
+{
+/* ---------- icons ---------- */
+const I={
+ back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ play:'<path d="M8 5.5v13l10.5-6.5z"/>',undo:'<path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/>',
+ redo:'<path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 0 0 0 10h3"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ sign:'<path d="M12 3l8.5 8.5L12 20 3.5 11.5z"/><path d="M12 20v2"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+ sparkle:'<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 16v4M16.5 18h4"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ draw:'<path d="M3.5 18.5c3-6 6 1.5 9-4s4.5-7 8-9"/><circle cx="3.5" cy="18.5" r="1.4"/>',trash:'<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/>',alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.3"/>',
+ star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+ rotate:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/>',
+ cloudoff:'<path d="M7 18h10a4 4 0 0 0 1.2-7.8A6 6 0 0 0 7.5 8.2 4.9 4.9 0 0 0 7 18z"/><path d="M3 3l18 18"/>',
+ user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',quote:'<path d="M5 6h14v10H9l-4 3z"/>'
+};
+const ic=(n,s=20,sw=1.8)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#hBack').innerHTML=ic('back',22);$('#hClose').innerHTML=ic('close',22);
+
+/* ---------- geometry helpers ---------- */
+const C=[175,175],R=Math.PI/180;
+const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/R;
+const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const cl=p=>[clamp(Math.round(p[0]),8,342),clamp(Math.round(p[1]),8,342)];
+const norm=v=>{const l=Math.hypot(v[0],v[1])||1;return[v[0]/l,v[1]/l]};
+const axis=v=>Math.abs(v[0])>=Math.abs(v[1])?[Math.sign(v[0])||1,0]:[0,Math.sign(v[1])||1];
+const pv=(...t)=>t.reduce((a,[v,k])=>[a[0]+v[0]*k,a[1]+v[1]*k],[0,0]);
+const unit=h=>[Math.cos(h*R),Math.sin(h*R)];
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;if(!l)return dist(p,a);const t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l,0,1);return dist(p,[a[0]+t*dx,a[1]+t*dy])}
+function rdp(p,e){if(p.length<3)return p;let m=0,ix=0;for(let i=1;i<p.length-1;i++){const d=segDist(p[i],p[0],p[p.length-1]);if(d>m){m=d;ix=i}}if(m>e){const a=rdp(p.slice(0,ix+1),e),b=rdp(p.slice(ix),e);return a.slice(0,-1).concat(b)}return[p[0],p[p.length-1]]}
+
+/* ---------- data ---------- */
+const COLORS={red:'#D63B3B',black:'#222222',white:'#FFFFFF',silver:'#B9BEC5',blue:'#2F6FDB',green:'#2E9A5B',yellow:'#F2C230',grey:'#8A8F98'};
+const NEUTRAL='#D3D6DA';
+const TYPES={car:{name:'Car',len:26,wid:13},van:{name:'Van / truck',len:38,wid:15},moto:{name:'Motorbike',len:20,wid:7},bike:{name:'Bicycle',len:18,wid:9},scooter:{name:'E-scooter',len:14,wid:8},ped:{name:'Pedestrian',len:14,wid:14},other:{name:'Other',len:18,wid:16}};
+const SIGNS={tl:'Traffic light',stop:'Stop sign',give:'Give-way sign',prio:'Priority road',ped:'Pedestrian crossing'};
+const LOCS={cross:'Hauptstraße / Lindenweg',round:'the roundabout Bahnhofstraße / Am Markt'};
+function U(id,type,color,label,x,y,hd,wps,toStar,extra){return Object.assign({id,type,color,label,x,y,hd,wps:wps||[],toStar:toStar==null?null:toStar,placed:true,unsure:false},extra||{})}
+const crossSigns=()=>[{type:'tl',x:134,y:224,src:'map',key:'W'},{type:'tl',x:136,y:125,src:'map',key:'N'},{type:'tl',x:216,y:126,src:'map',key:'E'},{type:'tl',x:214,y:226,src:'map',key:'S'},{type:'ped',x:104,y:226,src:'map'}];
+const roundSigns=()=>[{type:'give',x:94,y:214,src:'map'},{type:'give',x:212,y:262,src:'map'},{type:'give',x:256,y:136,src:'map'},{type:'give',x:138,y:88,src:'map'}];
+
+const SCENARIOS={
+ A:{name:'Complete description',short:'2 cars · drawn directly',loc:'cross',flow:'draft',
+  desc:'Yesterday at 6 pm I was driving my red VW Golf straight along Hauptstraße. At the crossing with Lindenweg a black BMW came from the right, went straight across and hit my right rear door. Nobody was hurt.',
+  build:()=>({users:[U('A','car','red','VW Golf',40,192,0,[],0),U('B','car','black','BMW',189,330,-90,[],0)],stars:[[188,193]],signs:crossSigns(),mine:'W',lightSaid:null,checks:[]})},
+ B:{name:'Missing detail',short:'1 question · cyclist not placed',loc:'cross',flow:'draft',
+  desc:'Yesterday evening I was driving my red VW Golf along Hauptstraße. At the crossing with Lindenweg a black BMW came from the right and hit my car. A cyclist was waiting at the corner. Nobody was hurt.',
+  build:()=>({users:[U('A','car','red','VW Golf',40,192,0,[],0),U('B','car','black','BMW',189,330,-90,[],0),U('C','bike',null,'Cyclist',0,0,0,[],null,{placed:false})],stars:[[188,193]],signs:crossSigns(),mine:'W',lightSaid:null,
+   checks:[{id:'place:C',kind:'place',uid:'C',text:'Where the cyclist was — you mentioned one, but not where.'}]}),
+  questions:[{uid:'B',text:'Where was the black BMW going? You didn’t mention it, and we don’t want to guess.'}]},
+ C:{name:'Poor description',short:'too vague · asks for more',loc:'cross',flow:'more',
+  desc:'Someone hit my car yesterday on Hauptstraße.',
+  build:()=>({users:[U('A','car',null,'',60,192,0,[],null),U('B','other',null,'Other road user',0,0,0,[],null,{placed:false})],stars:[],signs:crossSigns(),mine:'W',lightSaid:null,
+   checks:[{id:'place:B',kind:'place',uid:'B',text:'The other road user — you said “someone”, but not where.'}]})},
+ D:{name:'Pedestrian',short:'car turning · person on the crossing',loc:'cross',flow:'draft',
+  desc:'I was turning right from Lindenweg into Hauptstraße and touched a pedestrian on the crossing. He was not hurt.',
+  build:()=>({users:[U('A','car',null,'',161,64,90,[[161,126],[148,152]],0),U('B','ped',null,'Pedestrian',113,166,90,[],null)],stars:[[118,160]],signs:crossSigns(),mine:'N',lightSaid:null,checks:[]})},
+ E:{name:'Three vehicles',short:'chain · 2 collision points',loc:'cross',flow:'draft',
+  desc:'I stopped at the red light on Hauptstraße. A white van behind me didn’t stop and pushed me into the silver Audi in front.',
+  build:()=>({users:[U('A','car',null,'',90,192,0,[],1),U('B','van','white','Van',26,192,0,[],0),U('C','car','silver','Audi',122,192,0,[],null)],stars:[[72,192],[106,192]],signs:crossSigns(),mine:'W',lightSaid:'red',checks:[]})},
+ F:{name:'Roundabout',short:'motorbike · give-way signs',loc:'round',flow:'draft',
+  desc:'A motorbike entered the roundabout and hit my left side.',
+  build:()=>({users:[U('A','car',null,'',187,272,-90,[],0,{unsure:true}),U('B','moto',null,'Motorbike',26,187,0,[[100,187],[126,203],[146,222]],0)],stars:[[181,238]],signs:roundSigns(),mine:null,lightSaid:null,
+   checks:[{id:'ok:A',kind:'confirm',uid:'A',text:'Where you were — you didn’t say if you were entering or already in the roundabout.'}]})},
+ G:{name:'AI couldn’t draw',short:'offline · draw it yourself',loc:'cross',flow:'fail',
+  desc:'Yesterday at 6 pm I was driving my red VW Golf straight along Hauptstraße. At the crossing with Lindenweg a black BMW came from the right, went straight across and hit my right rear door. Nobody was hurt.',
+  build:()=>({users:[U('A','car','red','VW Golf',60,192,0,[],null),U('B','car','black','BMW',0,0,0,[],null,{placed:false})],stars:[],signs:crossSigns(),mine:'W',lightSaid:null,
+   checks:[{id:'place:B',kind:'place',uid:'B',text:'Where the BMW was — we couldn’t place it for you.'}]})}
+};
+const ANSWERS={straight:{wps:[],star:[188,193]},left:{wps:[[189,222]],star:[181,187]},right:{wps:[[189,214]],star:[203,194]},unknown:{wps:[],star:[188,193],unsure:true}};
+const STEPS=['Reading your description','Finding the crossing on the map','Placing the road users','Drawing the paths'];
+
+const JUMPS=[['loading','Drawing your sketch…'],['question','One quick question'],['check','Check your sketch'],['checks','Things to check'],['unplaced','Not placed yet → placed'],['more','Tell us a bit more'],['offline','Couldn’t draw (offline)'],['selPath','Selected · with path'],['selStand','Selected · standing'],['wp','Waypoint selected'],['draw','Draw path'],['details','Details sheet'],['signs','Signs sheet'],['vListen','Voice · listening'],['vProc','Voice · processing'],['vChanged','Voice · changed'],['vNot','Voice · not understood'],['amb','Voice · which one?'],['play','Playback'],['close','Leave dialog'],['saved','Sketch saved']];
+const NOTES={
+ loading:['Visible work, clear sources','The checklist shows what the AI does and names the only two sources it uses: the client’s words and the map of the confirmed place. About 3 seconds, then straight on.'],
+ question:['Ask, don’t guess','Only asked when the drawing depends on a missing detail. Mini diagrams are faster than words, and “I don’t know” is always a valid answer. Never more than 2 questions per sketch.'],
+ check:['Review, not drawing','The AI draft is the starting point; the client only checks it. The sketch plays once so the movement is obvious. The original description stays right under the map.'],
+ checks:['Uncertainty is visible','Anything the AI isn’t sure about gets an amber “?” on the map and a one-tap answer in the box. None of it blocks “Looks right”.'],
+ unplaced:['Mentioned, but not located','Road users without a known position wait in the box instead of being guessed. “Place it” drops them at the crossing, already selected with the turn handle and a hint.'],
+ more:['No guessed sketch','A vague description never produces a made-up drawing. The client sees what would help, can add it by voice or text, or draw it themselves, or skip.'],
+ offline:['Failure is not a dead end','If the AI can’t draw, the client lands in the same editor with the known road users. Skip stays available, the broker can ask later.'],
+ selPath:['No tool modes','Tap selects, drag moves. White points reshape the path, “+” handles add a point for swerves and zigzags.'],
+ selStand:['Turn without a menu','Road users without a path get a round turn handle. Moving ones face along their path automatically.'],
+ wp:['Simple removal','Tapping a point selects it; “Remove point” sits where the client’s thumb already is.'],
+ draw:['Finger drawing','The freehand line is simplified to a few points. If it ends near a collision point, it snaps to it.'],
+ details:['Details in one sheet','Type, colour and a free label. The legend opens the same sheet, which is also the accessible alternative to dragging.'],
+ signs:['Only from map data','Signs come from map data and are marked “from map”. Light colours show only when the client said them.'],
+ vListen:['Speak a correction','The mic turns red with a live waveform, so it’s obvious the app is listening.'],
+ vProc:['Short wait, clear state','The field is locked while the sketch updates.'],
+ vChanged:['Every change is reversible','A dark banner names the change and offers Undo. The changed road user glows amber and the sketch replays once.'],
+ vNot:['Helpful failure','When a phrase can’t be matched, the client gets an example of what works and the map stays editable.'],
+ amb:['Ambiguity becomes a question','If “the other car” could mean two road users, the AI asks which one instead of picking.'],
+ play:['See the movement','Play animates every road user to its collision point in about 2 seconds; the slider scrubs through it.'],
+ close:['Nothing is lost','Leaving keeps the draft. No warning language, just a choice.'],
+ saved:['Clear record','The report stores the sketch labelled “AI draft, confirmed by you”, together with the client’s own words.'],
+ skipped:['Skip is always fine','The claim goes on without a sketch. The description is enough for now; the broker can ask later.']
+};
+const SAMPLE_PHRASES=['The BMW came from the left','The BMW swerved before the crossing','My car is blue','There was a cyclist on the right','My light was green','The BMW was turning left'];
+
+/* ---------- state ---------- */
+const S={scen:'A',screen:'loading',d:null,undo:[],redo:[],sel:null,drawing:false,drawPts:null,view:'schematic',signsOn:true,hidden:{},
+ t:0,playing:false,showSlider:false,voice:{state:'idle',msg:'',live:''},banner:null,halo:null,sheet:null,dialog:null,manual:false,offline:false,
+ checksTotal:0,checksState:'',loadStep:0,descOpen:false,hint:null,stateKey:'loading',descOverride:null,timers:[],phraseIx:0,answer:null};
+const later=(f,ms)=>{const id=setTimeout(f,ms);S.timers.push(id);return id};
+const clearTimers=()=>{S.timers.forEach(clearTimeout);S.timers=[];S.playing=false};
+const sc=()=>SCENARIOS[S.scen];
+const desc=()=>S.descOverride||sc().desc;
+const user=id=>S.d.users.find(u=>u.id===id);
+const colOf=u=>u.color?COLORS[u.color]:NEUTRAL;
+const pathCol=u=>(!u.color||['white','silver','yellow'].includes(u.color))?'#5A5F66':COLORS[u.color];
+const txtOn=hex=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>150?'#000':'#fff'};
+function pts(u,d){const p=[[u.x,u.y],...u.wps.map(w=>[w[0],w[1]])];if(u.toStar!=null&&d.stars[u.toStar])p.push(d.stars[u.toStar].slice());return p}
+const moving=(u,d)=>pts(u,d).length>1;
+function posAt(u,d,t){
+ const p=pts(u,d);
+ if(p.length<2)return{x:u.x,y:u.y,hd:u.hd};
+ if(t<=0)return{x:u.x,y:u.y,hd:ang(p[0],p[1])};
+ const segs=[];let L=0;for(let i=0;i<p.length-1;i++){const l=dist(p[i],p[i+1]);segs.push(l);L+=l}
+ let tg=Math.max(0,L-(u.toStar!=null?TYPES[u.type].len*.5:0))*t;
+ for(let i=0;i<segs.length;i++){if(tg<=segs[i]||i===segs.length-1){const f=segs[i]?Math.min(1,tg/segs[i]):0;return{x:p[i][0]+(p[i+1][0]-p[i][0])*f,y:p[i][1]+(p[i+1][1]-p[i][1])*f,hd:ang(p[i],p[i+1])}}tg-=segs[i]}
+}
+const snap=()=>JSON.stringify({users:S.d.users,stars:S.d.stars,signs:S.d.signs,lightSaid:S.d.lightSaid,checks:S.d.checks});
+function pushUndo(){S.undo.push(snap());if(S.undo.length>80)S.undo.shift();S.redo=[]}
+function restore(j){const o=JSON.parse(j);Object.assign(S.d,o);if(S.sel&&!user(S.sel.id||'')&&S.sel.kind!=='star')S.sel=null;if(S.sel&&S.sel.kind==='wp'){const u=user(S.sel.id);if(!u||!u.wps[S.sel.i])S.sel={kind:'user',id:S.sel.id}}if(S.sel&&S.sel.kind==='star'&&!S.d.stars[S.sel.i])S.sel=null}
+function undo(){if(!S.undo.length)return;S.redo.push(snap());restore(S.undo.pop());S.banner=null;S.t=0;refreshAll()}
+function redo(){if(!S.redo.length)return;S.undo.push(snap());restore(S.redo.pop());S.t=0;refreshAll()}
+
+/* ---------- map drawing ---------- */
+function body(u,col){
+ const k='stroke="#1A1A1A" stroke-width="1"';
+ switch(u.type){
+  case'car':return`<rect x="-13" y="-6.5" width="26" height="13" rx="3.5" fill="${col}" ${k}/><rect x="3" y="-5" width="5" height="10" rx="1.6" fill="#1A1A1A" opacity=".55"/><rect x="-10.5" y="-4.5" width="3" height="9" rx="1.2" fill="#1A1A1A" opacity=".4"/>`;
+  case'van':return`<rect x="-19" y="-7.5" width="38" height="15" rx="3" fill="${col}" ${k}/><line x1="8" y1="-7.5" x2="8" y2="7.5" stroke="#1A1A1A" stroke-width=".8"/><rect x="10.5" y="-6" width="5" height="12" rx="1.6" fill="#1A1A1A" opacity=".55"/>`;
+  case'moto':return`<ellipse rx="10" ry="3.4" fill="${col}" ${k}/><line x1="6.5" y1="-5" x2="6.5" y2="5" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"/><circle cx="-1" r="4" fill="#3A3A3A" stroke="#fff" stroke-width=".8"/>`;
+  case'bike':return`<line x1="-9" x2="9" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round"/><line x1="5" y1="-5" x2="5" y2="5" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"/><circle cx="-1" r="4.5" fill="${col}" ${k}/>`;
+  case'scooter':return`<rect x="-6" y="-1.6" width="11" height="3.2" rx="1.6" fill="#1A1A1A"/><line x1="6" y1="-4.5" x2="6" y2="4.5" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"/><circle cx="-1" r="4" fill="${col}" ${k}/>`;
+  case'ped':return`<ellipse rx="4.6" ry="7" fill="${col}" ${k}/><circle cx=".8" r="3.6" fill="#1A1A1A"/>`;
+  default:return`<rect x="-9" y="-8" width="18" height="16" rx="4" fill="${col}" ${k}/><path d="M2.5 -4 L7.5 0 L2.5 4" fill="none" stroke="#1A1A1A" stroke-width="1.4"/>`;
+ }
+}
+function signIcon(s,d){
+ if(s.type==='tl'){const mine=d.lightSaid&&s.key===d.mine;const on={red:0,yellow:1,amber:1,green:2}[d.lightSaid];const c=['#E5322D','#F2B705','#22A55A'];
+  return`<rect x="-4.5" y="-10" width="9" height="20" rx="2.5" fill="#1F1F1F" stroke="#fff" stroke-width="1"/>`+[-5.5,0,5.5].map((y,i)=>`<circle cy="${y}" r="2.3" fill="${mine&&on===i?c[i]:'#6B6B6B'}"/>`).join('')}
+ if(s.type==='stop')return`<polygon points="-3,-7.5 3,-7.5 7.5,-3 7.5,3 3,7.5 -3,7.5 -7.5,3 -7.5,-3" fill="#C62828" stroke="#fff" stroke-width="1.2"/><rect x="-4.5" y="-1" width="9" height="2" fill="#fff"/>`;
+ if(s.type==='give')return`<path d="M-8 -6 L8 -6 L0 8 Z" fill="#fff" stroke="#C62828" stroke-width="2.2" stroke-linejoin="round"/>`;
+ if(s.type==='prio')return`<rect x="-6" y="-6" width="12" height="12" transform="rotate(45)" fill="#F2C230" stroke="#fff" stroke-width="2"/><rect x="-7.5" y="-7.5" width="15" height="15" transform="rotate(45)" fill="none" stroke="#555" stroke-width=".6"/>`;
+ return`<rect x="-7.5" y="-7.5" width="15" height="15" rx="2" fill="#2F6FDB" stroke="#fff" stroke-width="1.2"/><path d="M-5 4.5 L0 -5 L5 4.5Z" fill="#fff"/>`;
+}
+const signSVG=(type,size=24)=>`<svg width="${size}" height="${size}" viewBox="-11 -11 22 22" aria-hidden="true">${signIcon({type},{})}</svg>`;
+function geo(d,sat,uid){
+ const blk=sat?`url(#sat${uid})`:'#E3E9DF',road=sat?'#5A5E63':'#D3D5D8',walk=sat?'#6C706D':'#F0F2EE',dash=sat?'#D8D8D8':'#FFFFFF',tx=sat?'#FFFFFF':'#5B6470';
+ let s=`<defs><pattern id="sat${uid}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#3D4A3B"/><circle cx="4" cy="4" r="2.6" fill="#4B5B46"/><circle cx="12" cy="11" r="3" fill="#33402E"/><rect x="9" y="1" width="5" height="3" fill="#59634F"/><rect x="1" y="11" width="4" height="4" fill="#475341"/></pattern></defs><rect width="350" height="350" fill="${blk}"/>`;
+ const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${dash}" stroke-width="2" stroke-dasharray="10 8"/>`;
+ const W=(x1,y1,x2,y2,w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${dash}" stroke-width="${w}"/>`;
+ const T=(x,y,t,rot)=>`<text ${rot?`transform="translate(${x},${y}) rotate(-90)"`:`x="${x}" y="${y}"`} text-anchor="middle" font-size="12.5" font-weight="600" fill="${tx}" font-family="Inter,sans-serif">${t}</text>`;
+ if(d.loc==='round'){
+  s+=`<rect x="0" y="143" width="350" height="64" fill="${walk}"/><rect x="143" y="0" width="64" height="350" fill="${walk}"/><circle cx="175" cy="175" r="80" fill="${walk}"/>`;
+  s+=`<rect x="0" y="150" width="350" height="50" fill="${road}"/><rect x="150" y="0" width="50" height="350" fill="${road}"/><circle cx="175" cy="175" r="72" fill="${road}"/>`;
+  s+=`<circle cx="175" cy="175" r="31" fill="${sat?'#46593F':'#C9D9C3'}" stroke="${dash}" stroke-width="2"/>`;
+  s+=L(0,175,100,175)+L(250,175,350,175)+L(175,0,175,100)+L(175,250,175,350);
+  ['M103 175V200','M247 150V175','M175 247H200','M150 103H175'].forEach(p=>s+=`<path d="${p}" stroke="${dash}" stroke-width="2.4" stroke-dasharray="4 3"/>`);
+  s+=T(58,137,'Bahnhofstraße')+T(137,300,'Am Markt',1);
+ }else{
+  s+=`<rect x="0" y="133" width="350" height="84" fill="${walk}"/><rect x="140" y="0" width="70" height="350" fill="${walk}"/>`;
+  s+=`<rect x="0" y="140" width="350" height="70" fill="${road}"/><rect x="147" y="0" width="56" height="350" fill="${road}"/>`;
+  s+=L(0,175,95,175)+L(127,175,140,175)+L(210,175,350,175)+L(175,0,175,133)+L(175,217,175,350);
+  s+=W(140,176,140,210)+W(210,140,210,174)+W(147,133,174,133)+W(176,217,203,217);
+  for(let y=143;y<=203;y+=9)s+=`<rect x="99" y="${y}" width="24" height="5" fill="${dash}"/>`;
+  s+=T(62,127,'Hauptstraße')+T(282,229,'Hauptstraße')+T(137,300,'Lindenweg',1);
+ }
+ return s;
+}
+function mapInner(d,o){
+ o=o||{};const sat=(o.view||S.view)==='satellite',uid=o.uid||'m',t=o.t||0,edit=!!o.interactive&&t===0&&!S.playing;
+ let s=geo(d,sat,uid);
+ if(S.signsOn||o.thumb){
+  d.signs.forEach((g,i)=>{if(S.hidden[g.type])return;s+=`<g data-role="${edit?'sign':''}" data-i="${i}" transform="translate(${g.x},${g.y})"${edit?' style="cursor:grab"':''}><circle r="16" fill="transparent"/>${signIcon(g,d)}</g>`});
+  const ml=d.lightSaid&&!S.hidden.tl&&d.signs.find(g=>g.type==='tl'&&g.key===d.mine);
+  if(ml){const txt=`Your light: ${d.lightSaid} (you said)`,w=txt.length*5.6+14,x=clamp(ml.x+8,4,346-w),y=ml.y+14;
+   s+=`<g pointer-events="none"><rect x="${x}" y="${y}" width="${w}" height="18" rx="9" fill="#fff" stroke="#1F1F1F" stroke-width=".8"/><text x="${x+w/2}" y="${y+12.5}" text-anchor="middle" font-size="10.5" font-weight="600" font-family="Inter,sans-serif">${txt}</text></g>`}
+ }
+ const placed=d.users.filter(u=>u.placed);
+ const selU=edit&&S.sel&&(S.sel.kind==='user'||S.sel.kind==='wp')?S.sel.id:null;
+ placed.forEach(u=>{const p=pts(u,d);if(p.length<2)return;
+  const e=p[p.length-1].slice(),pr=p[p.length-2],dv=norm([e[0]-pr[0],e[1]-pr[1]]);
+  if(u.toStar!=null){e[0]-=dv[0]*11;e[1]-=dv[1]*11}
+  const q=[...p.slice(0,-1),e],n=[-dv[1],dv[0]],c=pathCol(u),w=u.id===selU?3:2.2;
+  const a=[e,[e[0]-dv[0]*8+n[0]*4.5,e[1]-dv[1]*8+n[1]*4.5],[e[0]-dv[0]*8-n[0]*4.5,e[1]-dv[1]*8-n[1]*4.5]];
+  s+=`<g pointer-events="none" opacity="${u.id===selU||!selU?1:.6}"><polyline points="${q.map(x=>x.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"/><polygon points="${a.map(x=>x.join(',')).join(' ')}" fill="${c}"/></g>`});
+ d.stars.forEach((st,i)=>{const isS=edit&&S.sel&&S.sel.kind==='star'&&S.sel.i===i;
+  s+=`<g data-role="${edit?'star':''}" data-i="${i}" transform="translate(${st[0]},${st[1]})"${edit?' style="cursor:grab"':''}><circle r="17" fill="transparent"/>${isS?'<circle r="15" fill="none" stroke="#1F1F1F" stroke-width="1.5" stroke-dasharray="4 3"/>':''}<path d="${starPath(10.5,4.6)}" fill="#E5322D" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>`});
+ const P={};
+ placed.forEach(u=>{const p=posAt(u,d,t);P[u.id]=p;const T=TYPES[u.type],r=Math.max(T.len,T.wid)/2+7;
+  if(S.halo===u.id&&!o.thumb)s+=`<circle cx="${p.x}" cy="${p.y}" r="${r+6}" fill="#F5A524" opacity=".3" pointer-events="none"/><circle cx="${p.x}" cy="${p.y}" r="${r+6}" fill="none" stroke="#F5A524" stroke-width="2.5" pointer-events="none"/>`;
+  s+=`<g data-role="${edit?'user':''}" data-id="${u.id}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"${edit?' style="cursor:grab"':''}><circle r="${Math.max(r,18)}" fill="transparent"/><g transform="rotate(${p.hd.toFixed(1)})">${body(u,colOf(u))}</g></g>`;
+  if(u.id===selU)s+=`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="none" stroke="#1F1F1F" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>`});
+ placed.forEach(u=>{const p=P[u.id],T=TYPES[u.type],r=Math.max(T.len,T.wid)/2+5,bx=p.x,by=clamp(p.y-r-4,9,341);
+  s+=`<g transform="translate(${bx},${by})" pointer-events="none"><circle r="7.5" fill="#000" stroke="#fff" stroke-width="1.2"/><text y="3.6" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Inter,sans-serif">${u.id}</text></g>`;
+  if(u.unsure&&!o.thumb)s+=`<g transform="translate(${bx+15},${by})" pointer-events="none"><circle r="7.5" fill="#FCE6C2" stroke="#E0A84E" stroke-width="1.2"/><text y="3.8" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8A5200" font-family="Inter,sans-serif">?</text></g>`});
+ if(selU&&!S.drawing){const u=user(selU);if(u&&u.placed){const p=pts(u,d);
+  if(p.length>1){
+   for(let k=0;k<p.length-1;k++){if(dist(p[k],p[k+1])<34)continue;const m=[(p[k][0]+p[k+1][0])/2,(p[k][1]+p[k+1][1])/2];
+    s+=`<g data-role="plus" data-id="${u.id}" data-i="${k}" transform="translate(${m[0]},${m[1]})" style="cursor:copy"><circle r="15" fill="transparent"/><circle r="7" fill="#fff" stroke="#1F1F1F" stroke-width="1.4"/><path d="M-3.5 0H3.5M0 -3.5V3.5" stroke="#1F1F1F" stroke-width="1.6"/></g>`}
+   u.wps.forEach((w,i)=>{const on=S.sel.kind==='wp'&&S.sel.i===i;
+    s+=`<g data-role="wp" data-id="${u.id}" data-i="${i}" transform="translate(${w[0]},${w[1]})" style="cursor:grab"><circle r="16" fill="transparent"/><circle r="${on?8.5:7}" fill="${on?'#1F1F1F':'#fff'}" stroke="#1F1F1F" stroke-width="1.8"/></g>`});
+  }else{const h=pv([[u.x,u.y],1],[unit(u.hd),34]);
+   s+=`<line x1="${u.x}" y1="${u.y}" x2="${h[0]}" y2="${h[1]}" stroke="#1F1F1F" stroke-width="1.4" pointer-events="none"/><g data-role="rot" data-id="${u.id}" transform="translate(${h[0]},${h[1]})" style="cursor:grab"><circle r="20" fill="transparent"/><circle r="10.5" fill="#fff" stroke="#1F1F1F" stroke-width="1.6"/><g transform="translate(-6.5,-6.5) scale(.54)" fill="none" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round">${I.rotate}</g></g>`}
+ }}
+ if(S.drawPts&&S.drawPts.length>1)s+=`<polyline points="${S.drawPts.map(x=>x.join(',')).join(' ')}" fill="none" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8" pointer-events="none"/>`;
+ s+=`<g transform="translate(24,322)" pointer-events="none"><circle r="17" fill="${sat?'rgba(0,0,0,.5)':'rgba(255,255,255,.9)'}"/><text x="-3" y="5" text-anchor="middle" font-size="13" font-weight="700" fill="${sat?'#fff':'#000'}" font-family="Inter,sans-serif">N</text><path d="M6 6V-6M2.5 -2.5L6 -6l3.5 3.5" fill="none" stroke="${sat?'#fff':'#000'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+ return s;
+}
+function starPath(R1,R2){let p='';for(let i=0;i<10;i++){const r=i%2?R2:R1,a=(i*36-90)*R;p+=(i?'L':'M')+(Math.cos(a)*r).toFixed(2)+' '+(Math.sin(a)*r).toFixed(2)}return p+'Z'}
+
+/* ---------- flow ---------- */
+function loadScenario(k,{manual=false}={}){
+ S.scen=k;S.d=JSON.parse(JSON.stringify(SCENARIOS[k].build()));S.d.loc=SCENARIOS[k].loc;
+ S.undo=[];S.redo=[];S.sel=null;S.drawing=false;S.drawPts=null;S.t=0;S.playing=false;S.showSlider=false;S.banner=null;S.halo=null;
+ S.voice={state:'idle',msg:'',live:''};S.sheet=null;S.dialog=null;S.manual=manual;S.offline=false;S.hint=null;S.descOpen=false;S.hidden={};S.answer=null;S.checksState='';
+}
+function startFlow(k){
+ clearTimers();if(k!=='A'||S.scen!=='A')S.descOverride=null;loadScenario(k);S.screen='loading';S.loadStep=0;S.stateKey='loading';render();
+ const f=sc().flow,stop=f==='more'?1:f==='fail'?2:4;
+ const tick=()=>{S.loadStep++;if(S.screen==='loading')renderLoading();
+  if(S.loadStep<stop)later(tick,700);
+  else later(()=>{
+   if(f==='more'){S.screen='more';S.stateKey='more';render()}
+   else if(f==='fail'){goManual(true)}
+   else if(sc().questions&&sc().questions.length){S.sheet={kind:'question',choice:null};S.stateKey='question';renderOverlay();renderRail()}
+   else goCheck();
+  },f==='draft'?450:350)};
+ later(tick,600);
+}
+function applyAnswer(k){const a=ANSWERS[k],b=user('B');S.answer=k;b.wps=a.wps.map(x=>x.slice());S.d.stars[0]=a.star.slice();b.unsure=!!a.unsure;
+ if(a.unsure&&!S.d.checks.find(c=>c.id==='ok:B'))S.d.checks.push({id:'ok:B',kind:'confirm',uid:'B',text:'Direction of B — please check the arrow.'})}
+function goCheck(opt){opt=opt||{};S.screen='check';S.sheet=null;S.checksTotal=S.d.checks.length;S.checksState='';if(!opt.keepKey)S.stateKey='check';render();if(!opt.noPlay)later(()=>play(true),500)}
+function goManual(offline){
+ const keep=S.descOverride;loadScenario(S.scen==='A'?'G':S.scen,{manual:true});S.descOverride=keep;
+ if(!['C','G'].includes(S.scen))loadScenario('G',{manual:true});
+ S.manual=true;S.offline=offline;S.screen='check';S.checksTotal=S.d.checks.length;S.stateKey=offline?'offline':'more';if(!offline)S.stateKey='unplaced';render();
+}
+
+/* ---------- voice parsing ---------- */
+const COLOR_WORDS='red|black|white|silver|blue|green|yellow|grey|gray';
+function findTarget(t){
+ const us=S.d.users;
+ const lm=t.match(/\b(?:car|road user|vehicle|driver)\s+([a-h])\b/);if(lm){const u=user(lm[1].toUpperCase());if(u)return{id:u.id}}
+ if(/\bmy (car|vehicle)\b|\bi was\b/.test(t))return{id:'A'};
+ const pats=[[/\bbmw\b/,u=>/bmw/i.test(u.label)],[/\bgolf\b|\bvw\b/,u=>/golf/i.test(u.label)],[/\baudi\b/,u=>/audi/i.test(u.label)],[/\bvan\b|\btruck\b|\blorry\b/,u=>u.type==='van'],[/\bmotorbike\b|\bmotorcycle\b|\bbiker\b/,u=>u.type==='moto'],[/\bcyclist\b|\bbicycle\b/,u=>u.type==='bike'],[/\bpedestrian\b/,u=>u.type==='ped'],[/\bscooter\b/,u=>u.type==='scooter']];
+ for(const[re,f]of pats)if(re.test(t)){const c=us.filter(f);if(c.length===1)return{id:c[0].id};if(c.length>1)return{amb:c.map(u=>u.id)};return{none:true}}
+ if(/\b(the other car|the car|other driver|the other one|\bit\b)/.test(t)){const c=us.filter(u=>u.id!=='A'&&['car','van','other'].includes(u.type));if(c.length===1)return{id:c[0].id};if(c.length>1)return{amb:c.map(u=>u.id)}}
+ return{};
+}
+function parse(text){
+ const t=' '+text.toLowerCase().replace(/[“”"’.,!]/g,' ').replace(/\s+/g,' ')+' ';
+ let m=t.match(/\b(?:my|the) (?:traffic )?light was (green|red|yellow|amber|orange)\b/);if(m)return{act:'light',v:m[1]==='orange'?'amber':m[1]};
+ m=t.match(/\bthere was an? (cyclist|bicycle|pedestrian|motorbike|scooter|e-scooter)\b.*\bon the (right|left)\b/);if(m)return{act:'addSide',type:{cyclist:'bike',bicycle:'bike',pedestrian:'ped',motorbike:'moto',scooter:'scooter','e-scooter':'scooter'}[m[1]],side:m[2]};
+ const tg=findTarget(t);let c=null;
+ if((m=t.match(new RegExp(`\\b(?:is|was) (${COLOR_WORDS})\\b`))))c={act:'color',v:m[1]==='gray'?'grey':m[1]};
+ else if((m=t.match(/\bcame from the (left|right)\b|\bfrom the (left|right)\b/)))c={act:'from',v:m[1]||m[2]};
+ else if((m=t.match(/\b(?:turning|turned|turns) (left|right)\b/)))c={act:'turn',v:m[1]};
+ else if(/\bswerv/.test(t))c={act:'swerve'};
+ else if(/\b(went|going|drove|was going) straight\b/.test(t))c={act:'straight'};
+ if(!c)return null;
+ if(tg.amb)return Object.assign(c,{amb:tg.amb});
+ if(tg.none)return null;
+ if(!tg.id&&c.act==='color')tg.id='A';
+ if(!tg.id)return null;
+ return Object.assign(c,{id:tg.id});
+}
+function vecA(){const a=user('A'),p=pts(a,S.d);return p.length>1?axis(norm([p[1][0]-p[0][0],p[1][1]-p[0][1]])):axis(unit(a.hd))}
+function resolveFor(id){S.d.checks=S.d.checks.filter(c=>c.uid!==id||c.kind==='place'&&user(id)&&!user(id).placed);const u=user(id);if(u)u.unsure=false}
+function apply(c){
+ const d=S.d;
+ if(c.act==='light'){if(!d.signs.some(g=>g.type==='tl'))return{err:'There’s no traffic light at this place on the map, so we didn’t add one. Your words stay in your description.'};
+  pushUndo();d.lightSaid=c.v;S.signsOn=true;delete S.hidden.tl;return{msg:`your light is shown as ${c.v} (you said)`,id:'A'}}
+ if(c.act==='addSide'){pushUndo();const vA=vecA(),rn=[-vA[1],vA[0]],sd=c.side==='right'?rn:[-rn[0],-rn[1]];const pos=cl(pv([C,1],[vA,-80],[sd,40]));
+  let u=d.users.find(x=>x.type===c.type&&!x.placed);
+  if(u){u.placed=true;u.x=pos[0];u.y=pos[1];u.hd=Math.atan2(vA[1],vA[0])/R;d.checks=d.checks.filter(k=>k.uid!==u.id)}
+  else{u=U(nextId(),c.type,null,c.type==='bike'?'Cyclist':TYPES[c.type].name,pos[0],pos[1],Math.atan2(vA[1],vA[0])/R,[],null);d.users.push(u)}
+  return{msg:`${u.id} added on the ${c.side}, standing`,id:u.id}}
+ const u=user(c.id);if(!u)return null;
+ if(c.act==='color'){pushUndo();u.color=c.v;return{msg:`${u.id==='A'?'your car':u.id} is now ${c.v}`,id:u.id}}
+ if(c.act==='from'){if(u.id==='A')return null;pushUndo();const vA=vecA(),left=[vA[1],-vA[0]],s=c.v==='left'?left:[-left[0],-left[1]],v=[-s[0],-s[1]],rn=[-v[1],v[0]];
+  const st=cl(pv([C,1],[s,150],[rn,14])),en=cl(pv([C,1],[s,36],[rn,14]));u.x=st[0];u.y=st[1];u.placed=true;
+  if(u.toStar==null&&d.stars.length)u.toStar=0;u.wps=u.toStar!=null?[en]:[en,cl(pv([C,1],[s,-120],[rn,14]))];resolveFor(u.id);return{msg:`${u.id} now comes from the ${c.v}`,id:u.id}}
+ if(c.act==='turn'){if(!u.placed)return null;pushUndo();const p=pts(u,d);let v=p.length>1?norm([p[1][0]-p[0][0],p[1][1]-p[0][1]]):unit(u.hd);v=axis(v);const rn=[-v[1],v[0]],uu=c.v==='left'?[v[1],-v[0]]:rn,rnu=[-uu[1],uu[0]];
+  const en=cl(pv([C,1],[v,-32],[rn,14])),mid=cl(c.v==='left'?pv([C,1],[rn,5],[v,7]):pv([C,1],[rn,21],[v,-21])),ex=cl(pv([C,1],[uu,130],[rnu,14]));
+  u.wps=[en,mid,ex];u.toStar=null;resolveFor(u.id);return{msg:`${u.id} is now turning ${c.v}`,id:u.id}}
+ if(c.act==='swerve'){const p=pts(u,d);if(p.length<2)return null;pushUndo();const a=p[0],b=p[1],v=norm([b[0]-a[0],b[1]-a[1]]),n=[-v[1],v[0]];const L=Math.max(40,Math.min(dist(a,b),dist(a,C)-34));
+  const nw=[[.35,-12],[.6,11],[.85,-6]].map(([f,o])=>cl(pv([a,1],[v,L*f],[n,o])));u.wps=[...nw,...u.wps];resolveFor(u.id);return{msg:`${u.id} now swerves before the crossing`,id:u.id}}
+ if(c.act==='straight'){pushUndo();if(u.toStar==null&&d.stars.length)u.toStar=0;u.wps=[];resolveFor(u.id);return{msg:`${u.id} now goes straight`,id:u.id}}
+ return null;
+}
+function runVoice(text){
+ text=(text||'').trim();if(!text)return;
+ clearVoiceTimers();S.voice={state:'proc',msg:'',live:''};S.stateKey='vProc';refreshVoice();renderRail();
+ S.vt=later(()=>{
+  const c=parse(text);
+  if(c&&c.amb){S.voice={state:'idle',msg:'',live:''};S.sheet={kind:'amb',cmd:c,text};S.stateKey='amb';refreshVoice();renderOverlay();renderRail();return}
+  finishVoice(c?apply(c):null);
+ },1100);
+}
+function finishVoice(r){
+ if(r&&r.msg){S.voice={state:'idle',msg:'',live:''};const vi=$('#vin');if(vi)vi.value='';S.banner=r.msg;S.halo=r.id;S.stateKey='vChanged';
+  later(()=>{S.halo=null;if(S.screen==='check')renderMap()},2200);later(()=>{S.banner=null;if(S.screen==='check')renderOvB()},7000);refreshAll();play(true)}
+ else if(r&&r.err){S.voice={state:'err',msg:r.err,live:''};S.stateKey='vNot';refreshVoice()}
+ else{S.voice={state:'not',msg:'',live:''};S.stateKey='vNot';refreshVoice()}
+ scrollPh('.vfield');
+ renderRail();
+}
+function clearVoiceTimers(){(S.vtimers||[]).forEach(clearTimeout);S.vtimers=[]}
+function startListening(target){
+ clearVoiceTimers();S.voice={state:'listen',msg:'',live:''};S.stateKey='vListen';refreshVoice();renderRail();
+ const hasBmw=S.d.users.some(u=>/bmw/i.test(u.label));
+ const pool=SAMPLE_PHRASES.filter(p=>hasBmw||!/BMW/.test(p));const phrase=pool[S.phraseIx++%pool.length];
+ const words=phrase.split(' ');S.vtimers=[];
+ words.forEach((w,i)=>S.vtimers.push(setTimeout(()=>{if(S.voice.state!=='listen')return;S.voice.live=words.slice(0,i+1).join(' ');const lt=$('#liveT');if(lt)lt.textContent=S.voice.live+'…'},700+i*300)));
+ S.vtimers.push(setTimeout(()=>{if(S.voice.state!=='listen')return;const vi=$('#vin');if(vi)vi.value=phrase;runVoice(phrase)},900+words.length*300+500));
+}
+function nextId(){const used=S.d.users.map(u=>u.id);return'ABCDEFGH'.split('').find(l=>!used.includes(l))}
+
+/* ---------- playback ---------- */
+function play(auto){
+ if(S.screen!=='check')return;clearTimeout(S.playT);cancelAnimationFrame(S.raf);
+ S.sel=S.drawing?S.sel:S.sel;S.playing=true;S.showSlider=true;const t0=performance.now(),dur=2000;
+ if(!auto)S.stateKey='play';
+ const step=now=>{S.t=Math.min(1,(now-t0)/dur);renderMap();const r=$('#scrubR');if(r)r.value=Math.round(S.t*100);
+  if(S.t<1)S.raf=requestAnimationFrame(step);else{S.playing=false;S.playT=setTimeout(()=>{if(!S.playing&&S.t===1){S.t=0;if(S.screen==='check'){renderMap();const r2=$('#scrubR');if(r2)r2.value=0}}},900);renderOvB()}};
+ renderOvB();S.raf=requestAnimationFrame(step);renderRail();
+}
+function stopPlay(){cancelAnimationFrame(S.raf);clearTimeout(S.playT);S.playing=false}
+
+/* ---------- render: shell ---------- */
+function render(){
+ const b=$('#body');
+ ({loading:renderLoading,check:renderCheck,more:renderMore,saved:renderSaved,skipped:renderSkipped})[S.screen]();
+ renderOverlay();renderRail();
+}
+function renderLoading(){
+ $('#body').innerHTML=`<div class="loadwrap"><div class="spin big" role="status" aria-label="Drawing"></div><h1>Drawing your sketch…</h1><p class="sub">From what you told us and the map of ${LOCS[sc().loc]}</p>
+ <ul class="steps">${STEPS.map((s,i)=>`<li class="${i<S.loadStep?'done':i===S.loadStep?'doing':''}"><span class="dot">${i<S.loadStep?ic('check',14,2.4):''}</span>${s}</li>`).join('')}</ul></div>
+ <div class="footer"><button class="link" data-act="skip">Skip for now</button></div>`;
+}
+function renderCheck(){
+ const m=S.manual;
+ $('#body').innerHTML=`<div class="scroll" id="scrollC"><div class="pad">
+  ${S.offline?`<div class="msg err" style="margin-top:6px">${ic('cloudoff',18)}<span>We couldn’t draw the sketch right now. You can draw it yourself or skip.</span></div>`:''}
+  ${m?`<h1 class="title">Draw your sketch</h1><p class="sub">Place the road users and draw their paths. Or skip — your description is enough for now.</p>`
+   :`<span class="ai" style="margin-top:4px">${ic('sparkle',13,2)}Drawn from your description</span><h1 class="title">Does this look right?</h1><p class="sub">Tap a road user to move, turn or redraw it. Or tell us what’s wrong.</p>`}
+  <div class="mapwrap" id="mapwrap">
+   <svg id="map" viewBox="0 0 350 350" role="img" aria-label="Accident sketch. Use the road user list below to edit without dragging."></svg>
+   <div class="ov-tl"><button class="pbtn" data-act="play" aria-label="Play the sketch">${ic('play',16)}Play</button></div>
+   <div class="ov-tr"><button class="rbtn" data-act="undo" id="bUndo" aria-label="Undo">${ic('undo',20)}</button><button class="rbtn" data-act="redo" id="bRedo" aria-label="Redo">${ic('redo',20)}</button><button class="rbtn" data-act="add" aria-label="Add road user">${ic('plus',22)}</button><button class="pbtn" data-act="signs" id="bSigns" aria-label="Signs and lights">${ic('sign',16)}Signs</button></div>
+   <div class="ov-b" id="ovB"></div>
+  </div>
+  <div id="toolbar"></div>
+  <div class="seg" role="tablist"><button data-act="view" data-v="schematic" class="${S.view==='schematic'?'on':''}" role="tab">Schematic</button><button data-act="view" data-v="satellite" class="${S.view==='satellite'?'on':''}" role="tab">Satellite</button></div>
+  <div class="card desc" id="descCard"></div>
+  <div id="checks"></div>
+  <div class="sec">Road users</div><div class="card legend" id="legend"></div>
+  <div id="signLegend"></div>
+  <div class="sec">Something wrong? Tell us</div>
+  <div class="vfield"><textarea id="vin" rows="2" placeholder="Describe a change, e.g. “The BMW came from the left”" aria-label="Describe a change"></textarea>
+   <div class="wave" id="wave" aria-live="polite"><span class="bars">${'<i></i>'.repeat(9)}</span><span class="lt"><b>Listening…</b><span id="liveT"></span></span></div></div>
+  <div class="vrow"><button class="mic" id="vmic" data-act="mic" aria-label="Speak a change">${ic('mic',22)}</button><button class="btn btn-s" data-act="apply" id="vapply">Apply</button></div>
+  <div class="vstat" id="vstat" aria-live="polite"></div>
+  <div class="disc">${ic('info',18)}<span>${m?'Drawn by you. It doesn’t decide who is at fault. Your description stays with the report.':'AI draft from your words and the map. It doesn’t decide who is at fault. Your description stays with the report.'}</span></div>
+ </div></div>
+ <div class="footer"><button class="btn btn-p" data-act="looksRight">${m?'Save sketch':'Looks right'}</button><button class="link" data-act="skip">Skip for now</button></div>`;
+ const svg=$('#map');bindMap(svg);
+ $('#vin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();runVoice(e.target.value)}});
+ refreshAll();
+}
+function refreshAll(){if(S.screen!=='check')return;renderMap();renderToolbar();renderChecks();renderLegend();renderDesc();renderOvB();refreshVoice();
+ const u=$('#bUndo'),r=$('#bRedo');if(u)u.disabled=!S.undo.length;if(r)r.disabled=!S.redo.length;const sb=$('#bSigns');if(sb)sb.classList.toggle('on',S.signsOn)}
+function renderMap(){const svg=$('#map');if(svg)svg.innerHTML=mapInner(S.d,{interactive:true,t:S.t})}
+function renderOvB(){const o=$('#ovB');if(!o)return;
+ o.innerHTML=(S.showSlider?`<div class="scrub"><button class="rbtn" style="width:32px;height:32px;box-shadow:none;background:none" data-act="play" aria-label="Play again">${ic('play',16)}</button><input type="range" id="scrubR" min="0" max="100" value="${Math.round(S.t*100)}" aria-label="Scrub playback"><button class="rbtn" style="width:32px;height:32px;box-shadow:none;background:none" data-act="hideScrub" aria-label="Hide playback">${ic('close',16)}</button></div>`:'')
+ +(S.banner?`<div class="banner" role="status"><span>Changed: ${esc(S.banner)}</span><button data-act="bannerUndo">Undo</button></div>`:'');
+ const r=$('#scrubR');if(r)r.addEventListener('input',e=>{stopPlay();S.t=e.target.value/100;renderMap()});
+}
+function badgeHTML(u){return`<span class="lb">${u.id}</span>`}
+function renderToolbar(){
+ const tb=$('#toolbar');if(!tb)return;let h='';
+ if(S.drawing){const u=user(S.sel.id);h=`<div class="toolbar"><div class="tb-row"><span class="tb-txt">${badgeHTML(u)}Draw ${u.id}’s path with your finger</span><button class="chip" data-act="drawCancel">Cancel</button></div><div class="hint">Start anywhere; the path begins at ${u.id}. End near a red star to connect it.</div></div>`}
+ else if(S.sel&&S.sel.kind==='star'){h=`<div class="toolbar"><div class="tb-row"><span class="tb-txt"><span style="color:#E5322D">${ic('star',22)}</span>Collision point</span>${S.d.stars.length>1?`<button class="chip danger" data-act="removeStar">${ic('trash',18)}Remove</button>`:''}<button class="chip dark" data-act="selDone">Done</button></div><div class="hint">Drag the star to move the collision point</div></div>`}
+ else if(S.sel&&S.sel.kind==='wp'){const u=user(S.sel.id);h=`<div class="toolbar"><div class="tb-row"><span class="tb-txt">${badgeHTML(u)}Point ${S.sel.i+1}</span><button class="chip danger" data-act="removeWp">${ic('trash',18)}Remove point</button><button class="chip dark" data-act="selDone">Done</button></div><div class="hint">Drag the point to change the path</div></div>`}
+ else if(S.sel&&S.sel.kind==='user'){const u=user(S.sel.id);if(u){const mv=moving(u,S.d);
+  h=`<div class="toolbar"><div class="tb-row">${badgeHTML(u)}<span class="grow"></span><button class="chip" data-act="details" data-id="${u.id}">${ic('edit',18)}Details</button><button class="chip" data-act="drawPath">${ic('draw',18)}Draw path</button><button class="chip dark" data-act="selDone">Done</button></div><div class="hint">${S.hint||(mv?'Drag the white points · tap + to add a point':'Drag to move · use the round handle to turn')}</div></div>`}}
+ tb.innerHTML=h;
+}
+function renderDesc(){const d=$('#descCard');if(!d)return;
+ d.innerHTML=`<div class="h"><span style="display:flex;gap:6px;align-items:center">${ic('quote',16)}Your description</span><button data-act="descToggle">${S.descOpen?'Show less':'Show all'}</button></div><p class="${S.descOpen?'':'clamp'}">“${esc(desc())}”</p>`}
+function renderChecks(){
+ const el=$('#checks');if(!el)return;const cs=S.d.checks;
+ if(!S.checksTotal||S.checksState==='hidden'){el.innerHTML='';return}
+ if(!cs.length){if(!S.checksState){S.checksState='ok';later(()=>{S.checksState='fade';renderChecks()},1500);later(()=>{S.checksState='hidden';renderChecks()},2100)}
+  el.innerHTML=`<div class="checks ok ${S.checksState==='fade'?'fade':''}" role="status"><span class="pill">${ic('check',16,2.2)}All checked</span></div>`;return}
+ const allPlace=cs.every(c=>c.kind==='place');
+ el.innerHTML=`<div class="checks"><span class="pill">${ic('alert',15,2)}${allPlace?'Not placed yet':`${cs.length} thing${cs.length>1?'s':''} to check`}</span>
+ ${cs.map(c=>`<div class="it"><p>${c.kind==='confirm'?`<button data-act="selUser" data-id="${c.uid}">${esc(c.text)}</button>`:esc(c.text)}</p><div class="acts">${c.kind==='place'?`<button class="dark" data-act="placeIt" data-id="${c.uid}">Place it</button><button data-act="leaveOut" data-id="${c.uid}">Leave it out</button>`:`<button class="dark" data-act="checkOk" data-id="${c.uid}">Looks right</button>`}</div></div>`).join('')}</div>`;
+}
+function renderLegend(){
+ const el=$('#legend');if(!el)return;
+ el.innerHTML=S.d.users.map(u=>{const col=colOf(u),T=TYPES[u.type];
+  const name=u.id==='A'?`You${u.label?' · '+esc(u.label):''}`:esc(u.label||T.name);
+  const bits=[T.name,u.color?u.color:'no colour given'];if(!u.placed)bits.push('not placed yet');else if(!moving(u,S.d))bits.push('standing');
+  return`<div class="lrow"><span class="sw" style="background:${col};color:${txtOn(col)}">${u.id}</span><div class="tx"><b>${name}${u.unsure?'<span class="tag amber">check</span>':''}</b><span>${bits.join(' · ')}</span></div><button class="edit" data-act="details" data-id="${u.id}" aria-label="Edit ${u.id}">Edit</button></div>`}).join('');
+ const sl=$('#signLegend');const types=[...new Set(S.d.signs.map(g=>g.type))];
+ sl.innerHTML=types.length?`<div class="sec">Signs and lights</div><div class="card">${types.map(t=>{const n=S.d.signs.filter(g=>g.type===t),fromMap=n.some(g=>g.src==='map');
+  const said=t==='tl'&&S.d.lightSaid?`<span style="display:block;font-size:13px;color:rgba(0,0,0,.6)">Your light: ${S.d.lightSaid} (you said)</span>`:'';
+  return`<div class="srow" style="${S.hidden[t]||!S.signsOn?'opacity:.5':''}">${signSVG(t,22)}<div class="tx">${SIGNS[t]}${n.length>1?' ×'+n.length:''}<span class="tag">${fromMap?'from map':'added by you'}</span>${said}</div></div>`}).join('')}</div>`:'';
+}
+function refreshVoice(){
+ const v=S.voice,st=$('#vstat');if(!st)return;
+ $('#wave').classList.toggle('on',v.state==='listen');$('#vmic').classList.toggle('on',v.state==='listen');
+ $('#vmic').setAttribute('aria-label',v.state==='listen'?'Stop listening':'Speak a change');
+ const lt=$('#liveT');if(lt)lt.textContent=v.live?v.live+'…':'';
+ $('#vin').disabled=v.state==='proc';$('#vapply').disabled=v.state==='proc';
+ st.innerHTML=v.state==='proc'?`<span class="proc"><span class="spin"></span>Updating your sketch…</span>`
+  :v.state==='not'?`<div class="msg warn">${ic('alert',18)}<span>We couldn’t match that. Try naming the road user, e.g. “the BMW”, or edit on the map.</span></div>`
+  :v.state==='err'?`<div class="msg warn">${ic('info',18)}<span>${esc(v.msg)}</span></div>`:'';
+}
+
+function renderMore(){
+ $('#body').innerHTML=`<div class="scroll"><div class="pad">
+  <h1 class="title">Tell us a bit more</h1><p class="sub">We can draw the sketch for you if we know:</p>
+  <ul class="need">
+   <li><span class="n">1</span><div><b>Where each road user came from and was going</b><span>e.g. “from Lindenweg, going straight”</span></div></li>
+   <li><span class="n">2</span><div><b>What each did</b><span>e.g. turning, braking, reversing</span></div></li>
+   <li><span class="n">3</span><div><b>Who else was involved</b><span>Colour, brand</span></div></li>
+   <li><span class="n">4</span><div><b>Where your car was hit</b><span>e.g. right rear door</span></div></li>
+  </ul>
+  <div class="flabel">Your description</div>
+  <div class="vfield"><textarea id="moreText" rows="4" aria-label="Your description" style="min-height:112px;padding-right:62px">${esc(sc().desc)}</textarea>
+   <div class="wave" id="moreWave"><span class="bars">${'<i></i>'.repeat(9)}</span><span class="lt"><b>Listening…</b><span id="moreLive"></span></span></div>
+   <button class="mic" id="moreMic" data-act="moreMic" aria-label="Speak your description" style="position:absolute;right:8px;bottom:8px">${ic('mic',22)}</button></div>
+  <div id="moreMsg" class="vstat"></div>
+ </div></div>
+ <div class="footer"><div class="stack"><button class="btn btn-p" data-act="moreDraw">Draw my sketch</button><button class="btn btn-s" data-act="moreManual">I’ll draw it myself</button></div><button class="link" data-act="skip">Skip for now</button></div>`;
+}
+function renderSaved(){
+ const m=S.manual;
+ $('#body').innerHTML=`<div class="scroll"><div class="pad done-col"><div class="bigcheck">${ic('check',40,2.2)}</div>
+  <h1 class="title" style="margin-top:16px">Sketch saved</h1><p class="sub" style="max-width:310px">It’s added to your report as “${m?'Drawn by you':'AI draft, confirmed by you'}”, together with your description.</p>
+  <div class="card thumb"><svg viewBox="0 0 350 350" role="img" aria-label="Saved sketch">${mapInner(S.d,{thumb:true,uid:'t',view:'schematic'})}</svg><div class="cap"><span>${m?'Drawn by you':'AI draft · confirmed by you'}</span><span>${esc(LOCS[sc().loc].replace('the ',''))}</span></div></div>
+  <div class="card desc" style="width:100%;text-align:left"><div class="h"><span style="display:flex;gap:6px;align-items:center">${ic('quote',16)}Your description</span></div><p>“${esc(desc())}”</p></div>
+ </div></div><div class="footer"><button class="btn btn-p" data-act="continue">Continue</button></div>`;
+}
+function renderSkipped(){
+ $('#body').innerHTML=`<div class="scroll"><div class="pad done-col"><div class="bigcheck" style="background:#F1F1F1;color:#000">${ic('quote',34)}</div>
+  <h1 class="title" style="margin-top:16px">No sketch for now</h1><p class="sub" style="max-width:310px">That’s fine. Your description is in the report. Your broker may ask for a sketch later, and you can add it any time.</p>
+  <div class="card desc" style="width:100%;text-align:left;margin-top:20px"><div class="h"><span>Your description</span></div><p>“${esc(desc())}”</p></div>
+ </div></div><div class="footer"><button class="btn btn-p" data-act="continue">Continue</button><button class="link" data-act="backToSketch">Draw the sketch after all</button></div>`;
+}
+function miniDiag(k){
+ const arr={straight:'M60 76 V12',left:'M60 76 V44 Q60 37 52 37 H8',right:'M60 76 V48 Q60 43 66 43 H112'}[k];
+ const head={straight:'M55 18 L60 10 L65 18',left:'M14 32 L6 37 L14 42',right:'M106 38 L114 43 L106 48'}[k];
+ return`<svg viewBox="0 0 120 84" aria-hidden="true"><rect width="120" height="84" rx="10" fill="#F1F1F1"/><rect x="0" y="30" width="120" height="20" fill="#D3D5D8"/><rect x="47" y="0" width="22" height="84" fill="#D3D5D8"/>
+ <g transform="translate(26,45)"><rect x="-8" y="-4" width="16" height="8" rx="2" fill="#D63B3B" stroke="#1A1A1A" stroke-width=".8"/></g>
+ <g transform="translate(60,74) rotate(-90)"><rect x="-8" y="-4" width="16" height="8" rx="2" fill="#222" stroke="#1A1A1A" stroke-width=".8"/></g>
+ ${k==='unknown'?`<circle cx="60" cy="40" r="13" fill="#fff" stroke="#1F1F1F" stroke-width="1.6"/><text x="60" y="45.5" text-anchor="middle" font-size="16" font-weight="700" font-family="Inter,sans-serif">?</text>`
+  :`<path d="${arr}" fill="none" stroke="#1F1F1F" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/><path d="${head}" fill="none" stroke="#1F1F1F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`}</svg>`;
+}
+function renderOverlay(){
+ const o=$('#overlay'),sh=S.sheet,dg=S.dialog;let h='';
+ if(sh){h=`<div class="dim" data-act="${sh.kind==='question'?'':'sheetDone'}"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>`;
+  if(sh.kind==='question'){const q=sc().questions[0];
+   h+=`<span class="ai">${ic('sparkle',13,2)}AI question</span><h3 style="margin-top:10px">One quick question</h3><p class="sub">${esc(q.text)}</p>
+   <div class="opts">${[['straight','Straight across'],['left','Turning left'],['right','Turning right'],['unknown','I don’t know']].map(([k,l])=>`<button class="opt ${sh.choice===k?'on':''}" data-act="qChoose" data-k="${k}" aria-pressed="${sh.choice===k}">${miniDiag(k)}${l}</button>`).join('')}</div>
+   <button class="btn btn-p" data-act="qContinue" ${sh.choice?'':'disabled'}>Continue</button><button class="link" data-act="qSkip" style="margin-top:4px">Skip for now</button>`}
+  else if(sh.kind==='details'){const u=user(sh.id);
+   h+=`<div style="display:flex;align-items:center;gap:10px"><span class="lb" style="width:30px;height:30px;font-size:14px">${u.id}</span><h3>${u.id==='A'?'You':'Road user '+u.id}</h3></div>
+   <div class="flab">Type</div><div class="tchips">${Object.entries(TYPES).map(([k,t])=>`<button class="tchip ${u.type===k?'on':''}" data-act="dType" data-k="${k}"><svg width="30" height="30" viewBox="-20 -20 40 40" aria-hidden="true"><g transform="rotate(-90)">${body({type:k},u.type===k?'#fff':'#D3D6DA')}</g></svg>${t.name}</button>`).join('')}</div>
+   <div class="flab">Colour</div><div class="swatches">${Object.entries(COLORS).map(([k,c])=>`<button class="swb ${u.color===k?'on':''}" data-act="dColor" data-k="${k}" aria-label="${k}" aria-pressed="${u.color===k}"><i style="background:${c}"></i></button>`).join('')}</div>
+   <div class="flab">Label</div><input class="inp" id="dLabel" value="${esc(u.label)}" placeholder="Brand, plate or a name" aria-label="Label"><p class="help">Whatever helps you tell them apart</p>
+   ${u.placed&&moving(u,S.d)?`<button class="link" data-act="dStanding" style="margin-top:8px;text-align:left">Make it standing (remove path)</button>`:''}
+   <div class="stack" style="margin-top:16px">${u.id!=='A'?`<button class="btn btn-s" style="color:#B42318" data-act="dRemove">${ic('trash',18)}Remove ${u.id}</button>`:''}<button class="btn btn-p" data-act="sheetDone">Done</button></div>`}
+  else if(sh.kind==='signs'){const types=[...new Set(S.d.signs.filter(g=>g.src==='map').map(g=>g.type))],mine=S.d.signs.map((g,i)=>[g,i]).filter(([g])=>g.src==='you');
+   h+=`<h3>Signs and lights</h3><p class="sub">Found in the map data for ${LOCS[sc().loc]}.</p>
+   <div class="sl" style="margin-top:14px"><div class="srow" style="min-height:56px"><div class="tx"><b style="font-weight:600">Show on the sketch</b></div><button class="switch ${S.signsOn?'on':''}" data-act="signsAll" role="switch" aria-checked="${S.signsOn}" aria-label="Show signs on the sketch"></button></div>
+   ${types.map(t=>`<div class="srow" style="min-height:56px">${signSVG(t,24)}<div class="tx">${SIGNS[t]}${S.d.signs.filter(g=>g.type===t&&g.src==='map').length>1?' ×'+S.d.signs.filter(g=>g.type===t&&g.src==='map').length:''}<span class="tag">from map</span></div><button class="switch ${!S.hidden[t]?'on':''}" data-act="signType" data-k="${t}" role="switch" aria-checked="${!S.hidden[t]}" aria-label="Show ${SIGNS[t]}"></button></div>`).join('')}
+   ${mine.map(([g,i])=>`<div class="srow" style="min-height:56px">${signSVG(g.type,24)}<div class="tx">${SIGNS[g.type]}<span class="tag">added by you</span></div><button class="chip danger" data-act="removeSign" data-i="${i}">Remove</button></div>`).join('')}</div>
+   <div class="flab">Add a sign</div><div class="tchips">${Object.entries(SIGNS).map(([k,n])=>`<button class="tchip" data-act="addSign" data-k="${k}">${signSVG(k,24)}${n}</button>`).join('')}</div>
+   <p class="help" style="margin-top:10px">Light colours are only shown when you tell us, e.g. “my light was green”.</p>
+   <button class="btn btn-p" data-act="sheetDone" style="margin-top:16px">Done</button>`}
+  else if(sh.kind==='add'){
+   h+=`<h3>Add to the sketch</h3><p class="sub">It appears at the crossing. Then drag it into place.</p><div class="flab">Road user</div>
+   <div class="tchips">${Object.entries(TYPES).map(([k,t])=>`<button class="tchip" data-act="addType" data-k="${k}"><svg width="30" height="30" viewBox="-20 -20 40 40" aria-hidden="true"><g transform="rotate(-90)">${body({type:k},'#D3D6DA')}</g></svg>${t.name}</button>`).join('')}</div>
+   <div class="flab">For chain accidents</div><button class="btn btn-s" data-act="addStar"><span style="color:#E5322D">${ic('star',20)}</span>Add collision point</button>
+   <button class="link" data-act="sheetDone" style="margin-top:8px">Cancel</button>`}
+  else if(sh.kind==='amb'){
+   h+=`<span class="ai">${ic('sparkle',13,2)}AI question</span><h3 style="margin-top:10px">Which one do you mean?</h3><p class="sub">“${esc(sh.text)}” could mean more than one road user.</p>
+   <div class="sl" style="margin:14px 0">${sh.cmd.amb.map(id=>{const u=user(id),col=colOf(u);return`<button class="lrow" style="width:100%;background:#fff;border:0;border-top:1px solid #EFEFEF;text-align:left" data-act="ambChoose" data-id="${id}"><span class="sw" style="background:${col};color:${txtOn(col)}">${id}</span><span class="tx"><b>${esc(u.label||TYPES[u.type].name)}</b><span>${TYPES[u.type].name}${u.color?' · '+u.color:''}</span></span></button>`}).join('')}</div>
+   <button class="link" data-act="sheetDone">Cancel</button>`}
+  h+='</div>'}
+ if(dg==='close'){h+=`<div class="dim"></div><div class="dialog" role="alertdialog" aria-modal="true"><h3>Leave the sketch?</h3><p>Your changes are saved.</p><div class="stack"><button class="btn btn-p" data-act="keepEditing">Keep editing</button><button class="btn btn-s" data-act="leave">Leave</button></div></div>`}
+ o.innerHTML=h;o.classList.toggle('on',!!h);
+ const dl=$('#dLabel');if(dl){let pushed=false;dl.addEventListener('input',e=>{if(!pushed){pushUndo();pushed=true}user(S.sheet.id).label=e.target.value;refreshAll()})}
+}
+function renderRail(){
+ $('#scenList').innerHTML=Object.entries(SCENARIOS).map(([k,s])=>`<button class="${S.scen===k?'on':''}" data-act="scen" data-k="${k}" aria-pressed="${S.scen===k}"><span class="k">${k}</span><span><b>${s.name}</b><br><span class="s">${s.short}</span></span></button>`).join('');
+ $('#chips').innerHTML=JUMPS.map(([k,l])=>`<button class="${S.stateKey===k?'on':''}" data-act="jump" data-k="${k}">${l}</button>`).join('');
+ $('#railDesc').textContent='“'+desc()+'”';
+ const n=NOTES[S.stateKey]||NOTES.check;$('#noteTitle').textContent=n[0];
+ $('#railNote').textContent=n[1]+(S.descOverride?' (In this prototype a longer description is drawn with scenario A’s prepared result.)':'');
+}
+function scrollPh(sel,smooth){const sc=$('#scrollC'),el=$(sel);if(!sc||!el)return;let y=0,n=el;while(n&&n!==sc){y+=n.offsetTop;n=n.offsetParent}sc.scrollTo({top:Math.max(0,y-90),behavior:smooth===false?'auto':'smooth'})}
+function toast(m){const h=$('#toastHost');h.innerHTML=`<div class="toast" role="status">${esc(m)}</div>`;clearTimeout(S.toastT);S.toastT=setTimeout(()=>h.innerHTML='',2800)}
+
+/* ---------- map interaction ---------- */
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
+function bindMap(svg){
+ let dr=null;
+ svg.addEventListener('pointerdown',e=>{
+  if(S.playing||S.t>0){stopPlay();S.t=0;renderMap();const r=$('#scrubR');if(r)r.value=0}
+  const p=svgPt(svg,e);svg.setPointerCapture(e.pointerId);e.preventDefault();
+  if(S.drawing){const u=user(S.sel.id);S.drawPts=[[u.x,u.y],p];dr={kind:'draw'};return}
+  const hit=document.elementFromPoint(e.clientX,e.clientY);
+  const tg=hit&&svg.contains(hit)?hit.closest('[data-role]'):null;const role=tg&&tg.dataset.role;
+  if(!role){dr={kind:'bg',start:p,moved:false};return}
+  const id=tg.dataset.id,i=+tg.dataset.i;let orig=null;
+  if(role==='user'){const u=user(id);orig=[u.x,u.y]}
+  if(role==='sign'){orig=[S.d.signs[i].x,S.d.signs[i].y]}
+  if(role==='star'){orig=S.d.stars[i].slice()}
+  dr={kind:role,id,i,start:p,orig,moved:false};
+ });
+ svg.addEventListener('pointermove',e=>{
+  if(!dr)return;const p=svgPt(svg,e);
+  if(dr.kind==='draw'){const l=S.drawPts[S.drawPts.length-1];if(dist(l,p)>2){S.drawPts.push(cl(p));renderMap()}return}
+  if(!dr.moved&&dist(p,dr.start)<4)return;
+  if(!dr.moved){dr.moved=true;if(dr.kind==='bg')return;pushUndo();
+   if(dr.kind==='plus'){const u=user(dr.id),q=pts(u,S.d);const m=[(q[dr.i][0]+q[dr.i+1][0])/2,(q[dr.i][1]+q[dr.i+1][1])/2];u.wps.splice(dr.i,0,m);dr.kind='wp';S.sel={kind:'wp',id:dr.id,i:dr.i}}
+   if(dr.kind==='user'||dr.kind==='rot'){S.sel={kind:'user',id:dr.id}}
+   if(dr.kind==='wp')S.sel={kind:'wp',id:dr.id,i:dr.i};
+   S.banner=null;}
+  if(dr.kind==='bg')return;
+  const dx=p[0]-dr.start[0],dy=p[1]-dr.start[1];
+  if(dr.kind==='user'){const u=user(dr.id),q=cl([dr.orig[0]+dx,dr.orig[1]+dy]);u.x=q[0];u.y=q[1]}
+  else if(dr.kind==='rot'){const u=user(dr.id);u.hd=Math.round(ang([u.x,u.y],p))}
+  else if(dr.kind==='wp'){user(dr.id).wps[dr.i]=cl(p)}
+  else if(dr.kind==='star'){S.d.stars[dr.i]=cl([dr.orig[0]+dx,dr.orig[1]+dy])}
+  else if(dr.kind==='sign'){const q=cl([dr.orig[0]+dx,dr.orig[1]+dy]);S.d.signs[dr.i].x=q[0];S.d.signs[dr.i].y=q[1]}
+  renderMap();
+ });
+ const up=e=>{
+  if(!dr)return;const k=dr;dr=null;
+  if(k.kind==='draw'){finishDraw();return}
+  if(!k.moved){
+   if(k.kind==='user'){S.sel={kind:'user',id:k.id};S.hint=null;S.stateKey=moving(user(k.id),S.d)?'selPath':'selStand'}
+   else if(k.kind==='wp'){S.sel={kind:'wp',id:k.id,i:k.i};S.stateKey='wp'}
+   else if(k.kind==='plus'){pushUndo();const u=user(k.id),q=pts(u,S.d);u.wps.splice(k.i,0,[Math.round((q[k.i][0]+q[k.i+1][0])/2),Math.round((q[k.i][1]+q[k.i+1][1])/2)]);S.sel={kind:'wp',id:k.id,i:k.i};S.stateKey='wp'}
+   else if(k.kind==='star'){S.sel={kind:'star',i:k.i}}
+   else if(k.kind==='bg'){S.sel=null;S.hint=null}
+   else return;
+  }else if(k.id&&['user','rot','wp'].includes(k.kind)){S.hint=null;const u=user(k.id);if(u&&u.unsure)resolveFor(k.id)}
+  refreshAll();renderRail();
+ };
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+}
+function finishDraw(){
+ const u=user(S.sel.id),raw=S.drawPts||[];S.drawPts=null;
+ let len=0;for(let i=1;i<raw.length;i++)len+=dist(raw[i-1],raw[i]);
+ if(raw.length<3||len<20){S.drawing=false;toast('Path too short. Try a longer line.');refreshAll();return}
+ let simp=rdp(raw,7);let e=9;while(simp.length>8){simp=rdp(raw,e);e+=3}
+ pushUndo();let rest=simp.slice(1).map(cl);u.toStar=null;
+ const last=rest[rest.length-1];let bi=-1,bd=34;S.d.stars.forEach((s,i)=>{const dd=dist(s,last);if(dd<=bd){bd=dd;bi=i}});
+ if(bi>=0){rest.pop();u.toStar=bi}
+ u.wps=rest;S.drawing=false;S.sel={kind:'user',id:u.id};S.hint=bi>=0?'Path connected to the collision point':null;resolveFor(u.id);S.stateKey='selPath';refreshAll();renderRail();
+}
+
+/* ---------- actions ---------- */
+const A={
+ back(){if(S.screen==='saved'||S.screen==='skipped'){A.backToSketch();return}toast('Back to “Where did it happen?” — the previous step, outside this prototype.')},
+ close(){S.dialog='close';S.prevKey=S.stateKey;S.stateKey='close';renderOverlay();renderRail()},
+ keepEditing(){S.dialog=null;S.stateKey=S.prevKey||'check';renderOverlay();renderRail()},
+ leave(){S.dialog=null;S.stateKey=S.prevKey||'check';renderOverlay();renderRail();toast('You’d be back at your claim. The sketch draft is saved.')},
+ looksRight(){stopPlay();S.screen='saved';S.stateKey='saved';S.sel=null;S.drawing=false;render()},
+ skip(){clearTimers();stopPlay();clearVoiceTimers();if(!S.d)loadScenario(S.scen);S.prevScreen=S.screen;S.sheet=null;S.screen='skipped';S.stateKey='skipped';render()},
+ backToSketch(){if(S.prevScreen==='more'){S.screen='more';S.stateKey='more';render();return}if(!S.d||S.prevScreen==='loading'){startFlow(S.scen);return}S.screen='check';S.stateKey='check';render()},
+ continue(){toast('Next step in the claim: photos — outside this prototype.')},
+ play(){stopPlay();S.t=0;play(false)},hideScrub(){stopPlay();S.t=0;S.showSlider=false;refreshAll()},
+ undo,redo,bannerUndo(){S.banner=null;undo()},
+ add(){S.sheet={kind:'add'};renderOverlay()},
+ addType(b){if(S.d.users.length>=8){toast('That’s the maximum of 8 road users.');return}pushUndo();const id=nextId();const off=S.d.users.filter(u=>u.placed&&dist([u.x,u.y],C)<10).length*14;
+  S.d.users.push(U(id,b.dataset.k,null,'',C[0]+off,C[1]-off,0,[],null));S.sheet=null;S.sel={kind:'user',id};S.hint='Drag it into place, turn it, or draw its path';S.stateKey='selStand';renderOverlay();refreshAll();renderRail()},
+ addStar(){pushUndo();S.d.stars.push([C[0]+24,C[1]-24]);S.sheet=null;S.sel={kind:'star',i:S.d.stars.length-1};renderOverlay();refreshAll();toast('Drag the new star to where the next contact happened.')},
+ signs(){S.sheet={kind:'signs'};S.stateKey='signs';renderOverlay();renderRail()},
+ signsAll(){S.signsOn=!S.signsOn;renderOverlay();refreshAll()},
+ signType(b){const k=b.dataset.k;S.hidden[k]=!S.hidden[k];if(!S.hidden[k])S.signsOn=true;renderOverlay();refreshAll()},
+ addSign(b){pushUndo();S.d.signs.push({type:b.dataset.k,x:C[0]-6,y:C[1]-6,src:'you'});S.signsOn=true;delete S.hidden[b.dataset.k];S.sheet=null;renderOverlay();refreshAll();toast('Sign added at the crossing. Drag it into place.')},
+ removeSign(b){pushUndo();S.d.signs.splice(+b.dataset.i,1);renderOverlay();refreshAll()},
+ view(b){S.view=b.dataset.v;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.view));renderMap()},
+ details(b){const id=b.dataset.id||S.sel.id;S.sheet={kind:'details',id};S.stateKey='details';renderOverlay();renderRail()},
+ dType(b){pushUndo();user(S.sheet.id).type=b.dataset.k;renderOverlay();refreshAll()},
+ dColor(b){pushUndo();user(S.sheet.id).color=b.dataset.k;renderOverlay();refreshAll()},
+ dStanding(){pushUndo();const u=user(S.sheet.id),p=pts(u,S.d);u.hd=Math.round(ang(p[0],p[1]));u.wps=[];u.toStar=null;renderOverlay();refreshAll()},
+ dRemove(){pushUndo();const id=S.sheet.id;S.d.users=S.d.users.filter(u=>u.id!==id);S.d.checks=S.d.checks.filter(c=>c.uid!==id);S.sheet=null;if(S.sel&&S.sel.id===id)S.sel=null;renderOverlay();refreshAll();toast(`${id} removed. Undo is on the map.`)},
+ sheetDone(){if(S.sheet&&S.sheet.kind==='question')return;S.sheet=null;if(['details','signs','amb'].includes(S.stateKey))S.stateKey=S.sel?'selPath':'check';renderOverlay();refreshAll();renderRail()},
+ drawPath(){S.drawing=true;S.stateKey='draw';refreshAll();renderRail()},
+ drawCancel(){S.drawing=false;S.drawPts=null;refreshAll()},
+ selDone(){S.sel=null;S.hint=null;refreshAll()},
+ selUser(b){const u=user(b.dataset.id);if(!u||!u.placed)return;S.sel={kind:'user',id:u.id};refreshAll();scrollPh('#mapwrap')},
+ removeWp(){pushUndo();user(S.sel.id).wps.splice(S.sel.i,1);S.sel={kind:'user',id:S.sel.id};refreshAll()},
+ removeStar(){const i=S.sel.i;if(S.d.stars.length<2)return;pushUndo();S.d.users.forEach(u=>{if(u.toStar===i){u.wps.push(S.d.stars[i].slice());u.toStar=null}else if(u.toStar>i)u.toStar--});S.d.stars.splice(i,1);S.sel=null;refreshAll()},
+ placeIt(b){pushUndo();const u=user(b.dataset.id);u.placed=true;u.x=C[0];u.y=C[1];u.hd=0;u.wps=[];u.toStar=null;S.d.checks=S.d.checks.filter(c=>c.uid!==u.id);
+  S.sel={kind:'user',id:u.id};S.hint='Drag it into place, turn it, or draw its path';S.stateKey='unplaced';refreshAll();renderRail();scrollPh('#mapwrap')},
+ leaveOut(b){pushUndo();const id=b.dataset.id;S.d.users=S.d.users.filter(u=>u.id!==id);S.d.checks=S.d.checks.filter(c=>c.uid!==id);refreshAll();toast('Left out of the sketch. It stays in your description.')},
+ checkOk(b){pushUndo();resolveFor(b.dataset.id);refreshAll()},
+ qChoose(b){S.sheet.choice=b.dataset.k;renderOverlay()},
+ qContinue(){if(!S.sheet.choice)return;applyAnswer(S.sheet.choice);goCheck()},
+ qSkip(){A.skip()},
+ mic(){if(S.voice.state==='listen'){clearVoiceTimers();S.voice={state:'idle',msg:'',live:''};refreshVoice();return}startListening()},
+ apply(){runVoice($('#vin').value)},
+ ambChoose(b){const c=Object.assign({},S.sheet.cmd,{id:b.dataset.id});delete c.amb;S.sheet=null;renderOverlay();finishVoice(apply(c))},
+ descToggle(){S.descOpen=!S.descOpen;renderDesc()},
+ moreMic(){const w=$('#moreWave'),mb=$('#moreMic');if(w.classList.contains('on'))return;w.classList.add('on');mb.classList.add('on');
+  const add=' I was driving straight along Hauptstraße. At the crossing with Lindenweg a black BMW came from the right and hit my right rear door.';
+  let i=0;const words=add.trim().split(' ');const iv=setInterval(()=>{i++;$('#moreLive').textContent=words.slice(Math.max(0,i-5),i).join(' ')+'…';if(i>=words.length){clearInterval(iv);w.classList.remove('on');mb.classList.remove('on');const ta=$('#moreText');ta.value=ta.value.trim()+add}},140);S.timers.push(iv)},
+ moreDraw(){const t=$('#moreText').value.trim();
+  if(t.length<70||t===sc().desc){$('#moreMsg').innerHTML=`<div class="msg warn">${ic('info',18)}<span>Still a little short. Add where each road user came from and what they did — or draw it yourself.</span></div>`;return}
+  S.descOverride=t;const keep=t;startFlow('A');S.descOverride=keep;renderRail()},
+ moreManual(){goManual(false)},
+ scen(b){startFlow(b.dataset.k)},
+ jump(b){jump(b.dataset.k)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!b.dataset.act||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b)}});
+
+/* ---------- jump to state ---------- */
+function draftScen(){return['A','B','D','E','F'].includes(S.scen)?S.scen:'A'}
+function toCheck(k,ans){clearTimers();clearVoiceTimers();stopPlay();S.descOverride=null;loadScenario(k);if(k==='B')applyAnswer(ans||'straight');goCheck({noPlay:true,keepKey:true})}
+function jump(k){
+ S.dialog=null;
+ if(k==='loading'){startFlow(S.scen);return}
+ if(k==='question'){clearTimers();loadScenario('B');S.screen='loading';S.loadStep=4;S.sheet={kind:'question',choice:null};S.stateKey='question';render();return}
+ if(k==='more'){clearTimers();loadScenario('C');S.screen='more';S.stateKey='more';render();return}
+ if(k==='offline'){clearTimers();S.descOverride=null;loadScenario('G');goManual(true);return}
+ if(k==='saved'){if(S.screen!=='check')toCheck(draftScen());S.stateKey='saved';A.looksRight();return}
+ if(k==='checks'){S.stateKey=k;toCheck('B','unknown');renderRail();scrollPh('#checks',false);return}
+ if(k==='unplaced'){S.stateKey=k;toCheck('B','unknown');A.placeIt({dataset:{id:'C'}});return}
+ if(k==='close'){if(S.screen!=='check')toCheck(draftScen());A.close();return}
+ if(k==='amb'){S.stateKey='vProc';toCheck('E');scrollPh('.vfield',false);$('#vin').value='The other car was black';runVoice('The other car was black');return}
+ let sk=draftScen();
+ if(k==='selStand'&&!S.d?.users.some(u=>u.placed&&!moving(u,S.d)))sk='D';
+ if(k==='vChanged'&&!['A','B'].includes(sk))sk='A';
+ S.stateKey=k;toCheck(sk);
+ const mv=S.d.users.find(u=>u.placed&&moving(u,S.d)&&u.id!=='A')||S.d.users.find(u=>u.placed&&moving(u,S.d));
+ if(k==='selPath'){S.sel={kind:'user',id:mv.id}}
+ if(k==='selStand'){const st=S.d.users.find(u=>u.placed&&!moving(u,S.d));S.sel={kind:'user',id:st.id}}
+ if(k==='wp'){let u=S.d.users.find(x=>x.placed&&x.wps.length);if(!u){u=mv;const q=pts(u,S.d);u.wps.push(cl([(q[0][0]+q[1][0])/2-10,(q[0][1]+q[1][1])/2+10]))}S.sel={kind:'wp',id:u.id,i:0}}
+ if(k==='draw'){S.sel={kind:'user',id:mv.id};S.drawing=true}
+ if(k==='details'){S.sheet={kind:'details',id:mv.id}}
+ if(k==='signs'){S.sheet={kind:'signs'}}
+ refreshAll();renderOverlay();
+ if(k==='vListen'){startListening();S.vtimers.forEach(clearTimeout);S.voice.live='The BMW came from';refreshVoice()}
+ if(k==='vProc'){$('#vin').value='The BMW came from the left';S.voice={state:'proc',msg:'',live:''};refreshVoice()}
+ if(k==='vChanged'){$('#vin').value='The BMW came from the left';runVoice('The BMW came from the left')}
+ if(k==='vNot'){$('#vin').value='It was raining a lot';runVoice('It was raining a lot')}
+ if(k==='play'){play(false)}
+ if(k.startsWith('v'))scrollPh('.vfield',false);
+ if(['selPath','selStand','wp','draw'].includes(k))scrollPh('#mapwrap',false);
+ S.stateKey=k;renderRail();
+}
+
+startFlow('A');
+}
+</script>
+</body>
+</html>
