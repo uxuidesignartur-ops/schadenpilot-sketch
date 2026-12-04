@@ -1749,11 +1749,12 @@ const openCount=p=>(openQs(p).length?1:0)+missingPhotos(p).length;
 const openTotal=()=>reports().reduce((n,p)=>n+openCount(p),0);
 const OQ_TEXT={drying:'Does it need drying?'};
 /* the Open items screen keeps the items it opened with, so completed ones stay visible (p2) */
-function snapOpen(){ensureDetails();U.openSnap=reports().map(p=>({id:p.id,items:[...missingPhotos(p).map(n=>({t:'photo',slot:n})),...(openQs(p).length?[{t:'qs',keys:openQs(p).map(q=>q.k)}]:[]),...(p.name==='Household contents'&&!docsDone().length?[{t:'doc',name:'Purchase receipts'}]:[])]})).filter(r=>r.items.length);}
+const repDone=()=>{ensureReporter();const r=S.reporter;return phOk(r.ph)&&(r.who==='self'||meOk());};
+function snapOpen(){ensureDetails();U.openRep=!repDone();U.openSnap=reports().map(p=>({id:p.id,items:[...missingPhotos(p).map(n=>({t:'photo',slot:n})),...(openQs(p).length?[{t:'qs',keys:openQs(p).map(q=>q.k)}]:[]),...(p.name==='Household contents'&&!docsDone().length?[{t:'doc',name:'Purchase receipts'}]:[])]})).filter(r=>r.items.length);}
 const openLeft=()=>(U.openSnap||[]).some(r=>{const p=S.policies.find(x=>x.id===r.id);return p&&r.items.some(it=>it.t==='photo'?missingPhotos(p).length>0:it.t==='qs'?it.keys.some(k=>!S.claimDetails[k]):false);});
 
 /* ---------- Open items (p1, p2) ---------- */
-function missLeft(){if(!U.openSnap)snapOpen();let n=0;U.openSnap.forEach(r=>{const p=S.policies.find(x=>x.id===r.id);if(!p)return;r.items.forEach(it=>{if(it.t==='photo'?missingPhotos(p).includes(it.slot):it.t==='qs'?it.keys.some(k=>!S.claimDetails[k]):!S.capture.receipts[p.id])n++;});});return n;}
+function missLeft(){if(!U.openSnap)snapOpen();let n=U.openRep&&!repDone()?1:0;U.openSnap.forEach(r=>{const p=S.policies.find(x=>x.id===r.id);if(!p)return;r.items.forEach(it=>{if(it.t==='photo'?missingPhotos(p).includes(it.slot):it.t==='qs'?it.keys.some(k=>!S.claimDetails[k]):!S.capture.receipts[p.id])n++;});});return n;}
 function missBanner(){const n=missLeft();return n?`<button class="miss-ban" data-openitems="1"><span class="mb-ic">${I.alert}</span><span class="mb-t"><b>${n} ${n===1?'thing':'things'} still missing</b><small>Add now or later — you can send without them</small></span>${I.gt}</button>`:'';}
 function rOpen(){return screen('open',{title:'Still missing',body:`<p class="lead" style="margin-top:14px">Add these now if you can. Your report can be sent without them — insurers may ask for them later.</p>${openBlock()}`,foot:btn('Done','data-back="1"')}).replace('class="hb hx"','class="hb hx" style="visibility:hidden" tabindex="-1" aria-hidden="true"');}
 function openBlock(){if(!U.openSnap)snapOpen();
@@ -1764,6 +1765,8 @@ function openBlock(){if(!U.openSnap)snapOpen();
   if(S.capture.receipts[p.id])return `<div class="fin-card frow" style="margin-top:12px"><span class="ftile">PDF</span><span class="fmeta"><b>${esc(it.name)}</b><span>PDF · 1.2 MB · ${I.tickS} Uploaded</span></span><button class="prm" data-oidocrm="${p.id}" aria-label="Remove">${I.x}</button></div>`;
   return `<div class="fin-card fin-doc"><span class="t"><b>${esc(it.name)}</b><small>Optional</small></span>${btn('Upload',`data-oidoc="${p.id}"`,'sec')}</div>`;};
  const secs=U.openSnap.map(r=>{const p=S.policies.find(x=>x.id===r.id);return p?`<h3 class="sh3">${esc(forYour(p.name))}</h3>${r.items.map(it=>item(p,it)).join('')}`:'';}).filter(Boolean);
+ if(U.openRep){const nr=reports().length,ok=repDone(),r=S.reporter,nm=r.who==='self'?r.ph.name:r.me.name;
+  secs.unshift(`${nr>1?`<h3 class="sh3">${nr===2?'For both reports':'For all reports'}</h3>`:''}<div class="fin-card fin-doc"><span class="t"><b>Who is reporting</b><small>${ok?`${I.tickS} ${esc(nm||'Added')}`:(r.who==='self'?'Your name and address':'Your details and the policyholder')}</small></span>${btn(ok?'Edit':'Add',`data-openrep="1"`,'sec')}</div>`);}
  const n=U.openSnap.reduce((a,r)=>a+r.items.length,0);
  return secs.join('<hr class="sep2">');
  return screen('open',{body:'',
@@ -1789,13 +1792,13 @@ function reportBody(p){const u=S.understanding||{},rp=S.reporter&&S.reporter.ph,
   ${sec('Photos and documents','photos')}<div class="fin-thumbs">${thumbs}</div>${ph.length?`<div class="fin-miss">${esc(joinAnd(ph))} photo missing</div>`:''}
   ${sec('Parties','parties')}${pts.length?pts.map(x=>finRow(x.name,x.kind==='party'?(x.role?x.role.charAt(0).toUpperCase()+x.role.slice(1):'Party'):x.kind==='witness'?'Witness':'Authority')).join(''):finRow('None added','')}</div>`;}
 const repLine=p=>{const oc=openCount(p),u=S.understanding||{};return `${lossTypeLabel(u)||'Water damage'} · ${lossDate()} · ${plural(photoCount(p),'photo')}${oc?' · '+plural(oc,'item')+' open':''}`;};
-const SEC_T={policies:'Policy',understanding:'What happened',details:'Claim details',damaged:'Damaged items',photos:'Photos and documents',parties:'Parties'};
+const SEC_T={reporter:'Who is reporting',policies:'Policy',understanding:'What happened',details:'Claim details',damaged:'Damaged items',photos:'Photos and documents',parties:'Parties'};
 const onScr=x=>S.nav.screen===x||!!(U.secEdit&&(U.secEdit.sc===x||(x==='documents'&&U.secEdit.sc==='photos')));
 function secSheet(){const s=U.secEdit;if(!s)return '';const body=s.sc==='photos'?capture('photos')+'<hr class="sep2 sec-sep">'+capture('documents',true):capture(s.sc);
  return `<div class="dim" data-sk="sec-dim"></div><div class="sheet tall pick pedit secs" data-sk="sec-${s.sc}" role="dialog" aria-modal="true" aria-label="Edit ${esc(SEC_T[s.sc])}"><div class="grab"></div>
  <div class="nhd"><button class="shx" data-secback="1" aria-label="Back without saving">${I.lt}</button><b>${esc(SEC_T[s.sc])}</b><button class="hsave" data-secsave="1">Save</button></div>
  <div class="sbody">${body}</div></div>`;}
-function closeSec(){U.secEdit=null;U.editMode=false;U.draft=null;U.whenEdit=false;U.wd=null;U.pf=null;U.itf=null;U.invEdit=null;U.pstack=[];U.cam=null;U.phSlot=null;U.sheet='report';}
+function closeSec(){U.secEdit=null;U.editMode=false;U.draft=null;U.whenEdit=false;U.wd=null;U.pf=null;U.itf=null;U.invEdit=null;U.pstack=[];U.cam=null;U.phSlot=null;U.repEdit=false;U.repDraft=null;U.sheet=S.nav.screen==='check'?'report':null;}
 function reportSheet(){const reps=reports(),i=reps.findIndex(x=>x.id===U.repId),p=reps[i];if(!p)return '';
  return `<div class="dim" data-sk="rep-dim" data-sheetclose="1"></div><div class="sheet tall fin-rs" data-sk="rep" role="dialog" aria-modal="true" aria-label="Report ${i+1} - ${esc(p.name)}"><div class="grab"></div>
   <div class="shd"><b>Report ${i+1} - ${esc(p.name)}</b><button class="shx" data-sheetclose="1" aria-label="Close">${I.x}</button></div>
@@ -1940,6 +1943,7 @@ function render(){
   h=`<div class="under" inert aria-hidden="true">${view(under)}</div>${codeSheet()}`;}
  else h=view(sc);
  if(U.secEdit&&sc==='check')h+=reportSheet()+secSheet();
+ if(U.secEdit&&sc==='open')h+=secSheet();
  if(onScr('policies')&&U.pstack.length)h+=polSheet();
  if(U.sheet==='country'){const cur=S.contact.country;
   h+=`<div class="cclist">${sheet('Country code',COUNTRIES.map(([iso,code,name])=>`<button class="opt" data-cc="${code}"><b>${iso} ${code}</b><span>${esc(name)}</span>${code===cur?I.tickB:'<i style="width:20px"></i>'}</button>`).join(''),{cls:'top',sk:'country'})}</div>`;}
@@ -1949,7 +1953,7 @@ function render(){
   h+=sheet('Type of loss',LOSS_TYPES.map(t=>`<button class="opt" data-type="${esc(t)}">${esc(t)}${t===cur?I.tickB:''}</button>`).join(''));}
  if(U.sheet==='upd'){const cur=U.ctEdit?U.ctEdit.channel:'sms';h+=sheet('Updates',Object.entries(CHANNEL).map(([k,l])=>`<button class="opt" data-upd="${k}">${l}${k===cur?I.tickB:''}</button>`).join(''),{sk:'upd'});}
  if(U.sheet==='letter')h+=letterSheet();
- if(sc==='reporter'&&U.repEdit&&U.repDraft)h+=repSheet();
+ if(onScr('reporter')&&U.repEdit&&U.repDraft)h+=repSheet();
  if(U.sheet==='gb')h+=gbSheet();
  if(U.sheet==='photo')h+=photoSheet();
  if(U.sheet==='leave')h+=leaveSheet();
@@ -2281,6 +2285,7 @@ document.addEventListener('click',e=>{
  if(on('data-endrestart')){S=freshState(S.entry,S.toggles);resetU();S.nav.screen='start';topReset=true;render();setHash('start');return;}
  if(on('data-notpart')){toast('Not part of this prototype');return;}
  if(on('data-openitems')){go('open');setHash(current());return;}
+ if(on('data-openrep')){ensureReporter();U.secEdit={sc:'reporter',snap:JSON.stringify(S)};render();return;}
  /* phone numbers (112, 110, broker, danger banner): no real call in the prototype, only a note on what the live app does */
  if(on('data-brokercall')){toast('In the live app, this opens the call confirmation for your broker’s emergency number.',3600);return;}
  if((el=t.closest('a[href^="tel:"]'))){e.preventDefault();toast(`In the live app, this opens the call confirmation for ${el.getAttribute('href').slice(4)}.`,3600);return;}
