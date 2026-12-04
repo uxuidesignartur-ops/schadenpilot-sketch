@@ -233,6 +233,15 @@ input.inp[type=date],input.inp[type=time]{-webkit-appearance:none;appearance:non
 .tgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .tc{height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
 .tc.on{background:#111;color:#fff;border-color:#111}
+.tsheet .wlabs{display:flex;justify-content:center;font-size:15px;color:#7A7A7A;margin:2px 0 0}.tsheet .wlabs span{width:120px;text-align:center}.tsheet .wlabs i{width:24px}
+.whl{position:relative;display:flex;justify-content:center;height:220px;margin:4px 0 10px}
+.tband{position:absolute;left:50%;transform:translateX(-50%);width:264px;top:88px;height:44px;background:#F1F1F1;border-radius:12px}
+.wheel{position:relative;width:120px;height:220px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wsp{height:88px}
+.wi{height:44px;display:flex;align-items:center;justify-content:center;font-size:26px;font-variant-numeric:tabular-nums;scroll-snap-align:center;color:#C4C4C4;cursor:pointer;user-select:none;-webkit-user-select:none}
+.wi.n1{color:#9A9A9A}.wi.on{color:#111;font-weight:600}
+.tcolon{position:relative;width:24px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
 .pc .acts{display:flex;gap:8px;margin-top:12px}
 .pc .acts .btn{width:auto;height:40px;padding:0 16px;font-size:16px;font-weight:700;border-radius:10px}
 .pc.edit .k{color:#000}
@@ -1154,7 +1163,7 @@ function whenInit(day,time,t){const date=day==='Yesterday'||day==='Last night'?i
 function whenPicker(pre,d,lab='Date'){const exact=d.tk==='exact';
  return `<div class="fld"><span class="flab">${esc(lab)}</span><button type="button" class="inp sel wpick${d.date?'':' ph'}" data-calopen="1" aria-label="Date${d.date?': '+esc(fmtDate(d.date)):''}"><span>${d.date?esc(fmtDate(d.date)):'Choose a date'}</span>${I.cal}</button></div>
  <div class="fld"><span class="flab">Time <span class="opt-l">· optional</span></span><div class="chips wtk" role="group" aria-label="Time">${TK.map(([k,l])=>chip(l,d.tk===k,`data-wtk="${k}"`)).join('')}</div>
- ${exact?`<input class="inp wtime" type="time" id="${pre}Time" value="${esc(d.time||'')}" aria-label="Exact time" style="margin-top:10px">`:''}
+ ${exact?`<button type="button" class="inp sel wpick${d.time?'':' ph'}" data-timeopen="1" aria-label="Exact time${d.time?': '+d.time:''}" style="margin-top:10px"><span>${d.time||'Choose a time'}</span>${IC_CLOCK}</button>`:''}
  <p class="whlp">Roughly is fine. ${isCar()?'':'Not sure when it started? Use when you noticed it.'}</p></div>`;}
 const IC_CLOCK=ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',20,'#333',1.8);
 const wdT=()=>U.editMode?U.draft:U.wd;
@@ -1166,8 +1175,19 @@ function calSheet(){const d=wdT()||{},sel=d.date||'',m=U.calM||(sel||DEMO_TODAY)
  return sheet('Choose a date',`<div class="chips calq">${chip('Today',sel===DEMO_TODAY,`data-calday="${DEMO_TODAY}"`)}${chip('Yesterday',sel===yest,`data-calday="${yest}"`)}</div>
  <div class="calh"><button class="calnav" data-calm="-1" aria-label="Previous month">${I.lt}</button><b>${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="calnav" data-calm="1" aria-label="Next month" ${m>=DEMO_TODAY.slice(0,7)?'disabled':''}>${I.lt}</button></div>
  <div class="calw" aria-hidden="true">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span>${x}</span>`).join('')}</div><div class="calg">${cells}</div>`,{sk:'cal'});}
-function openTime(d){const [h,mi]=(d.time||'').split(':');U.th=h||'';U.tm=mi||'';U.sheet='time';render();}
-function timeSheet(){const h=U.th||'',mi=U.tm||'',hrs=[...Array(24).keys()].map(n=>String(n).padStart(2,'0')),mins=[...Array(12).keys()].map(n=>String(n*5).padStart(2,'0'));
+const WH=44,HRS=[...Array(24).keys()].map(n=>String(n).padStart(2,'0')),MINS=[...Array(12).keys()].map(n=>String(n*5).padStart(2,'0'));
+function openTime(d){const [h,mi]=(d.time||'').split(':');U.th=h||'12';U.tm=mi?String(Math.min(55,Math.round(+mi/5)*5)).padStart(2,'0'):'00';U.tTouched=!!d.time;U.sheet='time';render();}
+function initWheels(){document.querySelectorAll('.tsheet .wheel').forEach(w=>{if(w.dataset.ready)return;w.dataset.ready='1';
+ const list=w.dataset.wheel==='h'?HRS:MINS,cur=w.dataset.wheel==='h'?U.th:U.tm,i0=Math.max(0,list.indexOf(cur));w.scrollTop=i0*WH;const t0=Date.now();
+ let t=null;const mark=()=>{const i=Math.max(0,Math.min(list.length-1,Math.round(w.scrollTop/WH)));w.querySelectorAll('.wi').forEach((x,k)=>{const dd=Math.abs(k-i);x.className='wi'+(dd===0?' on':dd===1?' n1':dd===2?' n2':'');});return i;};
+ mark();
+ w.addEventListener('scroll',()=>{const i=mark();clearTimeout(t);t=setTimeout(()=>{if(Date.now()-t0<300)return;if(w.dataset.wheel==='h')U.th=list[i];else U.tm=list[i];U.tTouched=true;const b=document.querySelector('[data-tsave]');if(b)b.disabled=false;},90);},{passive:true});});}
+function timeSheet(){const col=(k,list)=>`<div class="wheel" data-wheel="${k}" role="listbox" aria-label="${k==='h'?'Hour':'Minutes'}"><div class="wsp"></div>${list.map((x,i)=>`<div class="wi" data-wi="${k}:${i}" role="option">${x}</div>`).join('')}<div class="wsp"></div></div>`;
+ return `<div class="dim" data-sk="time-dim" data-tcancel="1"></div><div class="sheet tsheet" data-sk="time" role="dialog" aria-modal="true" aria-label="Choose a time"><div class="grab"></div>
+ <div class="nhd"><button class="shx" data-tcancel="1" aria-label="Cancel">${I.x}</button><b>Choose a time</b><button class="hsave" data-tsave="1" ${U.tTouched?'':'disabled'}>Done</button></div>
+ <div class="wlabs"><span>Hour</span><i></i><span>Minutes</span></div>
+ <div class="whl"><div class="tband"></div>${col('h',HRS)}<div class="tcolon">:</div>${col('m',MINS)}</div></div>`;}
+function timeSheetGrid(){const h=U.th||'',mi=U.tm||'',hrs=[...Array(24).keys()].map(n=>String(n).padStart(2,'0')),mins=[...Array(12).keys()].map(n=>String(n*5).padStart(2,'0'));
  return `<div class="dim" data-sk="time-dim" data-tcancel="1"></div><div class="sheet tsheet" data-sk="time" role="dialog" aria-modal="true" aria-label="Choose a time"><div class="grab"></div>
  <div class="nhd"><button class="shx" data-tcancel="1" aria-label="Cancel">${I.x}</button><b>Choose a time</b><button class="hsave" data-tsave="1" ${h&&mi?'':'disabled'}>Done</button></div>
  <div class="tdisp" aria-live="polite"><span class="${h?'':'ph'}">${h||'--'}</span>:<span class="${mi?'':'ph'}">${mi||'--'}</span></div>
@@ -1948,6 +1968,7 @@ function render(){
  if(sc==='mandate')setupPad();
  fitDesc();
  syncSketch();
+ if(U.sheet==='time')initWheels();
  renderPanel();}
 /* messages from the accident sketch frame */
 window.addEventListener('message',e=>{const d=e.data;if(!d||!d.sk||S.nav.screen!=='sketch')return;
@@ -2315,7 +2336,7 @@ document.addEventListener('click',e=>{
  if(on('data-voicestop')){finishVoice(true);return;}
  if(on('data-voicecancel')){finishVoice(false);return;}
  if(on('data-whenright')){const u=S.understanding;u.dateGuess=false;u.when=whenText(u);u.whenStatus='ok';u.edited=true;render();return;}
- if((el=on('data-wtk'))){const d=U.editMode?U.draft:U.wd;if(d){const k=el.dataset.wtk;d.tk=d.tk===k?'':k;if(d.tk!=='exact')d.time='';render();if(d.tk==='exact'){const i=$(U.editMode?'#dTime':'#wTime');if(i){i.focus();try{i.showPicker&&i.showPicker();}catch(e){}}}}return;}
+ if((el=on('data-wtk'))){const d=U.editMode?U.draft:U.wd;if(d){const k=el.dataset.wtk;d.tk=d.tk===k?'':k;if(d.tk!=='exact')d.time='';if(d.tk==='exact'&&!d.time){openTime(d);return;}render();}return;}
  if(on('data-whenchange')){const u=S.understanding;U.whenEdit=true;U.wd={date:u.date||'',tk:u.tk||'',time:u.time||''};render();return;}
  if(on('data-whensave')){const w=U.wd||{},u=S.understanding;{const ti=$('#wTime');if(ti&&ti.value)w.time=ti.value;}if(w.date){Object.assign(u,{date:w.date,tk:w.tk||'',time:w.tk==='exact'?w.time||'':'',dateGuess:false});if(u.tk==='exact'&&!u.time)u.tk='';u.when=whenText(u);u.whenStatus='ok';u.edited=true;}U.whenEdit=false;U.wd=null;render();return;}
  if((el=on('data-einfo'))){infoTip(el,el.dataset.tipt);return;}
@@ -2323,9 +2344,10 @@ document.addEventListener('click',e=>{
  if((el=on('data-calm'))){const d=wdT()||{},[Y,M]=(U.calM||(d.date||DEMO_TODAY).slice(0,7)).split('-').map(Number);U.calM=ym(Y,M-1+(+el.dataset.calm));render();return;}
  if((el=on('data-calday'))){const d=wdT();if(d)d.date=el.dataset.calday;U.sheet=null;U.calM=null;render();return;}
  if(on('data-timeopen')){const d=wdT();if(d)openTime(d);return;}
+ if((el=on('data-wi'))){const [k,i]=el.dataset.wi.split(':'),w=el.closest('.wheel');if(w)w.scrollTo({top:+i*WH,behavior:'smooth'});U[k==='h'?'th':'tm']=(k==='h'?HRS:MINS)[+i];U.tTouched=true;const b=document.querySelector('[data-tsave]');if(b)b.disabled=false;return;}
  if((el=on('data-th'))){U.th=el.dataset.th;render();return;}
  if((el=on('data-tm'))){U.tm=el.dataset.tm;render();return;}
- if(on('data-tsave')){const d=wdT();if(d&&U.th&&U.tm){d.time=`${U.th}:${U.tm}`;d.tk='exact';}U.sheet=null;render();return;}
+ if(on('data-tsave')){const d=wdT();if(d&&U.th&&U.tm&&U.tTouched){d.time=`${U.th}:${U.tm}`;d.tk='exact';}U.sheet=null;render();return;}
  if(on('data-tcancel')){const d=wdT();if(d&&!d.time&&d.tk==='exact')d.tk='';U.sheet=null;render();return;}
  if(on('data-whencancel')){U.whenEdit=false;render();return;}
  if(on('data-editdetails')){U.editMode=true;U.whenEdit=false;U.draft={...S.understanding,when:plainWhen(S.understanding.when)||S.understanding.when};render();return;}
