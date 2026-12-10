@@ -139,7 +139,7 @@ textarea.inp{height:auto;min-height:96px;padding:13px 16px;line-height:1.35;resi
 .toast.act{display:flex;align-items:center;justify-content:space-between;gap:12px}.toast.act.on{pointer-events:auto}.toast .tu{border:0;background:none;color:#fff;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px 0}
 .pf-rm{display:block;margin:16px auto 0;border:0;background:none;color:#B3261E;font-size:16px;font-weight:600;cursor:pointer}
 .copt{color:#7A7A7A;font-weight:400}
-.fin-ai{font-size:14px;color:#5E5E5E;line-height:1.45;margin:14px 0 0}
+.fin-ai{font-size:14px;color:#5E5E5E;line-height:1.45;margin:14px 0 24px}
 
 /* ---------- Start ---------- */
 .st-top{height:339px;flex:none;background:var(--top);position:relative;display:flex;flex-direction:column;align-items:center}
@@ -2056,7 +2056,7 @@ function rCheck(){ensureDetails();ensureItems();const reps=reports(),viaBroker=r
   ${reps.map(reportCard).join('')}${dutiesCard(reps)}${contactCard()}${bankCard()}<hr class="fin-hr"><h3 class="fin-cons-h">Consents</h3>
   ${cons('correct','My information is complete and correct to the best of my knowledge.')}${cons('privacy','<span>I agree to the <u data-privacy="1">Privacy Notice</u>.</span>')}${viaBroker?cons('transfer',`${esc(brokerLabel())} may send my report to the insurer and contact me about it.`):''}${hasThird()?cons('third','I’m allowed to share the details of the other people in this report.'):''}
   <p class="fin-ai">An AI assistant helped with your description. Its suggestions are non-binding. ${viaBroker?'Your broker and insurer check everything.':'Your insurer checks everything.'}</p>`,
-  foot:(consOk()?'':'<p class="dhint">Confirm the required points to continue.</p>')+btn('Continue',`data-next="1" ${consOk()?'':'disabled'}`)});}
+  foot:`<p class="dhint"${consOk()?' style="visibility:hidden" aria-hidden="true"':''}>Confirm the required points to continue.</p>`+btn('Continue',`data-next="1" ${consOk()?'':'disabled'}`)});}
 const hasThird=()=>S.parties.some(p=>p.kind!=='authority');
 function consOk(){const c=S.consents,viaBroker=reports().some(p=>route(p)!=='self');return !!(c.correct&&c.privacy&&(!viaBroker||c.transfer)&&(!hasThird()||c.third));}
 
