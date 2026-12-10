@@ -444,7 +444,7 @@ function fresh(){return {scenario:'main',brokers:2,policies:2,screen:'claims',cl
  done:{invoice:null,selfinv:null},act:{},invAmt:null,adv:{},upl:{},extra:{},
  /* part 3 */me:{name:'Name Last Name',mob:'+49 ••• •••• 4821',mail:'m•••@example.com'},pend:null,codeFor:null,removed:{},polEdit:{},extraPols:[],addFrom:'policies',pol:null,legal:null,doc:null,vf:'all',vaultShut:{},
  notif:{status:['sms'],tasks:['app','sms'],remind:['sms'],msgs:['mail']},chan:null,cons:{loc:true,health:null,release:null},wd:null,bye:null,
- /* part 2 */tk:null,ad:null,cr:null,bank:{},bk:null,adN:0,myMsgs:[],why:false,sec:null,letter:null,conf:null};}
+ /* part 2 */tk:null,nr:{},nrPick:null,ad:null,cr:null,bank:{},bk:null,adN:0,myMsgs:[],why:false,sec:null,letter:null,conf:null};}
 S=fresh();
 const today=()=>TODAY;
 const isSelf=()=>S.scenario==='self';
@@ -503,24 +503,43 @@ const hailR=()=>R({name:POL.A,ins:'A',pol:'bld',cn:true,closed:true,pill:'Closed
 const stormR=()=>R({name:POL.A,ins:'A',pol:'bld',cn:true,closed:true,pill:'Declined',pillCls:'out',ll:['St-dec','St-conf'],summary:'[Insurer A] declined the claim. Your broker has reviewed the reply.',next:['check','Done – nothing more to do.'],
  rows:[row('Received','done','14 Aug','Your report was received.'),chk('15 Aug'),row('Sent to insurer','done','16 Aug','Sent to [Insurer A] · claim no. [number] on 18 Aug.'),row('With insurer','done','18 Aug','[Insurer A] checked your claim.'),row('Decision','decl','9 Sep','Reviewed by your broker','Declined'),row('Closed','done','9 Sep','No payment.')]});
 
+/* Pipe burst · reported via „My broker isn't listed“ (Requirements 3.4, E2; brief §6b). We e-mailed the broker a secure link on 14 Dec;
+   48 h later (16 Dec) the client gets a push + a To do task and chooses: keep waiting · broker nearby · report it myself */
+function pipeR(){const n=S.nr.res,b={name:POL.A,ins:'A',pol:'bld',cn:false,ll:[],noMsg:true},
+ rec=row('Received','done','14 Dec',`Your report was received. We e-mailed ${BR} a secure link to it.`),
+ gone=row('Waiting for your broker','done','14 Dec',`${BR} didn't respond. Their link is now blocked.`),tail=[fut('Decision'),fut('Payment')];
+ if(n==='nearby')return R({...b,pill:'Offered to a broker nearby',summary:'We offered your claim to a broker nearby. They usually accept within 24 hours.',next:['brief','A broker nearby accepts your claim – nothing to do for you.'],
+  rows:[rec,gone,row('Offered to a broker nearby','cur','Today','They usually accept within 24 hours.'),fut('Broker checking'),fut('Sent to insurer'),...tail]});
+ if(n==='self'&&S.done.sendrep)return R({...b,self:true,notice:selfNote,pill:'Sent to insurer',summary:"You sent your report to [Insurer A] today. You'll see every reply here.",next:['bank','[Insurer A] confirms your report – nothing to do for you.'],
+  rows:[rec,gone,row('Sent by you','done','Today','Sent to [Insurer A] in your own name.'),row('Waiting for a claim number','cur','Today','[Insurer A] confirms your report.'),...tail]});
+ if(n==='self')return R({...b,self:true,notice:selfNote,pill:'Ready to send',pillCls:'act',summary:'You report this claim yourself. Your report is ready – send it to [Insurer A].',next:['person','You send your report to [Insurer A].'],
+  task:{id:'sendrep',title:'Send your report',why:'To [Insurer A] in your own name. We prepare the e-mail, you send it.',due:null,od:false,btn:'Send',eff:'1 min'},
+  rows:[rec,gone,row('Ready to send','cur','Today','You send it to [Insurer A] in your own name.'),fut('With insurer'),...tail]});
+ const wait=n==='wait';
+ return R({...b,pill:'Waiting for your broker',pillCls:wait?'grey':'act',summary:wait?`${BR} hasn't opened your report yet. We reminded them again today.`:`We e-mailed your report to ${BR} on 14 Dec. They haven't opened it yet.`,
+  next:wait?['brief',`${BR} checks your report – nothing to do for you.`]:['person','You choose how to continue.'],
+  task:wait?null:{id:'noresp',title:`${BR} hasn't responded`,why:'Choose how to continue.',due:null,od:false,btn:'Choose',eff:'1 min',top:true},
+  rows:[rec,row('Waiting for your broker','cur','Since 14 Dec',wait?`We reminded ${BR} again today.`:`No response from ${BR} yet.`),fut('Broker checking'),fut('Sent to insurer'),...tail]});}
+
 /* all claims (brief §4–5) — one source for My claims, claim screens and Account */
 const CLAIMS={
  water:{no:'SP-2026-4711',t:'Water damage',d:'22 Nov 2026',reps:()=>[waterA(),waterB()],upd:()=>S.act.water?['today',S.act.water]:isSelf()?['5 Dec','Insurer needs a document']:['12 Dec','Claim reopened']},
+ pipe:{no:'SP-2026-4851',t:'Pipe burst',d:'14 Dec 2026',reps:()=>[pipeR()],upd:()=>S.act.pipe?['today',S.act.pipe]:['today',"Your broker hasn't responded"]},
  car:{no:'SP-2026-4836',t:'Car accident',d:'9 Dec 2026',reps:()=>[carR()],upd:()=>S.act.car?['today',S.act.car]:['15 Dec','Sent as initial notice']},
  storm:{no:'SP-2026-3105',t:'Storm',d:'14 Aug 2026',closed:true,pill:'Declined',pc:'out',reps:()=>[stormR()]},
  burglary:{no:'SP-2026-1120',t:'Burglary',d:'14 Mar 2026',closed:true,pill:'Settled',pc:'',reps:()=>[burglaryR()]},
  glass:{no:'SP-2026-2304',t:'Glass breakage',d:'10 Jun 2026',closed:true,pill:'Settled',pc:'',reps:()=>[glassR()]},
  liab:{no:'SP-2026-1876',t:'Liability',d:'8 May 2026',closed:true,pill:'Settled',pc:'',reps:()=>[liabR()]},
  hail:{no:'SP-2026-2610',t:'Hail',d:'2 Jul 2026',closed:true,pill:'Closed',pc:'grey',reps:()=>[hailR()]}};
-const ACTIVE=['water','car'],CLOSEDL=['storm','hail','glass','liab','burglary'] /* newest first */;
+const actIds=()=>S.scenario==='noresp'?['pipe','water','car']:['water','car'],CLOSEDL=['storm','hail','glass','liab','burglary'] /* newest first */;
 function reportsOf(id){return CLAIMS[id].reps().map(r=>augment(r,id));}
-const byBroker=id=>!(id==='water'&&isSelf());
+const byBroker=id=>!(id==='water'&&isSelf())&&id!=='pipe';
 
 /* tasks for "To do" */
 /* active claims: most recently updated first */
-const byUpdate=()=>ACTIVE.slice().sort((a,b)=>{const d=id=>{const u=CLAIMS[id].upd()[0];return dn(u==='today'?TODAY:u);};return d(b)-d(a)||(S.actT[b]||0)-(S.actT[a]||0);});
-function tasks(){const out=[];ACTIVE.forEach(id=>reportsOf(id).forEach((r,i)=>{if(r.task)out.push({...r.task,claim:id,sel:i,sub:`${CLAIMS[id].t} · ${r.name}`});}));
- const dd=d=>{const n=dn(d);return n<600?n+1300:n;};return out.sort((x,y)=>(y.od-x.od)||(dd(x.due)-dd(y.due)));}
+const byUpdate=()=>actIds().slice().sort((a,b)=>{const d=id=>{const u=CLAIMS[id].upd()[0];return dn(u==='today'?TODAY:u);};return d(b)-d(a)||(S.actT[b]||0)-(S.actT[a]||0);});
+function tasks(){const out=[];actIds().forEach(id=>reportsOf(id).forEach((r,i)=>{if(r.task)out.push({...r.task,claim:id,sel:i,sub:`${CLAIMS[id].t} · ${r.name}`});}));
+ const dd=d=>{if(!d)return 9999;const n=dn(d);return n<600?n+1300:n;};return out.sort((x,y)=>(!!y.top-!!x.top)||(y.od-x.od)||(dd(x.due)-dd(y.due)));}
 
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s);
@@ -528,7 +547,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const NEW=t=>`<span class="newb" tabindex="0" data-tip="${esc(t)}">NEW</span>`;
 const N_CORR='New · Correct a detail (Angabe korrigieren): from Your report, tap Correct next to a detail. A reason is required for each change; one or more corrections go in as one new version marked “Correction to version n”. Photos and documents → Add information. (Requirements 3.5, E13)',
  N_RN='New · Correct a detail (Angabe korrigieren): “Correct” at the bottom of each section opens that section’s details → tap one → edit it in the same sheet (back arrow), reason required. One detail per correction; it goes in as a new version marked “Correction to version n”. (Requirements 3.5, E13)',
- N_EFF='New · Effort per task: a timer icon with about how long it takes, always right after the due date – in To do, on the task card and on the task screen. (Requirements 4.1)',
+ N_EFF='New · Effort per task: a timer icon with about how long it takes, in To do and on the task card on the claim screen. Not repeated on the task screen (user decision). (Requirements 4.1)',
  EFF=t=>`<span class="effl" title="Takes about ${esc(t.eff)}" aria-label="Takes about ${esc(t.eff)}">${I.timer}${esc(t.eff)}</span>`,
  N_VER='New · Correction version: old → new value and the reason. Version 1 stays unchanged. (Requirements E13)',
  N_TL='New · Timeline step after a correction. (Requirements 3.5)',
@@ -553,7 +572,7 @@ function rClaims(){const T=tasks();
  let h=`<div class="mh"><h1>My claims</h1><button class="pill-b" data-sheet="help">${I.help}Help</button><button class="circ" data-acc="1" aria-label="Account">${I.user}</button></div>`;
  if(T.length){const many=T.length>2,list=many&&!S.todoOpen?T.slice(0,2):T;
   h+=`<div class="sh">To do${NEW(N_EFF)}${many?(S.todoOpen?`<button class="chev-b r" data-todo="0" aria-label="Show less">${I.up}</button>`:`<button class="lnk r" data-todo="1">Show all</button>`):''}</div>
-   <div class="card">${list.map(t=>`<button class="row tdr" data-task="${t.id}" data-tc="${t.claim}|${t.sel}"><span class="tdt"><span class="tx"><b>${esc(t.title)}${t.rule?NEW(N_RULE):''}</b><small>${esc(t.sub)}</small></span><span class="gt">${I.gt}</span></span><span class="dl"><span class="due${t.od?' od':''}">${t.od?I.alert+'Overdue · was due '+t.due:I.clock+'Due '+t.due}</span>${EFF(t)}</span></button>`).join('')}</div>`;}
+   <div class="card">${list.map(t=>`<button class="row tdr" data-task="${t.id}" data-tc="${t.claim}|${t.sel}"><span class="tdt"><span class="tx"><b>${esc(t.title)}${t.rule?NEW(N_RULE):''}</b><small>${esc(t.sub)}</small></span><span class="gt">${I.gt}</span></span><span class="dl">${t.due?`<span class="due${t.od?' od':''}">${t.od?I.alert+'Overdue · was due '+t.due:I.clock+'Due '+t.due}</span>`:''}${EFF(t)}</span></button>`).join('')}</div>`;}
  h+=`<button class="draft" data-draft="1"><span class="ic">${I.docEdit}</span><span class="tx"><b>Finish your report</b><small>Glass breakage · Next step: Photos</small></span><span class="gt">${I.gt}</span></button>`;
  h+=`<div class="sh">Active claims</div>`+byUpdate().map(id=>{const c=CLAIMS[id],u=c.upd(),reps=reportsOf(id);
   return `<button class="cc" data-claim="${id}"><span class="top"><span class="tx"><span class="no">${c.no}</span><span class="tt" style="display:block">${c.t} · ${c.d}</span><span class="up">${I.clock}Updated ${u[0]} · ${esc(u[1])}</span></span><span class="gt">${I.gt}</span></span>
@@ -581,7 +600,7 @@ function rClaim(){const id=S.claim,reps=reportsOf(id),meta=claimMeta(id);
 function below(r){let h='';
  /* no "closed" banner: the status pill and timeline already say it (user decision) */
  if(r.notice&&r.notice.kind==='self')h+=`<div class="note blk"><div class="l">${I.info}<span>${esc(r.notice.t)}</span></div><button class="btn sec" data-broker="1">Get a broker</button></div>`;
- if(r.task){const t=r.task;h+=`<div class="task"><div class="hd"><span class="tag${t.od?' od':''}">${t.od?I.alert+'Overdue':'Action needed'}</span><span class="r">Task · ${t.od?'was due':'due'} ${t.due}${EFF(t)}</span></div>
+ if(r.task){const t=r.task;h+=`<div class="task"><div class="hd"><span class="tag${t.od?' od':''}">${t.od?I.alert+'Overdue':'Action needed'}</span><span class="r">Task${t.due?` · ${t.od?'was due':'due'} ${t.due}`:''}${EFF(t)}</span></div>
   <div class="bd"><span class="tx"><b>${esc(t.title)}</b><small>${esc(t.why)}${t.rule?NEW(N_RULE):''}</small></span><button class="btn" data-task="${t.id}">${t.btn}</button></div></div>`;}
  /* timeline: earlier finished steps fold away – visible: the step before the current one, the current one and all future steps (user request) */
  const key=`${S.claim}|${r.ins}`,ci=(i=>i>=0?i:r.rows.map(x=>x.st).filter(st=>st!=='fut').length-1)(r.rows.findIndex(x=>x.st==='cur'||x.st==='warn')),
@@ -596,7 +615,7 @@ function below(r){let h='';
  const acts=[];
  if(!r.closed)acts.push(`<button class="row" data-addinfo="1"><span class="ib">${I.plusSq}</span><span class="tx"><b>Add information</b><small>Files, photos or details</small></span><span class="gt">${I.gt}</span></button>`); /* Correct a detail lives in Your report (user decision) */
  if(r.self)acts.push(`<button class="row" data-broker="1"><span class="ib">${I.brief}</span><span class="tx"><b>Find a broker</b><small>Free review of insurer replies</small></span><span class="gt">${I.gt}</span></button>`);
- else acts.push(`<button class="row" data-msg="1"><span class="ib">${I.msg}</span><span class="tx"><b>Messages</b><small>Chat with your broker</small></span>${unread(S.claim)?`<span class="badge">${unread(S.claim)}</span>`:''}<span class="gt">${I.gt}</span></button>`);
+ else if(!r.noMsg)acts.push(`<button class="row" data-msg="1"><span class="ib">${I.msg}</span><span class="tx"><b>Messages</b><small>Chat with your broker</small></span>${unread(S.claim)?`<span class="badge">${unread(S.claim)}</span>`:''}<span class="gt">${I.gt}</span></button>`);
  /* Phase 2 (brief §2): rows shown on active reports, a tap only shows a toast */
  if(!r.closed)acts.push(...[['tool','Find a contractor','Repair help near you'],['search','Book an expert','An independent assessment']].map(([ic,t,sm])=>`<button class="row" data-later="1"><span class="ib">${I[ic]}</span><span class="tx"><b>${t}</b><small>${sm}</small></span><span class="gt">${I.gt}</span></button>`));
  h+=`<div class="sh">What you can do</div><div class="card act">${acts.join('')}</div>`;
@@ -664,6 +683,7 @@ function contentOf(r,cid=S.claim){
   missing:S.done.photos?[]:[['Car overview','The car was towed from the scene'],['Damage close-up','The car was towed from the scene'],['Other car and number plate','The car was towed from the scene']],
   files:[['Accident_report.pdf','Document · version 1',{kind:'Accident report',size:'0.3 MB'}]].concat((S.upl.photos||[]).map(n=>[n,'Photo · version 2',{src:'in the app',d:S.done.photos}])),
   ans:[['Police called','No'],['Other driver known','Yes'],['Anyone injured','Yes – you, minor'],['Car still drivable','Yes']]};
+ else if(cid==='pipe')c={desc:'A pipe burst in the bathroom wall early in the morning. Water came through the wall into the hallway.',what:wh('Water damage','14 Dec 2026 · about 06:50'),items:[['Bathroom wall','Damaged'],['Hallway floor (parquet)','Damaged']],files:[ph('Bathroom_wall.jpg','in the app','14 Dec'),ph('Hallway_floor.jpg','in the app','14 Dec')],ans:[['Leak point','Pipe in the wall'],['Drying needed','Yes'],['Owner or tenant','Owner']]};
  else if(cid==='burglary')c={desc:'Someone broke into the flat while I was at work and took a laptop and jewellery.',what:wh('Burglary','14 Mar 2026 · about 14:00'),items:[['Laptop','Stolen','€1,200','Receipt_laptop.pdf',1,'Receipt'],['Jewellery','Stolen','€650','Photo_receipt_jewellery.pdf',1,'Receipt']],files:[rc('Receipt_laptop.pdf',1),rc('Photo_receipt_jewellery.pdf',1)],ans:[['Police report','Yes'],['Signs of forced entry','Yes']]};
  else if(cid==='glass')c={desc:'A heavy vase fell onto the glass table top in the living room and broke it.',what:wh('Glass breakage','10 Jun 2026 · about 19:00'),items:[['Glass table top','Destroyed','€320','Receipt_table_top.pdf',1,'Receipt']],files:[ph('Broken_table.jpg','in the app','10 Jun'),rc('Receipt_table_top.pdf',1)],ans:[['Cause','Accident at home'],['Item replaced','Yes']]};
  else if(cid==='liab')c={desc:"I knocked a friend's phone off the table while visiting. The screen broke.",what:wh('Liability','8 May 2026 · about 20:30'),items:[["Friend's phone (screen)",'Damaged','€180','Repair_estimate_phone.pdf',1,'Estimate']],files:[ph('Broken_phone.jpg','in the app','8 May'),rc('Repair_estimate_phone.pdf',1,'Estimate')],ans:[['Who was harmed','A friend'],['Related to you','No']]};
@@ -691,7 +711,7 @@ const LET={
 const lettersList=r=>r.ll.map(k=>({k,...LET[k]}));
 
 /* ================= part 2 · task (7.3) + prepared e-mail (9.4) ================= */
-const TKF={drying:['Drying_report.pdf'],photos:['Rear_bumper.jpg','Boot_lid.jpg','Car_overview.jpg'],invoice:['Invoice_washing_machine.pdf','Invoice_page_2.pdf'],selfinv:['Invoice_washing_machine.pdf']};
+const TKF={sendrep:['Report_SP-2026-4851_Building_v1.pdf'],drying:['Drying_report.pdf'],photos:['Rear_bumper.jpg','Boot_lid.jpg','Car_overview.jpg'],invoice:['Invoice_washing_machine.pdf','Invoice_page_2.pdf'],selfinv:['Invoice_washing_machine.pdf']};
 const newTk=id=>({id,files:[],ai:null,prevAi:null,amt:'1,240',date:'20 Nov',note:''});
 const TWHY={drying:"[Insurer A]'s terms for water damage ask for the drying company's report once the drying is finished. The deadline is calculated from the date of the damage (22 Nov).",photos:'The car was towed, so there are no photos from the scene. You can take them at the garage.',invoice:'[Insurer B] needs it to calculate the payment for your household contents.'};
 function taskCtx(){const id=S.tk&&S.tk.id;if(!id)return null;const r=cur();
@@ -704,7 +724,7 @@ function aiBlock(k){if(k.id!=='invoice'||!k.files.some(f=>/^Invoice/.test(f)))re
  return `<div class="aic ok">${I.check}<span class="tx"><b>€${esc(k.amt)}</b> · used as repair cost</span><button class="lnk" data-aiedit="1">Change</button></div>`;}
 function rTask(){const x=taskCtx();if(!x)return gone('Task','This task is no longer open.');
  const {t,r}=x,k=S.tk,ph=t.id==='photos',can=k.files.length&&k.ai!=='reading'&&k.ai!=='edit';
- return `<div class="scr">${hdr('Task',`${t.od?'Overdue · was due':'Due'} ${t.due}`+EFF(t))}
+ return `<div class="scr">${hdr('Task',t.due?`${t.od?'Overdue · was due':'Due'} ${t.due}`:'')}
   <h1 class="h1">${esc(t.title)}</h1><p class="pl">${repLine(r)}</p><p class="lead">${esc(TWHY[t.id]||t.why)}</p>${t.rule?`<div class="note" style="margin-top:12px">${I.cal}<span>From the rules for water damage. We remind you 7 days before the deadline.${NEW(N_RULE)}</span></div>`:''}
   <button class="upa" data-tkadd="1">${ph?I.camera:I.upload}${ph?'Take or upload photos':'Upload a file'}<small>${ph?'JPG or PNG':'PDF, JPG or PNG'}</small></button>
   ${k.files.length?`<div class="sh">Uploaded</div><div class="card">${k.files.map((f,i)=>fileRow(f,'Uploaded · '+(isImg(f)?'2.4 MB':'310 KB'),`data-tkrm="${i}"`)).join('')}</div>`:''}
@@ -718,6 +738,20 @@ function rMail(){const r=cur(),k=S.tk;if(!r.task||r.task.id!=='selfinv')return g
   <div class="card" style="margin-top:10px"><div class="mb">Dear Sir or Madam,<br><br>Please find attached the repair invoice for claim no. [number] (water damage on 22 Nov 2026), as requested in your letter of 5 Dec.<br><br>Kind regards<br>[Your name]</div></div>
   <div class="sh">Attachments</div>${k.files.length?`<div class="card">${k.files.map((f,i)=>fileRow(f,'310 KB',`data-tkrm="${i}"`)).join('')}</div>`:''}
   ${k.files.length?'':`<button class="upa" style="margin-top:0" data-tkadd="1">${I.upload}Add the invoice<small>PDF, JPG or PNG</small></button>`}</div>
+  <div class="foot"><button class="btn" data-mailsend="1" ${k.files.length?'':'disabled'}>${I.send.replace('class="i"','class="i" style="stroke:#fff"')}Send</button><p class="fnote">It's sent from your e-mail address. We keep a copy with your claim.</p></div>`;}
+/* broker hasn't responded – choose how to continue (Requirements 3.4, E2) */
+function rNoresp(){const r=cur();if(!r||!r.task||r.task.id!=='noresp')return gone('Task','This task is no longer open.');const p=S.nrPick;
+ const O=[['wait','Keep waiting',`We remind ${BR} again.`],['nearby','Get a broker nearby','Free referral to the nearest participating broker.'],['self','Report it myself',`You send it to ${insName(r.ins)} in your own name. Free.`]];
+ return `<div class="scr">${hdr('Task')}<h1 class="h1">${BR} hasn't responded</h1><p class="pl">Pipe burst · ${repLine(r)}</p>
+  <p class="lead">We e-mailed ${BR} a secure link to your report on 14 Dec. They haven't opened it yet. Your report is saved.</p>
+  <div class="sh">How do you want to continue?</div>${O.map(([k,t,d])=>`<button class="opt" data-nrpick="${k}" aria-pressed="${p===k}"><span class="rd"></span><span class="tx">${t}<small>${d}</small></span></button>`).join('')}</div>
+  <div class="foot"><button class="btn" data-nrgo="1" ${p?'':'disabled'}>Continue</button><p class="fnote">If you switch, ${BR} can no longer open your report.</p></div>`;}
+function rRepMail(){const r=cur(),k=S.tk;if(!r||!r.task||r.task.id!=='sendrep')return gone('Prepared e-mail','This task is no longer open.');
+ return `<div class="scr">${hdr('Prepared e-mail')}
+  <h1 class="h1">Send your report to ${insName(r.ins)}</h1><p class="pl">${repLine(r)} · We prepare the e-mail, you send it.</p>
+  <div class="card pad"><div class="kv"><span>To</span><a>${insName(r.ins)} claims address</a></div><div class="kv"><span>Subject</span><a>New claim · policy •••• 4471 · pipe burst on 14 Dec 2026</a></div></div>
+  <div class="card" style="margin-top:10px"><div class="mb">Dear Sir or Madam,<br><br>Please find attached my claim report for a pipe burst on 14 Dec 2026 under policy no. •••• 4471. Please confirm that you received it and give me a claim number.<br><br>Kind regards<br>[Your name]</div></div>
+  <div class="sh">Attachments</div>${k.files.length?`<div class="card">${k.files.map((f,i)=>fileRow(f,'1.1 MB',`data-tkrm="${i}"`)).join('')}</div>`:`<button class="upa" style="margin-top:0" data-tkadd="1">${I.upload}Add your report<small>PDF</small></button>`}</div>
   <div class="foot"><button class="btn" data-mailsend="1" ${k.files.length?'':'disabled'}>${I.send.replace('class="i"','class="i" style="stroke:#fff"')}Send</button><p class="fnote">It's sent from your e-mail address. We keep a copy with your claim.</p></div>`;}
 /* confirmation (9.3) — also used for advice requested and policy added */
 function rOk(){const c=S.conf||{t:'Sent',s:''};return `<div class="scr"><div class="ok-s"><div class="ck">${I.check}</div><h1>${esc(c.t)}</h1><p>${esc(c.s)}</p></div>${c.extra||''}</div><div class="foot"><button class="btn" data-toclaim="1">Back to my claim</button></div>`;}
@@ -879,7 +913,7 @@ const polById=id=>{const p=POLS.concat(ENDED,[PET]).find(x=>x.id===id);return p&
 const myPols=()=>POLS.filter(p=>(p.from!==1||S.brokers===2)&&hasPol(p.id)).concat(S.extraPols.filter(id=>hasPol(id)).map(polById)).map(p=>polById(p.id));
 const facts=p=>p.cover?`${p.cover} · Deductible ${p.ded}`:`Sum insured ${p.sum} · ${p.ded==='none'?'No deductible':'Deductible '+p.ded}`;
 /* claims exactly as My claims shows them */
-function allClaims(){return ACTIVE.concat(CLOSEDL).map(id=>{const c=CLAIMS[id];return {id,t:c.t,d:c.d,active:!c.closed,broker:byBroker(id),reps:reportsOf(id).map(r=>({pol:r.pol,pill:r.pill,pc:r.pillCls}))};});}
+function allClaims(){return actIds().concat(CLOSEDL).map(id=>{const c=CLAIMS[id];return {id,t:c.t,d:c.d,active:!c.closed,broker:byBroker(id),reps:reportsOf(id).map(r=>({pol:r.pol,pill:r.pill,pc:r.pillCls}))};});}
 const claimsOfPol=id=>allClaims().map(c=>{const r=c.reps.find(x=>x.pol===id);return r&&{...c,pill:r.pill,pc:r.pc};}).filter(Boolean);
 const usedIn=id=>{const c=claimsOfPol(id);return c.length?(c.length===1?'Used in: ':`Used in ${c.length} claims: `)+c.map(x=>`${x.t} · ${x.d}`).join('; '):'';};
 /* broker 1 handles every open claim reported through the app; a self-report doesn't count */
@@ -986,7 +1020,7 @@ const mask=(v,kind)=>{v=v.trim();if(kind==='mob'){if(v.includes('•'))return v;
  if(v.includes('•'))return v;const m=v.match(/^(.)[^@]*@(.+\..+)$/);return m?`${m[1]}•••@${m[2]}`:null;};
 
 /* ================= render ================= */
-const SCR={claims:()=>rClaims(),closedall:()=>rClosedAll(),claim:()=>rClaim(),brokers:()=>rBrokers(),faq:()=>rFaq(),task:()=>rTask(),mail:()=>rMail(),ok:()=>rOk(),report:()=>rReport(),msgs:()=>rMsgs(),cover:()=>rCover(),letters:()=>rLetters(),letter:()=>rLetter(),addinfo:()=>rAdd(),
+const SCR={claims:()=>rClaims(),closedall:()=>rClosedAll(),claim:()=>rClaim(),brokers:()=>rBrokers(),faq:()=>rFaq(),task:()=>rTask(),mail:()=>(S.tk&&S.tk.id==='sendrep'?rRepMail():rMail()),noresp:()=>rNoresp(),ok:()=>rOk(),report:()=>rReport(),msgs:()=>rMsgs(),cover:()=>rCover(),letters:()=>rLetters(),letter:()=>rLetter(),addinfo:()=>rAdd(),
  account:()=>rAccount(),policies:()=>rPolicies(),ended:()=>rEnded(),policy:()=>rPolicy(),vault:()=>rVault(),photo:()=>rPhoto(),doc:()=>rDoc(),notif:()=>rNotif(),consents:()=>rConsents(),legal:()=>rLegal(),legalp:()=>rLegalPage(),bye:()=>rBye(),okp:()=>rOkp()};
 function render(top){const app=$('#app'),sc=app.querySelector('.scr'),y=sc?sc.scrollTop:0,car=$('#car'),cx=car?car.scrollLeft:0,same=!top&&render.scr===S.screen;
  let h=(SCR[S.screen]||SCR.claims)();
@@ -1015,20 +1049,25 @@ function render(top){const app=$('#app'),sc=app.querySelector('.scr'),y=sc?sc.sc
 const SL=[
  ['My claims',[['claims','My claims'],['closedall','Closed claims · all'],['help','Help sheet'],['contact','Help → Contact broker'],['faq-statuses','FAQ · What do the statuses mean?'],['faq-later','FAQ · How do I add documents later?'],['faq-sealed',"FAQ · Why can't I change a sent report?"],['faq-data','FAQ · Who can see my data?']]],
  ['Claim screen',[['c-water-a','Water damage · Building (reopened) · NEW'],['c-water-b','Water damage · Household contents'],['c-car','Car accident · Initial notice · NEW'],['c-storm','Storm (closed · declined)'],['c-burglary','Burglary (closed · reduced)']]],
+ ['Broker hasn\'t responded',[['nr','My claims · task first in To do'],['nr-choose','Choose how to continue'],['nr-claim','Pipe burst · Waiting for your broker'],['nr-mail','Prepared e-mail · Send your report']]],
  ['Claim pages',[['task','Task · Upload the repair invoice'],['task-ph','Task · Add photos (overdue)'],['mail','Prepared e-mail (self-report)'],['ok','Confirmation · Sent to [Broker name]'],['report','Your report · Household contents'],['msgs','Messages · Water damage'],['cover','Your cover · possible gap'],['cover-self','Your cover · self-report'],['payout','About your payout · Burglary'],['addinfo','Add information'],['bankadd','Bank details · add (sheet) · NEW'],['correct','Correct · What happened (sheet) · NEW'],['correct-ed','Correct · edit Leak point (sheet) · NEW'],['letters','Insurer letters · Household contents'],['letter','Insurer letter · Document request']]],
  ['Account',[['a-acc','Account'],['a-edit','Edit your details (sheet)'],['a-brokers','My brokers (2 brokers)'],['a-policies','My policies'],['a-addpol','Add a policy (sheet)'],['a-pol-hh','Policy · Household contents (broker)'],['a-pol-pl','Policy · Personal liability (own)'],['a-pol-bike','Policy · Bicycle insurance (own, mandate)'],['a-ended','Ended policies'],['a-vault','Document vault'],['a-photo','Photo viewer'],['a-doc','Document viewer'],['a-notif','Notifications'],['a-consents','Consents'],['a-legal','Legal'],['a-privacy','Privacy notice'],['a-signout','Sign out (sheet)'],['a-signedout','Signed out'],['a-delete','Delete account (sheet)'],['a-deleted','Account deleted']]]];
 let curJ=null;
-const SUB=['task','mail','ok','report','msgs','cover','letters','letter','addinfo','okp'];
+const SUB=['noresp','task','mail','ok','report','msgs','cover','letters','letter','addinfo','okp'];
 function leaveSub(){if(SUB.includes(S.screen)){S.screen='claim';S.hist=[{screen:'claims'}];return true;}return false;}
 function setScenario(k){S=fresh();S.scenario=k;}
 /* jump to a screen without touching the data (only the scenario, where the screen needs one) */
-function nav(k){const need=['mail','cover-self'].includes(k)?'self':['task','ok','cover','msgs'].includes(k)?'main':null;
+function nav(k){const need=k.startsWith('nr')?'noresp':['mail','cover-self'].includes(k)?'self':['task','ok','cover','msgs'].includes(k)?'main':null;
  if(need&&S.scenario!==need)setScenario(need);
  curJ=k;S.sheet=null;S.hist=[];S.screen='claims';
  const toC=(id,sel)=>{S.screen='claim';S.claim=id;S.sel=sel||0;S.hist=[{screen:'claims'}];};
  const sub=(scr,o)=>{S.hist.push({screen:'claim',claim:S.claim,sel:S.sel});Object.assign(S,{screen:scr},o||{});};
  const acc=(scr,o)=>{S.hist=[{screen:'claims'}];if(scr!=='account')S.hist.push({screen:'account'});Object.assign(S,{screen:scr},o||{});};
- if(k==='help')S.sheet='help';
+ if(k.startsWith('nr')&&k!=='nr-claim'){S.nr=k==='nr-mail'?{res:'self'}:{};S.done.sendrep=null;S.nrPick=null;}
+ if(k==='nr-choose'){toC('pipe');sub('noresp');}
+ else if(k==='nr-claim')toC('pipe');
+ else if(k==='nr-mail'){toC('pipe');const tk=newTk('sendrep');tk.files=TKF.sendrep.slice();sub('mail',{tk});}
+ else if(k==='help')S.sheet='help';
  else if(k==='closedall'){S.screen='closedall';S.hist=[{screen:'claims'}];}
  else if(k==='contact'){if(S.brokers===1)S.sheet='broker0';else{S.screen='brokers';S.hist=[{screen:'claims'}];}}
  else if(k.startsWith('faq-')){S.screen='faq';S.faq=k.slice(4);S.hist=[{screen:'claims'}];}
@@ -1054,7 +1093,8 @@ function nav(k){const need=['mail','cover-self'].includes(k)?'self':['task','ok'
  render(true);}
 function renderPanel(){const P=$('#panel');
  P.innerHTML=`<button class="pn-x" data-pnclose="1" aria-label="Close panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>After sending · Schadenpilot</h3><p class="sub">Client app prototype · today is 16 Dec 2026. This panel is not part of the app.</p>
- <div class="pn-h">Scenario</div><div class="seg">${[['main','Main (broker client)'],['self','Self-report']].map(([k,l])=>`<button data-scen="${k}" aria-pressed="${S.scenario===k}">${l}</button>`).join('')}</div>
+ <div class="pn-h">Scenario</div><div class="seg">${[['main','Main (broker client)'],['self','Self-report'],['noresp',"Broker hasn't responded"]].map(([k,l])=>`<button data-scen="${k}" aria-pressed="${S.scenario===k}">${l}</button>`).join('')}</div>
+ ${S.scenario==='noresp'?`<p class="pn-note" style="margin-top:8px">Pipe burst · 14 Dec was reported via „My broker isn't listed“. 48 h without a response: imagine the push “${BR} hasn't responded. Choose how to continue.” has just arrived – the task is first in To do.</p>`:''}
  <div class="pn-h">Screens</div><div class="jl">${SL.map(([g,items])=>`<div class="g">${g}</div>${items.map(([k,l])=>`<button data-jump="${k}" aria-current="${curJ===k}">${l}</button>`).join('')}`).join('')}</div>
  <label class="pn-chk"><input type="checkbox" id="newt" ${document.body.classList.contains('nonew')?'':'checked'}> Show <span class="newb" style="margin:0">NEW</span> badges (hover for what changed)</label>
  <button class="reset" data-reset="1">Reset</button>
@@ -1079,9 +1119,10 @@ document.addEventListener('click',e=>{const t=e.target,on=a=>t.closest('['+a+']'
  if(on('data-newclaim')||on('data-draft')){toast('Opens the Report a claim prototype');return;}
  if((el=on('data-todo'))){S.todoOpen=el.dataset.todo==='1';render();return;}
  if((el=on('data-claim'))){go('claim',{claim:el.dataset.claim,sel:0});return;}
- if((el=on('data-task'))){const id=el.dataset.task,scr=id==='selfinv'?'mail':'task';
-  if(el.dataset.tc){const [c,i]=el.dataset.tc.split('|');go(scr,{claim:c,sel:+i,tk:newTk(id)});}
-  else go(scr,{tk:newTk(id)});return;}
+ if((el=on('data-task'))){const id=el.dataset.task,scr=id==='selfinv'||id==='sendrep'?'mail':id==='noresp'?'noresp':'task';if(id==='noresp')S.nrPick=null;
+  const tk=newTk(id);if(id==='sendrep')tk.files=TKF.sendrep.slice();
+  if(el.dataset.tc){const [c,i]=el.dataset.tc.split('|');go(scr,{claim:c,sel:+i,tk});}
+  else go(scr,{tk});return;}
  if((el=on('data-mc'))){const n=reportsOf(S.claim).length,i=+el.dataset.mc,c=$('#car'),cs=$('#cs'),pw=$('#pager');if(i!==S.sel)c.scrollTo({left:c.children[i].offsetLeft-16,behavior:'smooth'});if(pw)setTimeout(()=>{const mh=$('#mini').offsetHeight;cs.scrollTo({top:Math.max(c.offsetTop+c.offsetHeight-mh+2,pw.offsetTop-mh+18),behavior:'smooth'});},i!==S.sel?320:0);return;}
  if((el=on('data-rc'))){const i=+el.dataset.rc;if(i!==S.sel){const c=$('#car');c.scrollTo({left:c.children[i].offsetLeft-16,behavior:'smooth'});}return;}
  /* task + prepared e-mail */
@@ -1095,6 +1136,13 @@ document.addEventListener('click',e=>{const t=e.target,on=a=>t.closest('['+a+']'
  if(on('data-tksend')){const x=taskCtx();if(!x||!S.tk.files.length)return;const {t,r}=x,nv=r.version+1;
   S.done[t.id]=today();S.upl[t.id]=S.tk.files.slice();if(t.id==='invoice')S.invAmt='€'+S.tk.amt;S.actT[S.claim]=Date.now();S.act[S.claim]=t.id==='photos'?'Photos sent':t.id==='drying'?'Drying report sent':'Invoice sent';
   toOk({t:`Sent to ${r.self?insName(r.ins):BR}`,s:t.id==='photos'?`They send your photos to ${insName(r.ins)} to complete your report.`:r.self?`It's added to your report as version ${nv}.`:`They check it and send it to ${insName(r.ins)} as version ${nv} of your report.`});return;}
+ if((el=on('data-nrpick'))){S.nrPick=el.dataset.nrpick;render();return;}
+ if(on('data-nrgo')){const k=S.nrPick;if(!k)return;S.nr={res:k};S.actT.pipe=Date.now();
+  if(k==='wait'){S.act.pipe='Broker reminded';S.screen='claims';S.hist=[];render(true);toast(`We'll remind ${BR} again`);return;}
+  if(k==='nearby'){S.act.pipe='Offered to a broker nearby';toOk({t:'Offered to a broker nearby',s:`They usually accept within 24 hours. You'll see it here when they do. ${BR} can no longer open your report.`});return;}
+  S.act.pipe='Ready to send by you';S.screen='claim';S.claim='pipe';S.sel=0;S.hist=[{screen:'claims'}];render(true);toast('Your report is ready to send');return;}
+ if(on('data-mailsend')&&S.tk&&S.tk.id==='sendrep'){const r=cur();if(!S.tk.files.length)return;S.done.sendrep=today();S.actT.pipe=Date.now();S.act.pipe='Report sent by you';
+  toOk({t:`Sent to ${insName(r.ins)}`,s:`Your report went to ${insName(r.ins)} from your e-mail address. You'll see every reply here.`});return;}
  if(on('data-mailsend')){const r=cur();if(!S.tk.files.length)return;S.done.selfinv=today();S.upl.selfinv=S.tk.files.slice();S.actT[S.claim]=Date.now();S.act[S.claim]='Invoice sent';
   toOk({t:`Sent to ${insName(r.ins)}`,s:`Your e-mail with the invoice went to ${insName(r.ins)}. We've added a copy to your claim.`});return;}
  if(on('data-toclaim')){S.screen='claim';S.sheet=null;S.hist=[{screen:'claims'}];render(true);return;}
