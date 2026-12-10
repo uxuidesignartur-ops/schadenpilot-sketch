@@ -313,7 +313,26 @@ svg.i{width:20px;height:20px;fill:none;stroke:#000;stroke-width:1.6;stroke-linec
 .reset{width:100%;margin-top:14px;border:1px solid #DDD;background:#fff;border-radius:8px;padding:8px;cursor:pointer;font-weight:600}
 .pn-note{font-size:12px;color:#777;margin-top:10px;line-height:1.4}
 @media (max-width:820px){.stage{flex-direction:column;align-items:center}.panel{position:static;width:100%;max-width:420px;max-height:none}}
-@media (max-width:430px){.stage{padding:0;gap:0}.pwrap{width:100%}.phone{width:100%;height:100svh;border-radius:0;box-shadow:none}.panel{border-radius:0}}
+/* phone in a real browser: the app fills the screen, the panel becomes a drawer behind a small menu tab (user request) */
+.pn-fab,.pn-dim,.pn-x{display:none}
+@media (max-width:600px){
+ html,body{height:100%;overflow:hidden}
+ .stage{display:block;padding:0;min-height:0}
+ .pwrap{width:100%}
+ .phone{width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+ .sb,.home{display:none}
+ #app{top:env(safe-area-inset-top,0px)}
+ .foot{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ .toast{top:calc(10px + env(safe-area-inset-top,0px))}
+ .panel{position:fixed;top:0;right:0;bottom:0;width:min(340px,88vw);max-height:none;border-radius:16px 0 0 16px;z-index:100;transform:translateX(105%);transition:transform .25s ease;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));box-shadow:-8px 0 30px rgba(0,0,0,.18)}
+ body.pn-open .panel{transform:none}
+ .pn-dim{display:block;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+ body.pn-open .pn-dim{opacity:1;pointer-events:auto}
+ .pn-fab{display:flex;align-items:center;justify-content:center;position:fixed;right:0;top:46%;z-index:98;width:22px;height:44px;border:0;border-radius:10px 0 0 10px;background:rgba(17,17,17,.5);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .pn-fab svg{width:15px;height:15px}
+ .pn-x{display:grid;place-items:center;float:right;width:34px;height:34px;margin:-4px -4px 0 8px;border:0;border-radius:50%;background:#F1F1F1;cursor:pointer}
+ .pn-x svg{width:16px;height:16px}
+}
 </style>
 </head>
 <body>
@@ -325,8 +344,16 @@ svg.i{width:20px;height:20px;fill:none;stroke:#000;stroke-width:1.6;stroke-linec
   <div class="home"></div>
  </div></div>
  <aside class="panel" id="panel" aria-label="Prototype panel"></aside>
+ <div class="pn-dim" id="pnDim"></div>
+ <button class="pn-fab" id="pnFab" aria-label="Prototype screens" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
 </div>
 <script>
+/* mobile drawer for the prototype panel */
+const pnSet=on=>{document.body.classList.toggle('pn-open',on);const f=document.getElementById('pnFab');if(f)f.setAttribute('aria-expanded',on);};
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#pnFab')){pnSet(true);return;}
+ if(t.closest('#pnDim')||t.closest('[data-pnclose]')){pnSet(false);return;}
+ if(t.closest('#panel [data-jump],#panel [data-scen],#panel [data-reset]'))setTimeout(()=>pnSet(false),120);},true);
 /* ================= icons (one line set) ================= */
 const ic=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I={
@@ -422,10 +449,10 @@ function carR(){const done=S.done.photos,b={name:'Car insurance',ins:'C',pol:'ca
 const burglaryR=()=>R({name:POL.B,ins:'B',pol:'hh',cn:true,closed:true,pill:'Settled',ll:['Bu-dec','Bu-conf'],gap:{kind:'pay',t:'About your payout',s:S.adv.pay?`Advice requested on ${S.adv.pay}`:'Tap to see details'},
  summary:'[Insurer B] paid €1,450 of €1,850 because the sum insured was too low (underinsurance). Your broker has reviewed this.',next:['check','Done – nothing more to do.'],
  rows:[row('Received','done','14 Mar','Your report was received.'),chk('15 Mar'),row('Sent to insurer','done','16 Mar','Sent to [Insurer B] · claim no. [number] on 18 Mar.'),row('With insurer','done','18 Mar','[Insurer B] checked your claim.'),row('Decision','done','28 Mar','Reduced: €1,450 of €1,850 (underinsurance). Reviewed by your broker.'),row('Payment','done','2 Apr','€1,450 paid to your account.')]});
-const glassR=()=>R({name:'Household contents',ins:'G',pol:'hh-old',cn:true,closed:true,pill:'Settled',ll:[],summary:'[Insurer G] paid the full €320 for the glass table top.',next:['check','Done – nothing more to do.'],
- rows:[row('Received','done','10 Jun','Your report was received.'),chk('11 Jun'),row('Sent to insurer','done','12 Jun','Sent to [Insurer G] · claim no. [number] on 14 Jun.'),row('With insurer','done','14 Jun','[Insurer G] checked your claim.'),row('Decision','done','24 Jun','Paid in full: €320.'),row('Payment','done','27 Jun','€320 paid to your account.')]});
+const glassR=()=>R({name:POL.B,ins:'B',pol:'hh',cn:true,closed:true,pill:'Settled',ll:[],summary:'[Insurer B] paid the full €320 for the glass table top.',next:['check','Done – nothing more to do.'],
+ rows:[row('Received','done','10 Jun','Your report was received.'),chk('11 Jun'),row('Sent to insurer','done','12 Jun','Sent to [Insurer B] · claim no. [number] on 14 Jun.'),row('With insurer','done','14 Jun','[Insurer B] checked your claim.'),row('Decision','done','24 Jun','Paid in full: €320.'),row('Payment','done','27 Jun','€320 paid to your account.')]});
 const liabR=()=>R({name:'Personal liability',ins:'HUK',pol:'pl',cn:true,closed:true,pill:'Settled',ll:[],summary:"HUK-COBURG paid €180 for your friend's broken phone.",next:['check','Done – nothing more to do.'],
- rows:[row('Received','done','8 Nov','Your report was received.'),chk('9 Nov'),row('Sent to insurer','done','10 Nov','Sent to HUK-COBURG · claim no. [number] on 13 Nov.'),row('With insurer','done','13 Nov','HUK-COBURG checked your claim.'),row('Decision','done','22 Nov','Paid in full: €180.'),row('Payment','done','24 Nov','€180 paid to your friend.')]});
+ rows:[row('Received','done','8 May','Your report was received.'),chk('9 May'),row('Sent to insurer','done','11 May','Sent to HUK-COBURG · claim no. [number] on 13 May.'),row('With insurer','done','13 May','HUK-COBURG checked your claim.'),row('Decision','done','22 May','Paid in full: €180.'),row('Payment','done','26 May','€180 paid to your friend.')]});
 const hailR=()=>R({name:POL.A,ins:'A',pol:'bld',cn:true,closed:true,pill:'Closed',pillCls:'grey',ll:[],summary:"[Insurer A] didn't pay because the damage (€380) was below your deductible (€500). Your broker reviewed this.",next:['check','Done – nothing more to do.'],
  rows:[row('Received','done','2 Jul','Your report was received.'),chk('3 Jul'),row('Sent to insurer','done','4 Jul','Sent to [Insurer A] · claim no. [number] on 6 Jul.'),row('With insurer','done','6 Jul','[Insurer A] checked your claim.'),row('Decision','done','20 Jul','Below your deductible: €380 damage, €500 deductible. Reviewed by your broker.'),row('Closed','done','20 Jul','No payment.')]});
 const stormR=()=>R({name:POL.A,ins:'A',pol:'bld',cn:true,closed:true,pill:'Declined',pillCls:'out',ll:['St-dec','St-conf'],summary:'[Insurer A] declined the claim. Your broker has reviewed the reply.',next:['check','Done – nothing more to do.'],
@@ -435,12 +462,12 @@ const stormR=()=>R({name:POL.A,ins:'A',pol:'bld',cn:true,closed:true,pill:'Decli
 const CLAIMS={
  water:{no:'SP-2026-4711',t:'Water damage',d:'22 Nov 2026',reps:()=>[waterA(),waterB()],upd:()=>S.act.water?['today',S.act.water]:['5 Dec','Insurer needs a document']},
  car:{no:'SP-2026-4836',t:'Car accident',d:'9 Dec 2026',reps:()=>[carR()],upd:()=>S.act.car?['today',S.act.car]:['10 Dec','Broker needs photos']},
- storm:{no:'SP-2025-0912',t:'Storm',d:'14 Aug 2025',closed:true,pill:'Declined',pc:'out',reps:()=>[stormR()]},
- burglary:{no:'SP-2025-0311',t:'Burglary',d:'14 Mar 2025',closed:true,pill:'Settled',pc:'',reps:()=>[burglaryR()]},
- glass:{no:'SP-2024-0610',t:'Glass breakage',d:'10 Jun 2024',closed:true,pill:'Settled',pc:'',reps:()=>[glassR()]},
- liab:{no:'SP-2023-1108',t:'Liability',d:'8 Nov 2023',closed:true,pill:'Settled',pc:'',reps:()=>[liabR()]},
- hail:{no:'SP-2023-0702',t:'Hail',d:'2 Jul 2023',closed:true,pill:'Closed',pc:'grey',reps:()=>[hailR()]}};
-const ACTIVE=['water','car'],CLOSEDL=['storm','burglary','glass','liab','hail'] /* newest first */;
+ storm:{no:'SP-2026-3105',t:'Storm',d:'14 Aug 2026',closed:true,pill:'Declined',pc:'out',reps:()=>[stormR()]},
+ burglary:{no:'SP-2026-1120',t:'Burglary',d:'14 Mar 2026',closed:true,pill:'Settled',pc:'',reps:()=>[burglaryR()]},
+ glass:{no:'SP-2026-2304',t:'Glass breakage',d:'10 Jun 2026',closed:true,pill:'Settled',pc:'',reps:()=>[glassR()]},
+ liab:{no:'SP-2026-1876',t:'Liability',d:'8 May 2026',closed:true,pill:'Settled',pc:'',reps:()=>[liabR()]},
+ hail:{no:'SP-2026-2610',t:'Hail',d:'2 Jul 2026',closed:true,pill:'Closed',pc:'grey',reps:()=>[hailR()]}};
+const ACTIVE=['water','car'],CLOSEDL=['storm','hail','glass','liab','burglary'] /* newest first */;
 function reportsOf(id){return CLAIMS[id].reps().map(r=>augment(r,id));}
 const byBroker=id=>!(id==='water'&&isSelf());
 
@@ -577,11 +604,11 @@ function contentOf(r,cid=S.claim){
   missing:S.done.photos?[]:[['Car overview','The car was towed from the scene'],['Damage close-up','The car was towed from the scene'],['Other car and number plate','The car was towed from the scene']],
   files:[['Accident_report.pdf','Document · version 1',{kind:'Accident report',size:'0.3 MB'}]].concat((S.upl.photos||[]).map(n=>[n,'Photo · version 2',{src:'in the app',d:S.done.photos}])),
   ans:[['Police called','No'],['Other driver known','Yes'],['Anyone injured','Yes – you, minor'],['Car still drivable','Yes']]};
- else if(cid==='burglary')c={desc:'Someone broke into the flat while I was at work and took a laptop and jewellery.',what:wh('Burglary','14 Mar 2025 · about 14:00'),items:[['Laptop','Stolen','€1,200','Receipt_laptop.pdf',1,'Receipt'],['Jewellery','Stolen','€650','Photo_receipt_jewellery.pdf',1,'Receipt']],files:[rc('Receipt_laptop.pdf',1),rc('Photo_receipt_jewellery.pdf',1)],ans:[['Police report','Yes'],['Signs of forced entry','Yes']]};
- else if(cid==='glass')c={desc:'A heavy vase fell onto the glass table top in the living room and broke it.',what:wh('Glass breakage','10 Jun 2024 · about 19:00'),items:[['Glass table top','Destroyed','€320','Receipt_table_top.pdf',1,'Receipt']],files:[ph('Broken_table.jpg','in the app','10 Jun'),rc('Receipt_table_top.pdf',1)],ans:[['Cause','Accident at home'],['Item replaced','Yes']]};
- else if(cid==='liab')c={desc:"I knocked a friend's phone off the table while visiting. The screen broke.",what:wh('Liability','8 Nov 2023 · about 20:30'),items:[["Friend's phone (screen)",'Damaged','€180','Repair_estimate_phone.pdf',1,'Estimate']],files:[ph('Broken_phone.jpg','in the app','8 Nov'),rc('Repair_estimate_phone.pdf',1,'Estimate')],ans:[['Who was harmed','A friend'],['Related to you','No']]};
- else if(cid==='hail')c={desc:'A hailstorm dented the garage door and cracked two roof windows.',what:wh('Hail','2 Jul 2023 · about 16:00'),items:[['Garage door','Damaged'],['Roof windows (2)','Damaged','€380','Estimate_hail_repair.pdf',1,'Estimate']],files:[ph('Garage_door.jpg','in the app','2 Jul'),rc('Estimate_hail_repair.pdf',1,'Estimate')],ans:[['Emergency repair done','No'],['Owner or tenant','Owner']]};
- else if(cid==='storm')c={desc:'During the storm, water came through the roof into the attic.',what:wh('Storm','14 Aug 2025 · about 21:00'),items:[['Attic ceiling','Damaged'],['Roof tiles','Damaged']],files:[],ans:[['Emergency repair done','Yes'],['Owner or tenant','Owner']]};
+ else if(cid==='burglary')c={desc:'Someone broke into the flat while I was at work and took a laptop and jewellery.',what:wh('Burglary','14 Mar 2026 · about 14:00'),items:[['Laptop','Stolen','€1,200','Receipt_laptop.pdf',1,'Receipt'],['Jewellery','Stolen','€650','Photo_receipt_jewellery.pdf',1,'Receipt']],files:[rc('Receipt_laptop.pdf',1),rc('Photo_receipt_jewellery.pdf',1)],ans:[['Police report','Yes'],['Signs of forced entry','Yes']]};
+ else if(cid==='glass')c={desc:'A heavy vase fell onto the glass table top in the living room and broke it.',what:wh('Glass breakage','10 Jun 2026 · about 19:00'),items:[['Glass table top','Destroyed','€320','Receipt_table_top.pdf',1,'Receipt']],files:[ph('Broken_table.jpg','in the app','10 Jun'),rc('Receipt_table_top.pdf',1)],ans:[['Cause','Accident at home'],['Item replaced','Yes']]};
+ else if(cid==='liab')c={desc:"I knocked a friend's phone off the table while visiting. The screen broke.",what:wh('Liability','8 May 2026 · about 20:30'),items:[["Friend's phone (screen)",'Damaged','€180','Repair_estimate_phone.pdf',1,'Estimate']],files:[ph('Broken_phone.jpg','in the app','8 May'),rc('Repair_estimate_phone.pdf',1,'Estimate')],ans:[['Who was harmed','A friend'],['Related to you','No']]};
+ else if(cid==='hail')c={desc:'A hailstorm dented the garage door and cracked two roof windows.',what:wh('Hail','2 Jul 2026 · about 16:00'),items:[['Garage door','Damaged'],['Roof windows (2)','Damaged','€380','Estimate_hail_repair.pdf',1,'Estimate']],files:[ph('Garage_door.jpg','in the app','2 Jul'),rc('Estimate_hail_repair.pdf',1,'Estimate')],ans:[['Emergency repair done','No'],['Owner or tenant','Owner']]};
+ else if(cid==='storm')c={desc:'During the storm, water came through the roof into the attic.',what:wh('Storm','14 Aug 2026 · about 21:00'),items:[['Attic ceiling','Damaged'],['Roof tiles','Damaged']],files:[],ans:[['Emergency repair done','Yes'],['Owner or tenant','Owner']]};
  c.missing=c.missing||[];c.files=c.files.concat(ex);return c;}
 
 /* insurer letters (brief §9.1–9.2) — newest first per report */
@@ -671,7 +698,7 @@ function rCover(){const r=cur(),g=r.gap;if(!g)return gone('Your cover','There is
  const old=cv('old','Your policy terms are quite old','Terms from 2009','Newer terms often cover more, for example overvoltage or theft from a car.',
   'Your policy schedule says the terms date from 2009. Terms are usually updated every few years, and newer ones often include more. Non-binding – your broker checks the details.');
  const red=cv('red','Why your payout was reduced','Paid €1,450 of €1,850 · reason: underinsurance',`Your contents are insured for less than they're worth, so [Insurer B] pays only part of the damage. Your broker has reviewed this.`,
-  `From [Insurer B]'s decision of ${LET['Bu-dec'].d} 2025: your contents were insured for about 78% of their value, so [Insurer B] paid 78% of the €1,850 damage. ${BR} checked the calculation.`);
+  `From [Insurer B]'s decision of ${LET['Bu-dec'].d} 2026: your contents were insured for about 78% of their value, so [Insurer B] paid 78% of the €1,850 damage. ${BR} checked the calculation.`);
  const cards=pay?red:under+old; /* PDF internal p13: only the reduction card */
  const foot=adv?`<div class="note" style="margin:0 0 12px">${I.check}<span>Advice requested on ${adv}. ${BR} will contact you.</span></div><button class="btn sec" data-back="1">Back to my claim</button>`
   :self?`<button class="btn" data-broker="1">Find a broker nearby</button><p class="fnote">A broker checks your cover for free.</p><button class="btn sec" data-back="1" style="margin-top:10px">Not now</button>`
@@ -908,7 +935,7 @@ function nav(k){const need=['mail','cover-self'].includes(k)?'self':['task','ok'
   acc(m[0],m[1]);if(k==='a-signedout'||k==='a-deleted')S.hist=[];}
  render(true);}
 function renderPanel(){const P=$('#panel');
- P.innerHTML=`<h3>After sending · Schadenpilot</h3><p class="sub">Client app prototype · today is 16 Dec 2026. This panel is not part of the app.</p>
+ P.innerHTML=`<button class="pn-x" data-pnclose="1" aria-label="Close panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>After sending · Schadenpilot</h3><p class="sub">Client app prototype · today is 16 Dec 2026. This panel is not part of the app.</p>
  <div class="pn-h">Scenario</div><div class="seg">${[['main','Main (broker client)'],['self','Self-report']].map(([k,l])=>`<button data-scen="${k}" aria-pressed="${S.scenario===k}">${l}</button>`).join('')}</div>
  <div class="pn-h">Screens</div><div class="jl">${SL.map(([g,items])=>`<div class="g">${g}</div>${items.map(([k,l])=>`<button data-jump="${k}" aria-current="${curJ===k}">${l}</button>`).join('')}`).join('')}</div>
  <button class="reset" data-reset="1">Reset</button>
