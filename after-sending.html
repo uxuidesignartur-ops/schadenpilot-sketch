@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>After sending · Schadenpilot prototype</title>
+<style>
+/* Schadenpilot client app · after a claim is reported · clickable prototype
+   Parts 1–3 (complete): prototype panel, data, My claims, claim screen, main story, jump list, Help sheet + FAQ answers;
+   task, your report, messages, your cover, add information, insurer letters, confirmations, self-report e-mail;
+   Account, My brokers, My policies (+ ended, details, remove), Document vault + viewers, Notifications, Consents, Legal, sign out, delete account.
+   Account data (policies, used in, broker open claims, vault) is derived from the same claim data as My claims.
+   Data = brief §4–6 (today 16 Dec 2026). Every screen opened from the claim screen belongs to the report selected in the carousel (S.sel).
+   Source: docs/design/after-sending/my-claims-prototype-brief.md + My_claims.pdf + Claim_timeline.pdf + Claim_timeline_-_internal_pages.pdf (+ Account.pdf p3–p4). */
+:root{--bg:#FAFAFA;--card:#fff;--line:#E3E3E3;--line2:#ECECEC;--ink:#000;--muted:#6B6B6B;--muted2:#8A8A8A;--soft:#F1F1F1;--red:#B3261E;--redbg:#FBE4E2;--page:#E6E6E3;--panel:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--page);font-family:Inter,-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.stage{min-height:100%;display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:24px 16px}
+.pwrap{flex:none;width:390px}
+.phone{position:relative;width:390px;height:844px;background:var(--bg);border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #111,0 20px 60px rgba(0,0,0,.25)}
+.sb{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-weight:600;font-size:17px;z-index:5;background:var(--bg)}
+.sb svg{height:13px}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#000;z-index:40}
+#app{position:absolute;top:50px;left:0;right:0;bottom:0;display:flex;flex-direction:column}
+.scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 16px 40px}
+.scr::-webkit-scrollbar{display:none}
+.foot{flex:none;padding:12px 16px 30px;border-top:1px solid var(--line2);background:var(--bg)}
+/* headers */
+.mh{display:flex;align-items:center;gap:10px;padding:14px 0 18px}
+.mh h1{flex:1;margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em}
+.pill-b{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid var(--line);border-radius:100px;background:#fff;font-size:17px;font-weight:500;cursor:pointer}
+.circ{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.ch{display:flex;align-items:center;gap:12px;padding:12px 0 18px}
+.ch .t{flex:1;text-align:center;padding-right:56px}
+.ch b{display:block;font-size:17px;font-weight:600}.ch small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.ch.plain .t b{font-weight:500}
+/* section headings */
+.sh{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:17px;font-weight:600}
+.sh:first-child{margin-top:4px}
+/* claim screen: one rhythm between sections – cards → task/Status → What you can do → Documents (user request) */
+#cs .pgp>.sh,#cs #below>.sh,#cs .pgp>.sh:first-child,#cs #below>.sh:first-child{margin-top:28px}#cs .pgp>.task:first-child,#cs #below>.task:first-child{margin-top:20px}
+.cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#EBEBEB;font-size:13px;font-weight:600;color:#444}
+.sh .r{margin-left:auto}
+.lnk{border:0;background:none;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:15px}
+.chev-b{border:0;background:none;padding:4px;cursor:pointer;display:grid;place-items:center}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:14px 16px;cursor:pointer}
+.row+.row{border-top:1px solid var(--line2)}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;font-size:17px;font-weight:600}.row .tx small{display:block;font-size:15px;color:var(--muted);margin-top:3px}
+.gt{flex:none;color:#000}
+.due{display:inline-flex;align-items:center;gap:6px;margin-top:8px;height:28px;padding:0 10px;border-radius:100px;background:#F1F1F1;font-size:14px;font-weight:600;color:#333}
+.due.od{background:var(--redbg);color:var(--red)}.due.od svg *{stroke:var(--red)}
+.due svg{width:14px;height:14px}
+.draft{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#F1F1F1;cursor:pointer;margin-top:16px}
+.draft .ic{width:40px;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none}
+.draft b{display:block;font-size:17px;font-weight:600}.draft small{display:block;font-size:15px;color:#222;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.draft .tx{flex:1;min-width:0}
+.cc{width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 16px 4px;cursor:pointer;display:block}
+.cc .top{display:flex;gap:8px}.cc .top .tx{flex:1}
+.cc .no{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.cc .tt{font-size:18px;font-weight:600;margin-top:3px}
+.cc .up{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-top:4px}.cc .up svg{width:14px;height:14px}
+.cc .reps{margin-top:12px;border-top:1px solid var(--line2)}
+.cc .rp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;font-size:16px}
+.cc .rp+.rp{border-top:1px solid var(--line2)}
+.cc+.cc{margin-top:10px}
+.st{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:100px;background:#F1F1F1;font-size:14px;font-weight:500;white-space:nowrap}
+.st.act{background:#9B9B9B;color:#fff}.st.od{background:var(--red);color:#fff}
+.st.out{background:#fff;border:1px solid #CFCFCF;font-weight:600}.st.grey{background:#E6E6E6;font-weight:600}
+.cl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;font-size:17px}
+.cl+.cl{margin-top:10px}.cl .tx{flex:1}
+.empty{text-align:center;padding:150px 12px 0}
+.empty .ic{width:64px;height:64px;border-radius:16px;background:#EDEDED;display:grid;place-items:center;margin:0 auto 18px}
+.empty h2{margin:0 0 8px;font-size:24px}.empty p{margin:0 0 22px;color:var(--muted);font-size:16px;line-height:1.4}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:14px;background:#1E1E1E;color:#fff;font-size:17px;font-weight:600;cursor:pointer}
+.btn.sec{background:#fff;color:#000;border:1px solid var(--line)}
+.btn.sm{height:40px;width:auto;padding:0 16px;border-radius:12px;font-size:16px}
+/* claim screen */
+.car{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.rc{flex:0 0 calc(100% - 34px);scroll-snap-align:start;scroll-margin-left:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 14px 14px;cursor:pointer}
+.rc.solo{flex-basis:100%}
+.rc .ins{font-size:14px;color:var(--muted)}
+.rc h2{margin:4px 0 12px;font-size:20px;font-weight:600}
+.ai{background:#F2F2F2;border-radius:14px;padding:14px}
+.ai .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ai .hd b{font-size:17px}
+.aitag{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:100px;background:#E4E4E4;font-size:13.5px;font-weight:500}.aitag svg{width:14px;height:14px}
+.ai p{margin:0;font-size:15.5px;line-height:1.4;color:#333}
+.ai .nx{display:flex;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #DCDCDC;font-size:15.5px;font-weight:500;line-height:1.35}
+.ai .nx svg{flex:none;width:20px;height:20px;margin-top:1px}
+.dots{display:flex;align-items:center;gap:6px;margin:12px 0 0}.dots i{width:8px;height:4px;border-radius:2px;background:#D0D0D0}.dots i.on{width:22px;background:#000}
+.pager{overflow:hidden;margin:0 -16px;transition:height .2s ease}.pgt{display:flex;align-items:flex-start;will-change:transform}.pgp{flex:0 0 100%;box-sizing:border-box;padding:0 16px;min-width:0}
+.mini-w{position:sticky;top:0;height:0;z-index:6;margin:0 -16px}
+.mini{position:absolute;left:0;right:0;top:0;padding:4px 16px 18px;background:linear-gradient(to bottom,var(--bg) 0%,var(--bg) 72%,rgba(250,250,250,.8) 86%,rgba(250,250,250,0) 100%);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
+.mini.show{opacity:1;transform:none;pointer-events:auto}
+.mrow{display:flex;align-items:center;gap:10px;height:40px}.mrow .mt{font-size:16px;font-weight:600}.mrow .mno{margin-left:auto;font-size:13.5px;color:var(--muted)}
+.circ.sm{width:36px;height:36px;flex:none}.circ.sm svg{width:18px;height:18px}
+.mchips{display:flex;gap:8px;margin-top:8px}
+.mc{flex:1 1 0;min-width:0;text-align:left;background:#EFEFEF;border:0;border-radius:14px;padding:8px 12px;font:inherit;color:#6B6B6B;box-shadow:0 1px 4px rgba(0,0,0,.06);cursor:pointer;transition:background .15s,box-shadow .15s,color .15s}
+.mc b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc small{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);margin-top:1px;white-space:nowrap}
+.mc.on{background:#fff;color:#000;box-shadow:0 2px 12px rgba(0,0,0,.12)}.mc:not(.on) small{color:#8A8A8A}.mchips .mc:only-child{cursor:default}
+.mdot{width:7px;height:7px;border-radius:50%;background:#000;flex:none}.mdot.od{background:var(--red)}
+.dots span{margin-left:auto;font-size:14px;color:var(--muted)}
+.note{display:flex;gap:10px;align-items:flex-start;background:#F0F0F0;border-radius:14px;padding:14px;margin-top:18px;font-size:15.5px;line-height:1.35;color:#222}
+.note svg{flex:none;width:20px;height:20px;margin-top:1px}
+.note.blk{display:block}.note.blk .l{display:flex;gap:10px}.note .btn{margin-top:12px;height:46px}
+.task{border:1px solid #CFCFCF;border-radius:16px;background:#F4F4F4;padding:14px;margin-top:18px}
+.task .hd{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;color:#444}
+.task .tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:100px;background:#9B9B9B;color:#fff;font-size:13.5px;font-weight:600}
+.task .tag.od{background:var(--redbg);color:var(--red);gap:5px}.task .tag.od svg{width:14px;height:14px}.task .tag.od svg *{stroke:var(--red)} /* same as the To do badge */
+.task .bd{display:flex;align-items:center;gap:12px;margin-top:10px}
+.task .bd .tx{flex:1}.task .bd b{display:block;font-size:17px;font-weight:600}.task .bd small{display:block;font-size:15px;color:#444;margin-top:3px;line-height:1.3}
+.task .bd .btn{background:#fff;color:#000;border:1px solid var(--line);height:44px;width:auto;padding:0 18px;border-radius:12px;flex:none}
+.tl{margin-top:4px}
+.tr{display:grid;grid-template-columns:28px 1fr auto;column-gap:10px;position:relative;padding-bottom:16px}
+.tr:last-child{padding-bottom:0}
+.tr.more{align-items:center}.tr.more button.lb{border:0;background:none;padding:0;font:inherit;color:#000;cursor:pointer;justify-self:start}
+.tr .dt.more{background:#E9E9E9;font-size:12.5px;font-weight:700;color:#333}.tr .dt.more svg{width:13px;height:13px}
+.tr.more .lb.lnk{font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.tr .dt{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;margin-top:-1px;position:relative;z-index:1;background:var(--bg)}
+.tr::before{content:"";position:absolute;left:11.5px;top:24px;bottom:-1px;border-left:1.5px dotted #CFCFCF}
+.tr.done::before{border-left:1.5px solid #000}
+.tr:last-child::before{display:none}
+.tr .dt.done{background:#000}.tr .dt.done svg{width:13px;height:13px}.tr .dt.done svg *{stroke:#fff}
+.tr .dt.cur{border:2px solid #000}.tr .dt.cur::after{content:"";width:10px;height:10px;border-radius:50%;background:#000}
+.tr .dt.fut{border:1.5px dashed #C4C4C4}
+.tr .dt.warn{border:2px solid #A2412C;color:#A2412C;font-weight:700;font-size:14px}
+.tr .dt.decl{background:#000;color:#fff}.tr .dt.decl svg{width:12px;height:12px}.tr .dt.decl svg *{stroke:#fff}
+.tr .dt.none{border:1.5px solid #CFCFCF}
+.tr .dt.reo{border:2px solid #000}.tr .dt.reo svg{width:13px;height:13px}
+.tr .lb{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tr.fut .lb,.tr.none .lb{font-weight:400;color:var(--muted2)}
+.tr .tx2{grid-column:2/4;font-size:15.5px;color:#444;margin-top:3px;line-height:1.35}
+.tr.fut .tx2{color:var(--muted2)}
+.tr .dd{font-size:14px;color:var(--muted);white-space:nowrap;padding-top:1px}
+.tr .x{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:100px;background:#E8E8E8;font-size:13.5px;font-weight:500}
+.tr .tx2 .lnk{font-size:15.5px}
+.gap{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:#EFEFEF;border-radius:16px;padding:14px 16px;margin-top:18px;cursor:pointer}
+.gap .tx{flex:1}.gap b{display:block;font-size:17px;font-weight:600}.gap small{display:block;font-size:15px;color:#444;margin-top:3px}
+.gap svg.i{width:22px;height:22px;flex:none}
+.act .row .ib{width:40px;height:40px;border-radius:10px;background:#F2F2F2;display:grid;place-items:center;flex:none}
+.act .row .ib svg{width:20px;height:20px}
+.badge{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#555;color:#fff;font-size:13.5px;font-weight:600}
+.badge.new{padding:0 10px}
+.docs .card+.card{margin-top:10px}
+/* sheets */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:20;animation:fi .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:#fff;border-radius:24px 24px 0 0;padding:10px 16px 34px;max-height:88%;overflow-y:auto;animation:su .25s ease-out}
+@keyframes su{from{transform:translateY(100%)}to{transform:none}}@keyframes fi{from{opacity:0}to{opacity:1}}
+.grab{width:40px;height:5px;border-radius:3px;background:#D6D6D6;margin:0 auto 14px}
+.shh{display:flex;align-items:center;gap:12px;margin-bottom:16px}.shh h2{flex:1;margin:0;font-size:26px;font-weight:700}
+.x-b{border:0;background:none;padding:6px;cursor:pointer;display:grid;place-items:center}
+.hq{font-size:15px;color:var(--muted);margin:22px 0 4px}
+.hl{display:flex;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line2);background:none;padding:16px 0;font-size:17px;font-weight:600;cursor:pointer}
+.hl span{flex:1}
+.em2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.em2 a{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border:1.5px solid #D9A39E;border-radius:12px;color:var(--red);font-weight:600;font-size:17px;text-decoration:none}
+.em2 svg *{stroke:var(--red)}
+.sup{margin-top:20px;font-size:15px;color:var(--muted)}.sup a{display:block;color:#000;font-weight:600;font-size:16px;margin-top:2px}
+.bk{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:10px;background:#EDEDED;display:grid;place-items:center;font-size:12px;font-weight:700;color:#9A9A9A;flex:none}
+.bk b{display:block;font-size:18px}.bk small{display:block;font-size:15px;color:var(--muted);margin-top:2px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line2);font-size:16px}
+.kv span{color:#444}.kv a{color:#000;text-decoration:none;text-align:right}.kv a.b{font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tags span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:100px;font-size:14.5px}
+.tags svg{width:14px;height:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.two a{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;font-weight:600;font-size:17px;text-decoration:none}
+.two a.p{background:#1E1E1E;color:#fff}.two a.p svg *{stroke:#fff}.two a.s{border:1px solid var(--line);color:#000}
+.bcard{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 16px;cursor:pointer}
+.bcard+.bcard{margin-top:12px}
+.bcard .bk{padding-bottom:12px;border-bottom:1px solid var(--line2)}.bcard .bk .tx{flex:1}
+.bcard p{margin:10px 0 0;font-size:15px;color:#444}
+.faq h1{font-size:26px;margin:0 0 14px;line-height:1.2}
+.faq p{font-size:16.5px;line-height:1.45;color:#222;margin:0 0 12px}
+.faq dl{margin:0}.faq dt{font-weight:600;font-size:16.5px;margin-top:14px}.faq dd{margin:3px 0 0;font-size:16px;line-height:1.4;color:#333}
+.toast{position:absolute;left:16px;right:16px;top:58px;z-index:50;background:#111;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;opacity:0;transform:translateY(-6px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+svg.i{width:20px;height:20px;fill:none;stroke:#000;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* part 2 */
+.h1{font-size:26px;font-weight:700;margin:2px 0 4px;line-height:1.2;letter-spacing:-.01em}
+.pl{font-size:15px;color:var(--muted);margin:0 0 12px}
+.lead{font-size:16px;color:#333;line-height:1.4;margin:0}
+.upa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:116px;border:1.5px dashed #BDBDBD;border-radius:16px;background:#fff;cursor:pointer;font-size:16px;font-weight:600;margin-top:18px}
+.upa small{font-weight:400;color:var(--muted);font-size:14px}.upa svg.i{width:26px;height:26px}
+.fl{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.fl+.fl{border-top:1px solid var(--line2)}
+.fl .th{width:40px;height:40px;border-radius:8px;background:#EEE;display:grid;place-items:center;flex:none}
+.fl .tx{flex:1;min-width:0}.fl b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fl small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.fl .lnk{font-size:14.5px;flex:none}
+.aic{border:1px solid #CFCFCF;border-radius:16px;background:#F4F4F4;padding:14px;margin-top:14px}
+.aic .q{font-size:17px;font-weight:600;margin:10px 0 2px}.aic p{margin:0;font-size:15.5px;color:#333}
+.aic .bb{display:flex;gap:10px;margin-top:12px}.aic .bb .btn{height:44px}
+.aic.ok{display:flex;align-items:center;gap:10px;background:#fff;border-color:var(--line)}.aic.ok .tx{flex:1;font-size:16px}
+.fld{display:block;margin-top:16px;font-size:14.5px;color:#444;font-weight:500}
+.fld input,.fld textarea,.inp{display:block;width:100%;margin-top:6px;border:1px solid #CFCFCF;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;font-weight:400;background:#fff;color:#000}
+.fld textarea{min-height:84px;resize:none}
+.btn:disabled{background:#CFCFCF;color:#fff;cursor:not-allowed}
+.fnote{font-size:14px;color:var(--muted);text-align:center;margin:10px 0 0;line-height:1.35}
+.foot .btn+.btn{margin-top:10px}
+.ok-s{text-align:center;padding:110px 8px 0}
+.ok-s .ck{width:72px;height:72px;border-radius:50%;background:#000;display:grid;place-items:center;margin:0 auto 20px}
+.ok-s .ck svg.i{width:34px;height:34px;stroke:#fff}
+.ok-s h1{font-size:26px;margin:0 0 10px}.ok-s p{font-size:16.5px;color:#444;line-height:1.4;margin:0}
+.pdf{display:flex;gap:14px;align-items:center;padding:14px}
+.pg{width:60px;height:80px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:9px 7px;display:flex;flex-direction:column;gap:5px;flex:none}
+.pg i{display:block;height:3px;border-radius:2px;background:#DADADA}.pg i:first-child{width:60%;background:#999}.pg i:nth-child(4){width:70%}
+.pdf .tx{flex:1;min-width:0}.pdf b{display:block;font-size:15.5px;word-break:break-all}.pdf small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 14px}.two2 .btn{height:44px;font-size:16px}
+.acc .accb{padding:0 16px 14px}.acc .accb+.row{border-top:1px solid var(--line2)}
+.acc .accb .kv:last-child,.sheet .kv:last-child{border-bottom:0}
+.it .amt{display:flex;gap:10px;align-items:flex-start;margin-top:8px;padding:10px 12px;border-radius:12px;background:#F4F4F4}.it .amt .th{flex:none;width:28px;height:28px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center}.it .amt .th svg{width:16px;height:16px}
+.it .amt .tx b{font-size:15.5px}.it .amt .tx small{margin-top:1px}.it .amt .src{display:flex;align-items:center;gap:4px;font-size:13px}.it .amt .src svg{width:13px;height:13px}
+.it .amt.none{display:inline-flex;padding:4px 10px;font-size:13.5px;color:var(--muted)}
+.np{display:inline-flex;margin-right:6px;padding:1px 8px;border-radius:100px;background:#E6E6E6;font-size:12.5px;font-weight:600;vertical-align:2px}
+.pd{font-size:16px;line-height:1.4;margin:0 0 4px;color:#222}
+.it{padding:10px 0;border-bottom:1px solid var(--line2)}.it:last-child{border-bottom:0}.it b{display:block;font-size:16px;font-weight:600}.it small{display:block;font-size:14.5px;color:var(--muted);margin-top:2px}
+.cur-t{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:100px;background:#000;color:#fff;font-size:12.5px;font-weight:600;margin-left:6px;vertical-align:2px}
+.bub{max-width:82%;width:fit-content;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.38;margin-top:8px}
+.bub.them{background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.bub.me{background:#1E1E1E;color:#fff;margin-left:auto;border-bottom-right-radius:6px}
+.bub time{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}.bub.me time{color:#BDBDBD;text-align:right}
+.dsep{text-align:center;font-size:13px;color:var(--muted);margin:18px 0 2px}
+.cin{display:flex;gap:10px;align-items:center}.cin .inp{margin:0;border-radius:100px;height:46px;padding:0 18px}
+.sendb{width:46px;height:46px;border-radius:50%;border:0;background:#1E1E1E;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}.sendb svg.i{stroke:#fff}
+.cv{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.cv b{display:block;font-size:17px;font-weight:600}.cv p{margin:6px 0 0;font-size:15.5px;color:#444;line-height:1.38}
+.cv .btn{margin-top:12px;height:44px}
+.cv .fact{display:inline-flex;margin-top:10px;padding:6px 10px;border-radius:10px;background:#F1F1F1;font-size:14.5px;font-weight:500}
+.whyp{font-size:15px;color:#444;line-height:1.4;margin:8px 0 0}.cv .cvw{display:block;margin-top:10px}.cv .whyp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}
+.mb{padding:14px 16px;font-size:15.5px;line-height:1.45;color:#222}
+.card.pad{padding:0 16px}.card.pad .kv:last-child{border-bottom:0}
+.page{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 16px;font-size:12px;color:#666;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.page .ph{display:flex;justify-content:space-between;margin-bottom:14px}.page .ph b{color:#000;font-size:13px}
+.page .pt{display:block;color:#000;font-weight:600;font-size:13px;margin:12px 0 8px}
+.page i{display:block;height:5px;border-radius:3px;background:#E3E3E3;margin-top:7px}
+.for{display:flex;align-items:center;gap:8px;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:16px;margin-top:16px}.for span{flex:1}
+.opt{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:15px 16px;font-size:17px;font-weight:600;cursor:pointer;text-align:left}
+.opt+.opt{margin-top:10px}.opt .rd{width:22px;height:22px;border-radius:50%;border:2px solid #BDBDBD;flex:none}
+.opt[aria-pressed=true]{border-color:#000}.opt[aria-pressed=true] .rd{border:7px solid #000}
+.spin{width:34px;height:34px;border:3px solid #DDD;border-top-color:#000;border-radius:50%;animation:rot .9s linear infinite;margin:14px auto}
+@keyframes rot{to{transform:rotate(360deg)}}
+.hl svg.i:first-child{margin-right:12px}
+/* part 3 */
+.prof{display:flex;align-items:center;gap:12px;padding:14px 16px}.prof .tx{flex:1}.prof b{display:block;font-size:18px}.prof small{display:block;font-size:15px;color:var(--muted);margin-top:3px}
+.edb{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font-weight:600;font-size:16px;cursor:pointer;padding:6px}
+.cn2{font-size:16px;font-weight:500;color:#222}.nv{font-size:15.5px;color:#222;white-space:nowrap}
+.logo.sm{width:40px;height:40px;font-size:10px}
+.accf{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:26px;padding-top:12px;border-top:1px solid var(--line2)}
+.lnkb{border:0;background:none;font-size:17px;font-weight:600;padding:12px;cursor:pointer}.lnkb.red{color:var(--red)}
+.pc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 16px;cursor:pointer}
+.pc+.pc{margin-top:10px}.pc .tx{flex:1;min-width:0}
+.pno{display:block;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#555}
+.pc b{display:block;font-size:17px;font-weight:600;margin-top:3px}.pf{display:block;font-size:15px;color:#444;margin-top:3px}
+.pu{display:block;font-size:14.5px;color:#444;margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}
+.endd{color:var(--muted2)}
+.kv a.b{font-weight:600}
+.pdfi{font-size:11px;font-weight:700;color:#999}
+.th2{width:44px;height:44px;border-radius:8px;background:#EDEDED;display:grid;place-items:center;flex:none}
+.two3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}
+.chips button{flex:none;height:40px;padding:0 16px;border:1px solid var(--line);border-radius:100px;background:#fff;font-size:16px;cursor:pointer}
+.chips button[aria-pressed=true]{background:#000;color:#fff;border-color:#000}
+.sw{width:52px;height:32px;border-radius:16px;border:0;background:#D5D5D5;position:relative;cursor:pointer;flex:none;padding:0}
+.sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw[aria-checked=true]{background:#1E1E1E}.sw[aria-checked=true] i{left:23px}
+.cvr{display:flex;align-items:center;gap:12px}.cvr .tx{flex:1}.cvr .tx b{display:block;font-size:16.5px;font-weight:600}.cvr .tx small{display:block;font-size:14.5px;color:var(--muted);margin-top:3px}
+.sub2{font-size:15px;font-weight:600;margin:-4px 0 8px}
+/* 6 separate digit boxes – same component as the Report a claim flow (client2) and Account p15 */
+.otp-sub{font-size:15px;color:var(--muted);margin:-10px 0 16px}
+.otp{position:relative;display:flex;justify-content:space-between;gap:8px}
+.otp i{flex:0 0 50px;height:54px;border-radius:14px;border:1px solid #E1E1E1;background:#fff;display:grid;place-items:center;font-style:normal;font-size:21px;font-weight:500;color:#000}
+.otp i.f{border-color:#B3B3B3}
+.otp:focus-within i.nx{border-color:#000;box-shadow:inset 0 0 0 1px #000}
+.otp:focus-within i.nx:empty::after{content:'';width:2px;height:24px;background:#000;border-radius:1px;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.otp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;cursor:pointer;color:transparent;background:none}
+.otp-rs{display:block;margin-top:22px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:600;color:#000;cursor:pointer}
+.btn.red{background:#9B0B0B}.btn.red:disabled{background:#CFCFCF}
+.cs{text-align:center;margin-bottom:22px}.cs h2{font-size:24px;margin:16px 0 8px}.cs p{font-size:15.5px;color:#555;line-height:1.4;margin:0}
+.cs .cbox{background:#F2F2F2;border-radius:12px;padding:12px;margin-top:14px;color:#222}
+.cic{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:14px;background:#F1F1F1}.cic.red svg.i{stroke:var(--red)}
+.viewer{background:#000;color:#fff;padding-top:8px}
+.vh{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.vb{width:44px;height:44px;border-radius:50%;border:0;background:#222;display:grid;place-items:center;cursor:pointer}.vb svg.i{stroke:#fff}
+.vimg{height:430px;margin:16px -16px 0;background:linear-gradient(160deg,#3A3A3A,#1C1C1C);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#AAA;font-size:15px}
+.vimg svg.i{width:44px;height:44px;stroke:#777}
+.vcap{font-size:14.5px;line-height:1.4;margin:14px 0 0;color:#EEE}.vcap.dim2{color:#999;margin-top:4px}
+.thumbs{display:flex;gap:8px;margin-top:18px}.thumbs button{width:56px;height:56px;border-radius:8px;border:2px solid transparent;background:#333;display:grid;place-items:center;cursor:pointer}
+.thumbs button[aria-current=true]{border-color:#fff}.thumbs svg.i{stroke:#888}
+/* prototype panel */
+.panel{width:330px;flex:none;background:var(--panel);border-radius:16px;padding:16px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);max-height:calc(100vh - 48px);overflow-y:auto;position:sticky;top:24px}
+.panel h3{margin:0 0 2px;font-size:15px}.panel .sub{color:#777;font-size:12.5px;margin:0 0 12px}
+.pn-h{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;margin:16px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid #DDD;background:#fff;border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
+.story{border:1px solid #E5E5E5;border-radius:12px;padding:10px}
+.story .now{font-weight:600;font-size:14px}.story .now small{display:block;font-weight:400;color:#777;margin-top:2px}
+.story .nb{display:flex;gap:6px;margin-top:8px}.story .nb button{flex:1;border:1px solid #DDD;background:#fff;border-radius:8px;padding:7px;cursor:pointer;font-weight:600}
+.story .nb button.p{background:#111;color:#fff;border-color:#111}
+.story .nb button:disabled{opacity:.35;cursor:default}
+.story .user{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.story .user button{border:1px dashed #BBB;background:#FAFAFA;border-radius:8px;padding:6px 8px;text-align:left;cursor:pointer;font-size:12.5px}
+.jl button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:7px;padding:5px 8px;cursor:pointer;font-size:13px;color:#222}
+.jl button:hover{background:#F2F2F2}.jl button[aria-current=true]{background:#111;color:#fff}
+.jl .g{font-size:12px;color:#888;margin:8px 0 2px 8px;font-weight:600}
+.reset{width:100%;margin-top:14px;border:1px solid #DDD;background:#fff;border-radius:8px;padding:8px;cursor:pointer;font-weight:600}
+.pn-note{font-size:12px;color:#777;margin-top:10px;line-height:1.4}
+@media (max-width:820px){.stage{flex-direction:column;align-items:center}.panel{position:static;width:100%;max-width:420px;max-height:none}}
+@media (max-width:430px){.stage{padding:0;gap:0}.pwrap{width:100%}.phone{width:100%;height:100svh;border-radius:0;box-shadow:none}.panel{border-radius:0}}
+</style>
+</head>
+<body>
+<div class="stage">
+ <div class="pwrap"><div class="phone" id="phone">
+  <div class="sb"><span>9:41</span><svg viewBox="0 0 70 13"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M27 4.5a9 9 0 0 1 12 0M29.5 7.3a5 5 0 0 1 7 0M32 10.2a1.6 1.6 0 0 1 2 0" stroke="#000" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="45" y="1" width="22" height="11" rx="3" fill="none" stroke="#000" stroke-width="1"/><rect x="47" y="3" width="18" height="7" rx="1.5"/></svg></div>
+  <div id="app"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="home"></div>
+ </div></div>
+ <aside class="panel" id="panel" aria-label="Prototype panel"></aside>
+</div>
+<script>
+/* ================= icons (one line set) ================= */
+const ic=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I={
+ help:ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>'),
+ user:ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.3-2.2 3.2-3.3 5.5-3.3s4.2 1.1 5.5 3.3"/>'),
+ person:ic('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.7-5.4 7-5.4s5.8 1.8 7 5.4"/>'),
+ back:ic('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+ gt:ic('<path d="M9 6l6 6-6 6"/>'),
+ down:ic('<path d="M6 9l6 6 6-6"/>'),
+ up:ic('<path d="M6 15l6-6 6 6"/>'),
+ clock:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+ alert:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.2"/>'),
+ info:ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.2"/>'),
+ docEdit:ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9.5 17.5l.5-2.3 4.2-4.2 1.8 1.8-4.2 4.2z"/>'),
+ doc:ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+ spark:ic('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'),
+ brief:ic('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12.5h18"/>'),
+ bank:ic('<path d="M4 21V9l8-5 8 5v12"/><path d="M2.5 21h19M8 21v-6h3v6M13 13h3M13 16.5h3M8 11h3"/>'),
+ check:ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+ plusSq:ic('<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/>'),
+ msg:ic('<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-4 3.5V17H6a2 2 0 0 1-2-2z"/><path d="M8.5 10.5h.1M12 10.5h.1M15.5 10.5h.1"/>'),
+ x:ic('<path d="M6 6l12 12M18 6L6 18"/>'),
+ reo:ic('<path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4.5V8h-3.5"/>'),
+ phone:ic('<path d="M5 4h3.5l1.6 4.3-2.2 1.4a11 11 0 0 0 6.4 6.4l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>'),
+ mail:ic('<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>'),
+ cal:ic('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>'),
+ upload:ic('<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'),
+ camera:ic('<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/>'),
+ download:ic('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>'),
+ ext:ic('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>'),
+ send:ic('<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>'),
+ tool:ic('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7V20h3.3l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.6-.6-2.3z"/>'),
+ search:ic('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'),
+ pen:ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+ updown:ic('<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>'),
+ logout:ic('<path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/><path d="M10 12h10M16.5 8.5L20 12l-3.5 3.5"/>'),
+ xc:ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>')
+};
+
+/* ================= data (brief §4) ================= */
+const BROKERS=[
+ {name:'[Broker name]',contact:'[Contact person]',phone:'+49 30 1234 567',mail:'claims@broker.de',addr:'Hauptstraße 5, 10115 Berlin',em:'+49 30 1234 999',pols:['Building','Household contents','Car','Legal protection'],sum:'4 policies · 1 open claim'},
+ {name:'[Second broker]',contact:'[Contact person]',phone:'+49 40 5555 210',mail:'service@broker2.de',addr:'Hafenstraße 12, 20457 Hamburg',em:null,pols:['Business liability'],sum:'1 policy · no open claims'}];
+const BR='[Broker name]';
+const MON={Jan:1,Feb:2,Mar:3,Apr:4,Jun:6,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+const dn=d=>{const [a,b]=d.split(' ');return MON[b]*100+(+a);}; // comparable day number
+const TODAY='16 Dec'; /* brief §5: today is 16 Dec 2026 */
+
+/* ================= state ================= */
+let S;
+function fresh(){return {scenario:'main',brokers:2,policies:2,screen:'claims',claim:'water',hist:[],sel:0,todoOpen:false,closedOpen:true,sheet:null,faq:null,seen:{},msgSeen:{},actT:{},tlOpen:{},
+ done:{invoice:null,selfinv:null},act:{},invAmt:null,adv:{},upl:{},extra:{},
+ /* part 3 */me:{name:'Name Last Name',mob:'+49 ••• •••• 4821',mail:'m•••@example.com'},pend:null,codeFor:null,removed:{},polEdit:{},extraPols:[],addFrom:'policies',pol:null,legal:null,doc:null,vf:'all',vaultShut:{},
+ notif:{status:['sms'],tasks:['app','sms'],remind:['sms'],msgs:['mail']},chan:null,cons:{loc:true,health:null,release:null},wd:null,bye:null,
+ /* part 2 */tk:null,ad:null,adN:0,myMsgs:[],why:false,sec:null,letter:null,conf:null};}
+S=fresh();
+const today=()=>TODAY;
+const isSelf=()=>S.scenario==='self';
+
+/* ================= report model (brief §5–6) ================= */
+const R=(o)=>Object.assign({task:null,notice:null,gap:null,closed:false,version:1,ll:[],self:false},o);
+const row=(l,st,d,t,x)=>({l,st,d,t,x});
+const fut=l=>row(l,'fut','','');
+const insName=k=>k==='HUK'?'HUK-COBURG':`[Insurer ${k}]`;
+const POL={A:'Building insurance',B:'Household contents'};
+const selfNote={kind:'self',t:'A broker or lawyer can review insurer replies for you.'};
+const chk=d=>row('Broker checking','done',d,`${BR} checked your report.`);
+
+/* Water damage · Building · [Insurer A] — With insurer */
+function waterA(){const b={name:POL.A,ins:'A',pol:'bld',cn:true,pill:'With insurer',summary:'[Insurer A] confirmed your report and is checking it.',next:['bank','[Insurer A] decides – nothing to do for you.'],ll:['A-conf']};
+ if(isSelf())return R({...b,self:true,notice:selfNote,rows:[row('Sent by you','done','24 Nov','Your report was sent to [Insurer A].'),row('With insurer','cur','Since 26 Nov','Claim no. [number]. [Insurer A] is checking your claim.'),fut('Decision'),fut('Payment')]});
+ return R({...b,rows:[row('Received','done','22 Nov','Your report was received.'),chk('23 Nov'),row('Sent to insurer','done','24 Nov',`${BR} sent it to [Insurer A].`),row('With insurer','cur','Since 26 Nov','Claim no. [number]. [Insurer A] is checking your claim.'),fut('Decision'),fut('Payment')]});}
+/* Water damage · Household contents · [Insurer B] — Information needed + coverage gap */
+function waterB(){const self=isSelf(),inv=self?S.done.selfinv:S.done.invoice;
+ const b={name:POL.B,ins:'B',pol:'hh',cn:true,self,notice:self?selfNote:null,ll:['B-req','B-conf'],
+  gap:self?{kind:'selfgap',t:'Possible gap in your cover',s:'Tap to see details'}:{kind:'gap',t:'Possible gap in your cover',s:S.adv.cover?`Advice requested on ${S.adv.cover}`:'Tap to see details'}};
+ const head=self?[row('Sent by you','done','24 Nov','Your report was sent to [Insurer B].'),row('With insurer','done','26 Nov','Claim no. [number].')]
+  :[row('Received','done','22 Nov','Your report was received.'),chk('23 Nov'),row('Sent to insurer','done','24 Nov','Sent to [Insurer B] · claim no. [number] on 26 Nov.')];
+ if(!inv)return R({...b,pill:'Action needed',pillCls:'act',summary:'[Insurer B] needs the repair invoice to calculate the payout.',next:['person',self?'You send the invoice by e-mail (due 19 Dec).':'You upload the repair invoice (due 19 Dec).'],
+  task:self?{id:'selfinv',title:'Send the repair invoice to [Insurer B]',why:'We prepare the e-mail, you send it.',due:'19 Dec',od:false,btn:'Send'}
+   :{id:'invoice',title:'Upload the repair invoice',why:'[Insurer B] needs it to calculate the payout.',due:'19 Dec',od:false,btn:'Upload'},
+  rows:[...head,row('Information needed','warn','Since 5 Dec','[Insurer B] asked for the repair invoice.'),fut('Decision'),fut('Payment')]});
+ return R({...b,version:self?1:2,pill:'With insurer',summary:self?'You e-mailed the repair invoice today. [Insurer B] is checking your claim.':'You sent the repair invoice today. [Insurer B] is checking your claim.',next:['bank','[Insurer B] decides – nothing to do for you.'],
+  rows:[...head,row('Information needed','done',inv,self?'You e-mailed the repair invoice.':`You sent the repair invoice (${S.invAmt||'€1,240'}).`),row('With insurer','cur','Today','[Insurer B] is checking your claim.'),fut('Decision'),fut('Payment')]});}
+/* Car accident: broker checking, waits for photos of the damage (task overdue since 14 Dec) */
+function carR(){const done=S.done.photos,b={name:'Car insurance',ins:'C',pol:'car',cn:false,pill:'Broker checking',ll:[]},
+ head=[row('Received','done','9 Dec','Your report was received.')];
+ if(!done)return R({...b,summary:`${BR} needs photos of the damage before sending your report to [Insurer C].`,next:['person','You add photos of the damage (was due 14 Dec).'],
+  task:{id:'photos',title:'Add photos of the damage',why:`${BR} needs them to send your report to [Insurer C].`,due:'14 Dec',od:true,btn:'Add'},
+  rows:[...head,row('Broker checking','cur','Since 10 Dec',`${BR} asked for photos of the damage.`),fut('Sent to insurer'),fut('Decision'),fut('Payment')]});
+ return R({...b,version:2,summary:`You sent the photos today. ${BR} checks your report and sends it to [Insurer C].`,next:['brief',`${BR} sends it to your insurer – nothing to do for you.`],
+  rows:[...head,row('Broker checking','cur','Since 10 Dec',`You sent the photos today. ${BR} is checking your report.`),fut('Sent to insurer'),fut('Decision'),fut('Payment')]});}
+const burglaryR=()=>R({name:POL.B,ins:'B',pol:'hh',cn:true,closed:true,pill:'Settled',ll:['Bu-dec','Bu-conf'],gap:{kind:'pay',t:'About your payout',s:S.adv.pay?`Advice requested on ${S.adv.pay}`:'Tap to see details'},
+ summary:'[Insurer B] paid €1,450 of €1,850 because the sum insured was too low (underinsurance). Your broker has reviewed this.',next:['check','Done – nothing more to do.'],
+ rows:[row('Received','done','14 Mar','Your report was received.'),chk('15 Mar'),row('Sent to insurer','done','16 Mar','Sent to [Insurer B] · claim no. [number] on 18 Mar.'),row('With insurer','done','18 Mar','[Insurer B] checked your claim.'),row('Decision','done','28 Mar','Reduced: €1,450 of €1,850 (underinsurance). Reviewed by your broker.'),row('Payment','done','2 Apr','€1,450 paid to your account.')]});
+const glassR=()=>R({name:'Household contents',ins:'G',pol:'hh-old',cn:true,closed:true,pill:'Settled',ll:[],summary:'[Insurer G] paid the full €320 for the glass table top.',next:['check','Done – nothing more to do.'],
+ rows:[row('Received','done','10 Jun','Your report was received.'),chk('11 Jun'),row('Sent to insurer','done','12 Jun','Sent to [Insurer G] · claim no. [number] on 14 Jun.'),row('With insurer','done','14 Jun','[Insurer G] checked your claim.'),row('Decision','done','24 Jun','Paid in full: €320.'),row('Payment','done','27 Jun','€320 paid to your account.')]});
+const liabR=()=>R({name:'Personal liability',ins:'HUK',pol:'pl',cn:true,closed:true,pill:'Settled',ll:[],summary:"HUK-COBURG paid €180 for your friend's broken phone.",next:['check','Done – nothing more to do.'],
+ rows:[row('Received','done','8 Nov','Your report was received.'),chk('9 Nov'),row('Sent to insurer','done','10 Nov','Sent to HUK-COBURG · claim no. [number] on 13 Nov.'),row('With insurer','done','13 Nov','HUK-COBURG checked your claim.'),row('Decision','done','22 Nov','Paid in full: €180.'),row('Payment','done','24 Nov','€180 paid to your friend.')]});
+const hailR=()=>R({name:POL.A,ins:'A',pol:'bld',cn:true,closed:true,pill:'Closed',pillCls:'grey',ll:[],summary:"[Insurer A] didn't pay because the damage (€380) was below your deductible (€500). Your broker reviewed this.",next:['check','Done – nothing more to do.'],
+ rows:[row('Received','done','2 Jul','Your report was received.'),chk('3 Jul'),row('Sent to insurer','done','4 Jul','Sent to [Insurer A] · claim no. [number] on 6 Jul.'),row('With insurer','done','6 Jul','[Insurer A] checked your claim.'),row('Decision','done','20 Jul','Below your deductible: €380 damage, €500 deductible. Reviewed by your broker.'),row('Closed','done','20 Jul','No payment.')]});
+const stormR=()=>R({name:POL.A,ins:'A',pol:'bld',cn:true,closed:true,pill:'Declined',pillCls:'out',ll:['St-dec','St-conf'],summary:'[Insurer A] declined the claim. Your broker has reviewed the reply.',next:['check','Done – nothing more to do.'],
+ rows:[row('Received','done','14 Aug','Your report was received.'),chk('15 Aug'),row('Sent to insurer','done','16 Aug','Sent to [Insurer A] · claim no. [number] on 18 Aug.'),row('With insurer','done','18 Aug','[Insurer A] checked your claim.'),row('Decision','decl','9 Sep','Reviewed by your broker','Declined'),row('Closed','done','9 Sep','No payment.')]});
+
+/* all claims (brief §4–5) — one source for My claims, claim screens and Account */
+const CLAIMS={
+ water:{no:'SP-2026-4711',t:'Water damage',d:'22 Nov 2026',reps:()=>[waterA(),waterB()],upd:()=>S.act.water?['today',S.act.water]:['5 Dec','Insurer needs a document']},
+ car:{no:'SP-2026-4836',t:'Car accident',d:'9 Dec 2026',reps:()=>[carR()],upd:()=>S.act.car?['today',S.act.car]:['10 Dec','Broker needs photos']},
+ storm:{no:'SP-2025-0912',t:'Storm',d:'14 Aug 2025',closed:true,pill:'Declined',pc:'out',reps:()=>[stormR()]},
+ burglary:{no:'SP-2025-0311',t:'Burglary',d:'14 Mar 2025',closed:true,pill:'Settled',pc:'',reps:()=>[burglaryR()]},
+ glass:{no:'SP-2024-0610',t:'Glass breakage',d:'10 Jun 2024',closed:true,pill:'Settled',pc:'',reps:()=>[glassR()]},
+ liab:{no:'SP-2023-1108',t:'Liability',d:'8 Nov 2023',closed:true,pill:'Settled',pc:'',reps:()=>[liabR()]},
+ hail:{no:'SP-2023-0702',t:'Hail',d:'2 Jul 2023',closed:true,pill:'Closed',pc:'grey',reps:()=>[hailR()]}};
+const ACTIVE=['water','car'],CLOSEDL=['storm','burglary','glass','liab','hail'] /* newest first */;
+function reportsOf(id){return CLAIMS[id].reps().map(r=>augment(r,id));}
+const byBroker=id=>!(id==='water'&&isSelf());
+
+/* tasks for "To do" */
+/* active claims: most recently updated first */
+const byUpdate=()=>ACTIVE.slice().sort((a,b)=>{const d=id=>{const u=CLAIMS[id].upd()[0];return dn(u==='today'?TODAY:u);};return d(b)-d(a)||(S.actT[b]||0)-(S.actT[a]||0);});
+function tasks(){const out=[];ACTIVE.forEach(id=>reportsOf(id).forEach((r,i)=>{if(r.task)out.push({...r.task,claim:id,sel:i,sub:`${CLAIMS[id].t} · ${r.name}`});}));
+ return out.sort((x,y)=>(y.od-x.od)||(dn(x.due)-dn(y.due)));}
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
+const lettersNew=r=>r.ll.some(k=>LET[k].nw&&!S.seen[k]);
+const unread=id=>!byBroker(id)||S.msgSeen[id]||!MSGS[id]?0:MSGS[id].filter(m=>m.nw).length;
+
+/* ================= screens ================= */
+function go(scr,o={}){S.hist.push({screen:S.screen,claim:S.claim,sel:S.sel,faq:S.faq,pol:S.pol,legal:S.legal,doc:S.doc,letter:S.letter});Object.assign(S,{screen:scr,sheet:null},o);render(true);}
+function back(){const p=S.hist.pop();if(!p){S.screen='claims';}else Object.assign(S,p);S.sheet=null;render(true);}
+
+const clRow=id=>{const c=CLAIMS[id];return `<button class="cl" data-claim="${id}"><span class="tx">${c.t} · <span style="white-space:nowrap">${c.d}</span></span><span class="st ${c.pc||'grey'}">${c.pill}</span><span class="gt">${I.gt}</span></button>`;};
+/* all closed claims, newest first (no year groups – user request) */
+function rClosedAll(){return `<div class="scr">${hdr('Closed claims')}<div style="margin-top:4px">${CLOSEDL.map(clRow).join('')}</div></div>`;}
+function rClaims(){const T=tasks();
+ let h=`<div class="mh"><h1>My claims</h1><button class="pill-b" data-sheet="help">${I.help}Help</button><button class="circ" data-acc="1" aria-label="Account">${I.user}</button></div>`;
+ if(T.length){const many=T.length>2,list=many&&!S.todoOpen?T.slice(0,2):T;
+  h+=`<div class="sh">To do${many?(S.todoOpen?`<button class="chev-b r" data-todo="0" aria-label="Show less">${I.up}</button>`:`<button class="lnk r" data-todo="1">Show all</button>`):''}</div>
+   <div class="card">${list.map(t=>`<button class="row" data-task="${t.id}" data-tc="${t.claim}|${t.sel}"><span class="tx"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small><span class="due${t.od?' od':''}">${t.od?I.alert+'Overdue · was due '+t.due:I.clock+'Due '+t.due}</span></span><span class="gt">${I.gt}</span></button>`).join('')}</div>`;}
+ h+=`<button class="draft" data-draft="1"><span class="ic">${I.docEdit}</span><span class="tx"><b>Finish your report</b><small>Glass breakage · Next step: Photos</small></span><span class="gt">${I.gt}</span></button>`;
+ h+=`<div class="sh">Active claims</div>`+byUpdate().map(id=>{const c=CLAIMS[id],u=c.upd(),reps=reportsOf(id);
+  return `<button class="cc" data-claim="${id}"><span class="top"><span class="tx"><span class="no">${c.no}</span><span class="tt" style="display:block">${c.t} · ${c.d}</span><span class="up">${I.clock}Updated ${u[0]} · ${esc(u[1])}</span></span><span class="gt">${I.gt}</span></span>
+   <span class="reps" style="display:block">${reps.map(r=>`<span class="rp"><span>${esc(r.name)}</span><span class="st ${r.pillCls||''}">${esc(r.pill)}</span></span>`).join('')}</span></button>`;}).join('');
+ /* closed claims: the 3 latest, the rest on their own page (user request) */
+ const MAXC=3;h+=`<div class="sh">Closed claims${CLOSEDL.length>MAXC?`<button class="lnk r" data-go="closedall">Show all</button>`:''}</div>${CLOSEDL.slice(0,MAXC).map(clRow).join('')}`;
+ return `<div class="scr">${h}</div><div class="foot"><button class="btn" data-newclaim="1">Report a new claim</button></div>`;}
+
+function nextIcon(k){return {brief:I.brief,bank:I.bank,person:I.person,check:I.check}[k];}
+/* sticky bar (user request): small title + back, and the report cards shrunk to chips – one or two, same look */
+function miniBar(reps,meta,solo){
+ return `<div class="mrow"><button class="circ sm" data-back="1" aria-label="Back">${I.back}</button><b class="mt">${meta.t.split(' · ')[0]}</b><small class="mno">${meta.no}</small></div>
+ <div class="mchips"${solo?'':' role="tablist"'}>${reps.map((x,i)=>`<button class="mc${i===S.sel?' on':''}" ${solo?'tabindex="-1"':`role="tab" aria-selected="${i===S.sel}" data-mc="${i}"`}><b>${esc(x.name)}</b><small>${x.task?`<i class="mdot${x.task.od?' od':''}"></i>`:''}${esc(x.pill)}</small></button>`).join('')}</div>`;}
+function rClaim(){const id=S.claim,reps=reportsOf(id),meta=claimMeta(id);
+ if(S.sel>=reps.length)S.sel=0;
+ const solo=reps.length<2;
+ const card=(r,i)=>`<div class="rc${solo?' solo':''}" data-rc="${i}"><div class="ins">${insName(r.ins)} · ${r.cn?'claim no. [number]':'no claim number yet'}</div><h2>${esc(r.name)}</h2>
+  <div class="ai"><div class="hd"><b>Summary</b><span class="aitag">${I.spark}AI summary</span></div><p>${esc(r.summary)}</p><div class="nx">${nextIcon(r.next[0])}<span>${esc(r.next[1])}</span></div></div></div>`;
+ return `<div class="scr" id="cs"><div class="ch"><button class="circ" data-back="1" aria-label="Back">${I.back}</button><div class="t"><b>${meta.t}</b><small>${meta.no}</small></div></div>
+  <div class="mini-w"><div class="mini" id="mini" aria-hidden="true">${miniBar(reps,meta,solo)}</div></div>
+  <div class="car" id="car">${reps.map(card).join('')}</div>
+  ${solo?'':`<div class="dots">${reps.map((_,i)=>`<i class="${i===S.sel?'on':''}"></i>`).join('')}<span>${S.sel+1} of ${reps.length}</span></div>`}
+  ${reps.length>1?`<div class="pager" id="pager"><div class="pgt" id="pgt">${reps.map((r,i)=>`<div class="pgp"${i===S.sel?' id="below"':''}>${below(r)}</div>`).join('')}</div></div>`:`<div id="below">${below(reps[S.sel])}</div>`}</div>`;}
+
+function below(r){let h='';
+ if(r.closed)h+=`<div class="note">${I.info}<span>This report is closed and can't be changed.</span></div>`;
+ else if(r.notice&&r.notice.kind==='self')h+=`<div class="note blk"><div class="l">${I.info}<span>${esc(r.notice.t)}</span></div><button class="btn sec" data-broker="1">Get a broker</button></div>`;
+ if(r.task){const t=r.task;h+=`<div class="task"><div class="hd"><span class="tag${t.od?' od':''}">${t.od?I.alert+'Overdue':'Action needed'}</span><span>Task · ${t.od?'was due':'due'} ${t.due}</span></div>
+  <div class="bd"><span class="tx"><b>${esc(t.title)}</b><small>${esc(t.why)}</small></span><button class="btn" data-task="${t.id}">${t.btn}</button></div></div>`;}
+ /* timeline: earlier finished steps fold away – visible: the step before the current one, the current one and all future steps (user request) */
+ const key=`${S.claim}|${r.ins}`,ci=(i=>i>=0?i:r.rows.map(x=>x.st).filter(st=>st!=='fut').length-1)(r.rows.findIndex(x=>x.st==='cur'||x.st==='warn')),
+  hid=Math.max(0,ci-1),fold=hid>=2,open=!!S.tlOpen[key],rows=fold&&!open?r.rows.slice(hid):r.rows;
+ const tog=fold?`<div class="tr done more"><span class="dt more" aria-hidden="true">${open?I.up:hid}</span><button class="lb lnk" data-tl="${key}" aria-expanded="${open}">${open?'Hide earlier steps':`Show ${hid} earlier step${hid>1?'s':''}`}</button></div>`:'';
+ h+=`<div class="sh">Status</div><div class="tl">${tog}${rows.map(x=>{
+   const dot=x.st==='done'?`<span class="dt done">${I.check}</span>`:x.st==='cur'?'<span class="dt cur"></span>':x.st==='warn'?'<span class="dt warn">!</span>':x.st==='decl'?`<span class="dt decl">${I.x}</span>`:x.st==='reo'?`<span class="dt reo">${I.reo}</span>`:x.st==='none'?'<span class="dt none"></span>':'<span class="dt fut"></span>';
+   let extra='';if(x.x==='Declined')extra=`<span class="x">Declined</span>`;
+   let tx=esc(x.t||'');if(x.x==='letter')tx+=`${tx?' ':''}<button class="lnk" data-letter="${r.ll[0]||''}">Read the letter</button>`;if(x.x==='cal')tx+=` <button class="lnk" data-cal="1">Add to calendar</button>`;
+   return `<div class="tr ${x.st}">${dot}<span class="lb">${esc(x.l)}${extra}</span><span class="dd">${esc(x.d==='Today'||x.d==='Since Today'?'Today':x.d)}</span>${tx?`<span class="tx2">${tx}</span>`:''}</div>`;}).join('')}</div>`;
+ if(r.gap)h+=`<button class="gap" data-gap="1">${I.alert}<span class="tx"><b>${esc(r.gap.t)}</b><small>${esc(r.gap.s)}</small></span><span class="gt">${I.gt}</span></button>`;
+ const acts=[];
+ if(!r.closed)acts.push(`<button class="row" data-addinfo="1"><span class="ib">${I.plusSq}</span><span class="tx"><b>Add information</b><small>Files, photos or details</small></span><span class="gt">${I.gt}</span></button>`);
+ if(r.self)acts.push(`<button class="row" data-broker="1"><span class="ib">${I.brief}</span><span class="tx"><b>Find a broker</b><small>Free review of insurer replies</small></span><span class="gt">${I.gt}</span></button>`);
+ else acts.push(`<button class="row" data-msg="1"><span class="ib">${I.msg}</span><span class="tx"><b>Messages</b><small>Chat with your broker</small></span>${unread(S.claim)?`<span class="badge">${unread(S.claim)}</span>`:''}<span class="gt">${I.gt}</span></button>`);
+ /* Phase 2 (brief §2): rows shown on active reports, a tap only shows a toast */
+ if(!r.closed)acts.push(...[['tool','Find a contractor','Repair help near you'],['search','Book an expert','An independent assessment']].map(([ic,t,sm])=>`<button class="row" data-later="1"><span class="ib">${I[ic]}</span><span class="tx"><b>${t}</b><small>${sm}</small></span><span class="gt">${I.gt}</span></button>`));
+ h+=`<div class="sh">What you can do</div><div class="card act">${acts.join('')}</div>`;
+ h+=`<div class="sh">Documents</div><div class="docs"><div class="card"><button class="row" data-report="1"><span class="tx"><b>Your report</b><small>What was sent · version ${r.version} of ${r.version}</small></span><span class="gt">${I.gt}</span></button></div>
+  ${lettersList(r).length?`<div class="card"><button class="row" data-letters="1"><span class="tx"><b>Insurer letters</b><small>${esc(lettersList(r)[0].t+' · '+lettersList(r)[0].d)}</small></span>${lettersNew(r)?'<span class="badge new">1 new</span>':''}<span class="gt">${I.gt}</span></button></div>`:''}</div>`;
+ return h;}
+
+/* Help sheet + FAQ */
+const FAQ={
+ statuses:{q:'What do the statuses mean?',a:`<dl>${[['Received','Your report reached your broker.'],['Broker checking','Your broker checks it before sending it to your insurer.'],['Action needed','We need something from you – see your task.'],['Sent to insurer','Sent, waiting for a claim number.'],['With insurer','Your insurer is checking your claim.'],['Settled','The payment has been started.'],['Declined',"Your insurer won't pay; your broker has reviewed the reply."],['Closed',"Nothing more happens; the claim can't be changed."],['Reopened','Your broker reopened it to add something.']].map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`},
+ later:{q:'How do I add documents later?',a:'<p>Open the claim and tap “Add information”. Your broker checks what you add and sends it to your insurer as a new version of your report.</p>'},
+ sealed:{q:"Why can't I change a sent report?",a:"<p>Every report is sealed when it's sent, so everyone can trust it hasn't been changed. New information goes in as a new version, and all versions stay visible.</p>"},
+ data:{q:'Who can see my data?',a:"<p>Your broker and the insurer of each report. Your data is stored encrypted in Germany. Schadenpilot staff can't see it without your broker's approval.</p>"}};
+function helpSheet(){return `<div class="dim" data-close="1"></div><div class="sheet" role="dialog" aria-label="Need help?"><div class="grab"></div><div class="shh"><h2>Need help?</h2><button class="x-b" data-close="1" aria-label="Close">${I.x}</button></div>
+ <div class="card"><button class="row" data-contact="1"><span class="tx"><b>Contact broker</b><small>Call, e-mail or emergency number</small></span><span class="gt">${I.gt}</span></button></div>
+ <div class="hq">Common questions</div>${Object.entries(FAQ).map(([k,f])=>`<button class="hl" data-faq="${k}"><span>${esc(f.q)}</span>${I.gt}</button>`).join('')}
+ <div class="hq">In an emergency</div><div class="em2"><a href="tel:112">${I.phone}112 Emergency</a><a href="tel:110">${I.phone}110 Police</a></div>
+ <div class="sup">Problem with the app?<a href="mailto:support@schadenpilot.io">support@schadenpilot.io</a></div></div>`;}
+function brokerSheet(i){const b=BROKERS[i];return `<div class="dim" data-close="1"></div><div class="sheet" role="dialog" aria-label="${esc(b.name)}"><div class="grab"></div>
+ <div class="bk" style="margin-bottom:8px"><span class="logo">LOGO</span><span class="tx" style="flex:1"><b>${esc(b.name)}</b><small>${esc(b.contact)}</small></span><button class="x-b" data-close="1" aria-label="Close">${I.x}</button></div>
+ <div class="kv"><span>Phone</span><a href="tel:${b.phone.replace(/\s/g,'')}">${b.phone}</a></div><div class="kv"><span>E-mail</span><a href="mailto:${b.mail}">${b.mail}</a></div><div class="kv"><span>Address</span><a>${b.addr}</a></div>
+ ${b.em?`<div class="kv"><span>Emergency number</span><a class="b" href="tel:${b.em.replace(/\s/g,'')}">${b.em}</a></div>`:''}
+ <div class="hq" style="margin-top:14px">Policies</div><div class="tags">${myPols().filter(p=>p.from===i).map(p=>`<span>${I.doc}${p.short}</span>`).join('')}</div>
+ <div class="two"><a class="p" href="tel:${b.phone.replace(/\s/g,'')}">${I.phone}Call</a><a class="s" href="mailto:${b.mail}">${I.mail}E-mail</a></div></div>`;}
+function rBrokers(){return `<div class="scr"><div class="ch plain"><button class="circ" data-back="1" aria-label="Back">${I.back}</button><div class="t"><b>My brokers</b></div></div>
+ ${BROKERS.slice(0,S.brokers).map((b,i)=>`<button class="bcard" data-bsheet="${i}"><span class="bk"><span class="logo">LOGO</span><span class="tx"><b>${esc(b.name)}</b><small>${esc(b.contact)}</small></span><span class="gt">${I.gt}</span></span><p>${brokerSum(i)}</p></button>`).join('')}</div>`;}
+function rFaq(){const f=FAQ[S.faq];return `<div class="scr faq"><div class="ch plain"><button class="circ" data-back="1" aria-label="Back">${I.back}</button><div class="t"><b>Help</b></div></div><h1>${esc(f.q)}</h1>${f.a}</div>`;}
+
+/* ================= part 2 · shared ================= */
+const claimMeta=id=>{const c=CLAIMS[id];return {t:`${c.t} · ${c.d}`,no:c.no,y:c.d.slice(-4)};};
+/* the report selected in the carousel — every part 2 screen reads it */
+const cur=()=>{const reps=reportsOf(S.claim);return reps[S.sel]||reps[0];};
+const repLine=r=>`${esc(r.name)} · ${insName(r.ins)}`;
+const hdr=(t,s)=>`<div class="ch"><button class="circ" data-back="1" aria-label="Back">${I.back}</button><div class="t"><b>${t}</b>${s?`<small>${s}</small>`:''}</div></div>`;
+const isImg=n=>/\.(jpg|png)$/i.test(n);
+const fileRow=(n,s,rm)=>`<div class="fl"><span class="th">${isImg(n)?I.camera:I.doc}</span><span class="tx"><b>${esc(n)}</b><small>${esc(s)}</small></span>${rm?`<button class="x-b" ${rm} aria-label="Remove ${esc(n)}">${I.x}</button>`:''}</div>`;
+const hhmm=()=>new Date().toTimeString().slice(0,5);
+const gone=(t,msg)=>`<div class="scr">${hdr(t)}<div class="empty" style="padding-top:120px"><div class="ic">${I.check}</div><h2>Nothing to do here</h2><p>${msg}</p><button class="btn" data-toclaim="1">Back to my claim</button></div></div>`;
+/* info added later = a new sealed version of that report */
+function augment(r,cid){const ex=(S.extra[cid]||{})[r.ins]||[];r.base=r.version;if(!ex.length)return r;r.version+=ex.length;
+ if(!r.closed){let i=r.rows.findIndex(x=>x.st!=='done');if(i<1)i=1;
+  r.rows.splice(i,0,...ex.map(e=>row('You added information','done',e.d,r.self?`Sent to ${insName(r.ins)} as a new version of your report.`:`Sent to ${BR} as a new version of your report.`)));}
+ return r;}
+function versionsOf(r){const d0=r.rows[0].d,first=d0==='Today'?today():d0.replace('Since ',''),base=r.base||r.version;
+ const v=[{d:first,l:'first report'}];
+ if(base===2)v.push({d:S.done.invoice||today(),l:'repair invoice added'});
+ ((S.extra[S.claim]||{})[r.ins]||[]).forEach(e=>v.push({d:e.d,l:'information added'}));
+ v.sort((a,b)=>dn(a.d)-dn(b.d));return v.map((x,i)=>({...x,n:i+1})).reverse();}
+/* what was sent (Your report) — file names match the document vault in brief §4 */
+function contentOf(r,cid=S.claim){
+ const wh=(t,d)=>[['Type',t],['Date and time',d],['Who reported','You, the policyholder']];
+ const ex=((S.extra[cid]||{})[r.ins]||[]).flatMap(e=>e.files.map(f=>[f,`${isImg(f)?'Photo':'Document'} · added ${e.d}`,{src:'in the app',d:e.d,kind:'Document',size:'280 KB'}]));
+ const v2=(r.base||r.version)>=2,ph=(n,src,d)=>[n,'Photo · version 1',{src,d}],rc=(n,v,kind='Receipt')=>[n,`${kind} · version ${v}`,{kind,size:'0.3 MB'}];let c;
+ /* Damaged items mirror Report a claim (client2): what happened to it + optional receipt/invoice/estimate, amount read by AI and confirmed by the client – no manual prices */
+ if(cid==='water'){c={desc:'A pipe burst under the kitchen sink at night. Water ran across the kitchen floor into the hallway and the flat below.',what:wh('Water damage','22 Nov 2026 · about 02:30'),ans:[['Leak point','Appliance hose'],['Drying needed','Yes'],['Owner or tenant','Owner'],['Others involved','Neighbour downstairs']]};
+  if(r.ins==='A'){c.items=[['Kitchen floor (laminate, 14 m²)','Damaged','€2,300','Estimate_kitchen_floor.pdf',1,'Estimate'],['Skirting boards','Damaged']];c.files=[ph('Room_overview.jpg','in the app','22 Nov'),ph('Leak_point.jpg','in the app','22 Nov'),rc('Estimate_kitchen_floor.pdf',1,'Estimate')];}
+  else{const inv=(S.upl.invoice||S.upl.selfinv||['Invoice_washing_machine.pdf'])[0];
+   c.items=[v2?['Washing machine','Damaged',S.invAmt||'€1,240',inv,2,'Invoice']:['Washing machine','Damaged'],['Hallway rug','Damaged','€610','Receipt_hallway_rug.pdf',1,'Receipt']];
+   c.files=[ph('Damage_close-up.jpg','in the app','22 Nov'),ph('Appliance_serial_plate.jpg','gallery','22 Nov'),rc('Receipt_hallway_rug.pdf',1)];
+   if(v2)(S.upl.invoice||['Invoice_washing_machine.pdf']).forEach(n=>c.files.push([n,'Receipt · version 2',{kind:'Receipt',size:'1.2 MB'}]));}}
+ else if(cid==='car')c={desc:'Another car drove into the back of my car at a red light. I hurt my neck slightly.',what:wh('Car accident','9 Dec 2026 · about 17:40'),items:[['Rear bumper','Damaged'],['Boot lid','Damaged']],
+  /* all photo slots are required in Report a claim; the client couldn't take them → "Not provided · reason"; the broker asks for them by task */
+  missing:S.done.photos?[]:[['Car overview','The car was towed from the scene'],['Damage close-up','The car was towed from the scene'],['Other car and number plate','The car was towed from the scene']],
+  files:[['Accident_report.pdf','Document · version 1',{kind:'Accident report',size:'0.3 MB'}]].concat((S.upl.photos||[]).map(n=>[n,'Photo · version 2',{src:'in the app',d:S.done.photos}])),
+  ans:[['Police called','No'],['Other driver known','Yes'],['Anyone injured','Yes – you, minor'],['Car still drivable','Yes']]};
+ else if(cid==='burglary')c={desc:'Someone broke into the flat while I was at work and took a laptop and jewellery.',what:wh('Burglary','14 Mar 2025 · about 14:00'),items:[['Laptop','Stolen','€1,200','Receipt_laptop.pdf',1,'Receipt'],['Jewellery','Stolen','€650','Photo_receipt_jewellery.pdf',1,'Receipt']],files:[rc('Receipt_laptop.pdf',1),rc('Photo_receipt_jewellery.pdf',1)],ans:[['Police report','Yes'],['Signs of forced entry','Yes']]};
+ else if(cid==='glass')c={desc:'A heavy vase fell onto the glass table top in the living room and broke it.',what:wh('Glass breakage','10 Jun 2024 · about 19:00'),items:[['Glass table top','Destroyed','€320','Receipt_table_top.pdf',1,'Receipt']],files:[ph('Broken_table.jpg','in the app','10 Jun'),rc('Receipt_table_top.pdf',1)],ans:[['Cause','Accident at home'],['Item replaced','Yes']]};
+ else if(cid==='liab')c={desc:"I knocked a friend's phone off the table while visiting. The screen broke.",what:wh('Liability','8 Nov 2023 · about 20:30'),items:[["Friend's phone (screen)",'Damaged','€180','Repair_estimate_phone.pdf',1,'Estimate']],files:[ph('Broken_phone.jpg','in the app','8 Nov'),rc('Repair_estimate_phone.pdf',1,'Estimate')],ans:[['Who was harmed','A friend'],['Related to you','No']]};
+ else if(cid==='hail')c={desc:'A hailstorm dented the garage door and cracked two roof windows.',what:wh('Hail','2 Jul 2023 · about 16:00'),items:[['Garage door','Damaged'],['Roof windows (2)','Damaged','€380','Estimate_hail_repair.pdf',1,'Estimate']],files:[ph('Garage_door.jpg','in the app','2 Jul'),rc('Estimate_hail_repair.pdf',1,'Estimate')],ans:[['Emergency repair done','No'],['Owner or tenant','Owner']]};
+ else if(cid==='storm')c={desc:'During the storm, water came through the roof into the attic.',what:wh('Storm','14 Aug 2025 · about 21:00'),items:[['Attic ceiling','Damaged'],['Roof tiles','Damaged']],files:[],ans:[['Emergency repair done','Yes'],['Owner or tenant','Owner']]};
+ c.missing=c.missing||[];c.files=c.files.concat(ex);return c;}
+
+/* insurer letters (brief §9.1–9.2) — newest first per report */
+const conf=(ins,d)=>({t:'Confirmation',d,sub:'Claim confirmed · claim no. [number]',sum:`${insName(ins)} confirms it has received your report and gives it claim no. [number].`});
+const LET={
+ 'A-conf':{...conf('A','26 Nov'),sum:'[Insurer A] confirmed your report, gave it claim no. [number] and is checking it.'},
+ 'B-req':{t:'Document request',d:'5 Dec',nw:true,vault:true,todo:'task',sub:'Asks for the repair invoice',sum:"[Insurer B] needs the repair invoice for the washing machine. Without it, it can't calculate how much to pay you."},
+ 'B-conf':conf('B','26 Nov'),
+ 'Bu-dec':{t:'Decision',d:'28 Mar',vault:true,rev:true,sub:'Pays €1,450 of €1,850',sum:'[Insurer B] pays €1,450 of €1,850. Your contents were insured for less than they are worth (underinsurance), so it pays only part of the damage.'},
+ 'Bu-conf':conf('B','18 Mar'),
+ 'St-dec':{t:'Decision',d:'9 Sep',rev:true,sub:'Declines the claim',sum:"[Insurer A] won't pay. It says rain got in through an old roof, which isn't storm damage."},
+ 'St-conf':conf('A','18 Aug')};
+const lettersList=r=>r.ll.map(k=>({k,...LET[k]}));
+
+/* ================= part 2 · task (7.3) + prepared e-mail (9.4) ================= */
+const TKF={photos:['Rear_bumper.jpg','Boot_lid.jpg','Car_overview.jpg'],invoice:['Invoice_washing_machine.pdf','Invoice_page_2.pdf'],selfinv:['Invoice_washing_machine.pdf']};
+const newTk=id=>({id,files:[],ai:null,prevAi:null,amt:'1,240',date:'20 Nov',note:''});
+const TWHY={photos:`You couldn't take photos at the scene because the car was towed. ${BR} needs them to send your report to [Insurer C] – you can take them at the garage.`,invoice:'[Insurer B] needs it to calculate the payment for your household contents.'};
+function taskCtx(){const id=S.tk&&S.tk.id;if(!id)return null;const r=cur();
+ if(r&&r.task&&r.task.id===id)return {t:r.task,r};return null;}
+function aiBlock(k){if(k.id!=='invoice'||!k.files.some(f=>/^Invoice/.test(f)))return '';
+ const tag=`<span class="aitag">${I.spark}AI · please check</span>`;
+ if(k.ai==='reading')return `<div class="aic"><span class="aitag">${I.spark}AI</span><div class="spin"></div><p style="text-align:center">Reading the invoice…</p></div>`;
+ if(k.ai==='ask')return `<div class="aic">${tag}<div class="q">Invoice · €${esc(k.amt)} · ${esc(k.date)}</div><p>Use as repair cost?</p><div class="bb"><button class="btn" data-aiok="1">Confirm</button><button class="btn sec" data-aiedit="1">Edit</button></div></div>`;
+ if(k.ai==='edit')return `<div class="aic">${tag}<label class="fld">Amount (€)<input id="aiamt" inputmode="decimal" value="${esc(k.amt)}"></label><label class="fld">Invoice date<input id="aidate" value="${esc(k.date)}"></label><div class="bb"><button class="btn" data-aisave="1">Confirm</button><button class="btn sec" data-aicancel="1">Cancel</button></div></div>`;
+ return `<div class="aic ok">${I.check}<span class="tx"><b>€${esc(k.amt)}</b> · used as repair cost</span><button class="lnk" data-aiedit="1">Change</button></div>`;}
+function rTask(){const x=taskCtx();if(!x)return gone('Task','This task is no longer open.');
+ const {t,r}=x,k=S.tk,ph=t.id==='photos',can=k.files.length&&k.ai!=='reading'&&k.ai!=='edit';
+ return `<div class="scr">${hdr('Task',`${t.od?'Overdue · was due':'Due'} ${t.due}`)}
+  <h1 class="h1">${esc(t.title)}</h1><p class="pl">${repLine(r)}</p><p class="lead">${esc(TWHY[t.id]||t.why)}</p>
+  <button class="upa" data-tkadd="1">${ph?I.camera:I.upload}${ph?'Take or upload photos':'Upload a file'}<small>${ph?'JPG or PNG':'PDF, JPG or PNG'}</small></button>
+  ${k.files.length?`<div class="sh">Uploaded</div><div class="card">${k.files.map((f,i)=>fileRow(f,'Uploaded · '+(isImg(f)?'2.4 MB':'310 KB'),`data-tkrm="${i}"`)).join('')}</div>`:''}
+  ${aiBlock(k)}
+  <label class="fld">Note (optional)<textarea id="tknote" placeholder="Anything your broker should know?">${esc(k.note)}</textarea></label></div>
+  <div class="foot"><button class="btn" data-tksend="1" ${can?'':'disabled'}>Send</button><p class="fnote">${ph?`It goes to ${BR} with your report.`:`It goes to ${BR} and then to your insurer as version ${r.version+1} of your report.`}</p></div>`;}
+function rMail(){const r=cur(),k=S.tk;if(!r.task||r.task.id!=='selfinv')return gone('Prepared e-mail','This task is no longer open.');
+ return `<div class="scr">${hdr('Prepared e-mail',`Due ${r.task.due}`)}
+  <h1 class="h1">Send the repair invoice to ${insName(r.ins)}</h1><p class="pl">${repLine(r)} · We prepare the e-mail, you send it.</p>
+  <div class="card pad"><div class="kv"><span>To</span><a>${insName(r.ins)} claims address</a></div><div class="kv"><span>Subject</span><a>Claim no. [number] · repair invoice</a></div></div>
+  <div class="card" style="margin-top:10px"><div class="mb">Dear Sir or Madam,<br><br>Please find attached the repair invoice for claim no. [number] (water damage on 22 Nov 2026), as requested in your letter of 5 Dec.<br><br>Kind regards<br>[Your name]</div></div>
+  <div class="sh">Attachments</div>${k.files.length?`<div class="card">${k.files.map((f,i)=>fileRow(f,'310 KB',`data-tkrm="${i}"`)).join('')}</div>`:''}
+  ${k.files.length?'':`<button class="upa" style="margin-top:0" data-tkadd="1">${I.upload}Add the invoice<small>PDF, JPG or PNG</small></button>`}</div>
+  <div class="foot"><button class="btn" data-mailsend="1" ${k.files.length?'':'disabled'}>${I.send.replace('class="i"','class="i" style="stroke:#fff"')}Send</button><p class="fnote">It's sent from your e-mail address. We keep a copy with your claim.</p></div>`;}
+/* confirmation (9.3) — also used for advice requested and policy added */
+function rOk(){const c=S.conf||{t:'Sent',s:''};return `<div class="scr"><div class="ok-s"><div class="ck">${I.check}</div><h1>${esc(c.t)}</h1><p>${esc(c.s)}</p></div>${c.extra||''}</div><div class="foot"><button class="btn" data-toclaim="1">Back to my claim</button></div>`;}
+function toOk(conf){S.conf=conf;S.sheet=null;S.hist=[{screen:'claims'}];S.screen='ok';render(true);}
+
+/* ================= part 2 · your report (7.4) ================= */
+/* What's inside: each section opens in a bottom sheet (user request) */
+function reportSecs(r){const c=contentOf(r);
+return [['happened','What happened',c.what[1][1],`<p class="pd">${esc(c.desc)}</p>${c.what.map(([a,b])=>`<div class="kv"><span>${a}</span><a>${esc(b)}</a></div>`).join('')}`],
+  ['items','Damaged items',`${c.items.length} items`,c.items.map(([n,s,a,f,v,k])=>`<div class="it"><b>${esc(n)}</b><small>${s}</small>${a?`<div class="amt"><span class="th">${I.doc}</span><span class="tx"><b>${esc(a)}</b><small>${esc(k)} · ${esc(f)}${v>1?` · added in version ${v}`:''}</small><small class="src">${I.spark}Read by AI · confirmed by you</small></span></div>`:`<div class="amt none">No receipt added</div>`}</div>`).join('')],
+  ['files','Photos & documents',(n=>`${n} photo${n===1?'':'s'}`)(c.files.filter(f=>isImg(f[0])).length)+' · '+(n=>`${n} document${n===1?'':'s'}`)(c.files.filter(f=>!isImg(f[0])).length)+(c.missing.length?` · ${c.missing.length} not provided`:''),
+   (c.missing.length?`<div class="card" style="margin-bottom:10px">${c.missing.map(([n,why])=>`<div class="fl"><span class="th">${I.camera}</span><span class="tx"><b>${esc(n)}</b><small><span class="np">Not provided</span>${esc(why)}</small></span></div>`).join('')}</div>`:'')+(c.files.length?`<div class="card">${c.files.map(([n,s])=>fileRow(n,s)).join('')}</div>`:'<p class="pd">No photos or documents were sent with this report.</p>')],
+  ['answers','Your answers',`${c.ans.length} answers`,c.ans.map(([a,b])=>`<div class="kv"><span>${a}</span><a>${esc(b)}</a></div>`).join('')]];}
+const secSheet=()=>{const r=cur(),x=reportSecs(r).find(z=>z[0]===S.sheet.slice(4));if(!x)return '';
+ return sheetWrap(x[1],`<p class="pl" style="margin:-4px 0 10px">${r.name} · version ${r.version} · as sent</p>${x[3]}`);};
+function rReport(){const r=cur(),m=claimMeta(S.claim),V=versionsOf(r),secs=reportSecs(r);
+ const sentIns=r.rows.some(x=>/^(Sent to insurer|With insurer|Sent by you)$/.test(x.l)&&x.st!=='fut');
+
+ return `<div class="scr">${hdr('Your report',repLine(r))}
+  <div class="card"><div class="pdf"><span class="pg"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="tx"><b>Report_${m.no}_${r.name.split(' ')[0]}_v${r.version}.pdf</b><small>Version ${r.version} · sealed ${V[0].d} ${m.y}</small></span></div>
+   <div class="two2"><button class="btn sec" data-pdf="1">${I.ext}Open PDF</button><button class="btn sec" data-dl="1">${I.download}Download</button></div></div>
+  <div class="note">${I.info}<span>This is exactly what was sent to ${sentIns?insName(r.ins):BR}. It's sealed and can't be changed.${r.closed?'':' To add something, use Add information.'}</span></div>
+  <div class="sh">What's inside</div><div class="card">${secs.map(([k,t,s])=>`<button class="row" data-sec="${k}" aria-haspopup="dialog"><span class="tx"><b>${t}</b><small>${esc(s)}</small></span><span class="gt">${I.gt}</span></button>`).join('')}</div>
+  <div class="sh">Versions</div><div class="card">${V.map((v,i)=>`<div class="fl"><span class="tx"><b>Version ${v.n}${i===0?'<span class="cur-t">current</span>':''}</b><small>Sealed ${v.d} ${m.y} · ${v.l}</small></span><button class="lnk" data-pdf="1">Open PDF</button></div>`).join('')}</div></div>`;}
+
+/* ================= part 2 · messages (7.5) — one chat per claim ================= */
+const MSGS={
+ water:[{d:'22 Nov',tm:'09:12',t:"Hello! We've received your report about the water damage. We'll check it and get back to you."},{d:'5 Dec',tm:'10:05',t:'[Insurer B] needs the repair invoice for the washing machine. You find the task in the app.',nw:true}],
+ car:[{d:'9 Dec',tm:'18:20',t:"We've received your report about the car accident. We hope you're OK – we'll take care of it."},{d:'10 Dec',tm:'11:40',t:'Please add photos of the damage to the rear bumper and boot lid. We need them before we send your report to [Insurer C].',nw:true}]};
+function brokerMsgs(){const L=MSGS[S.claim];if(L)return L.map(m=>({who:'them',...m}));const r=reportsOf(S.claim)[0];
+ return [{who:'them',d:r.rows[r.rows.length-1].d,tm:'11:02',t:'Your claim is closed. If you have any questions, just write to us here.'}];}
+function rMsgs(){const m=claimMeta(S.claim),L=brokerMsgs().concat(S.myMsgs.filter(x=>x.claim===S.claim));let last='',h='';
+ L.forEach(x=>{if(x.d!==last){h+=`<div class="dsep">${x.d}</div>`;last=x.d;}h+=`<div class="bub ${x.who}">${esc(x.t)}<time>${x.tm}</time></div>`;});
+ return `<div class="scr" id="ms">${hdr(BR,`${m.t.split(' · ')[0]} · ${m.no}`)}${h}</div>
+  <div class="foot"><div class="cin"><input class="inp" id="cmsg" placeholder="Write a message" autocomplete="off" aria-label="Write a message"><button class="sendb" data-send="1" aria-label="Send">${I.send}</button></div></div>`;}
+
+/* ================= part 2 · your cover (7.6) ================= */
+const brokerCard=()=>`<div class="bcard" style="margin-top:28px;cursor:default"><span class="bk" style="border:0;padding:0"><span class="logo">LOGO</span><span class="tx"><b>${BR}</b><small>[Contact person] · ${BROKERS[0].phone}</small></span></span></div>`;
+function rCover(){const r=cur(),g=r.gap;if(!g)return gone('Your cover','There is nothing to check in your cover any more.');
+ const k=g.kind,pay=k==='pay',self=k==='selfgap',adv=S.adv[pay?'pay':'cover'];
+ /* each finding explains itself: its own "Why do we think so?" (user request) */
+ const cv=(id,t,f,p,w)=>`<div class="cv"><b>${t}</b><span class="fact">${f}</span><p>${p}</p>${S.why===id?`<p class="whyp">${w}</p>`:''}<button class="lnk cvw" data-why="${id}" aria-expanded="${S.why===id}">${S.why===id?'Hide':(id==='red'?'How was this calculated?':'Why do we think so?')}</button></div>`;
+ const under=cv('under','Your contents may be underinsured',`Insured ${polById('hh').sum} · typical for 85 m²: €55,000–90,000`,'If your contents are worth more than the sum insured, a claim is paid only in part.',
+  `We compared the sum insured in your policy schedule (${polById('hh').sum}) with the flat size you gave in your report (85 m²). Contents in a flat this size are typically worth €650–1,050 per m². Non-binding – your broker checks the details.`);
+ const old=cv('old','Your policy terms are quite old','Terms from 2009','Newer terms often cover more, for example overvoltage or theft from a car.',
+  'Your policy schedule says the terms date from 2009. Terms are usually updated every few years, and newer ones often include more. Non-binding – your broker checks the details.');
+ const red=cv('red','Why your payout was reduced','Paid €1,450 of €1,850 · reason: underinsurance',`Your contents are insured for less than they're worth, so [Insurer B] pays only part of the damage. Your broker has reviewed this.`,
+  `From [Insurer B]'s decision of ${LET['Bu-dec'].d} 2025: your contents were insured for about 78% of their value, so [Insurer B] paid 78% of the €1,850 damage. ${BR} checked the calculation.`);
+ const cards=pay?red:under+old; /* PDF internal p13: only the reduction card */
+ const foot=adv?`<div class="note" style="margin:0 0 12px">${I.check}<span>Advice requested on ${adv}. ${BR} will contact you.</span></div><button class="btn sec" data-back="1">Back to my claim</button>`
+  :self?`<button class="btn" data-broker="1">Find a broker nearby</button><p class="fnote">A broker checks your cover for free.</p><button class="btn sec" data-back="1" style="margin-top:10px">Not now</button>`
+  :`<button class="btn" data-advice="1">Request advice from my broker</button><p class="fnote">${BR} will contact you. Free.</p><button class="btn sec" data-back="1" style="margin-top:10px">Not now</button>`;
+ return `<div class="scr">${hdr(pay?'About your payout':'Your cover',repLine(r))}
+  <span class="aitag">${I.spark}AI check of your cover</span><h1 class="h1" style="margin-top:10px">${pay?'About your payout':'Something to look at'}</h1>${pay?'<p class="lead" style="margin:4px 0 0">Your broker has reviewed the insurer’s reply.</p>':''}
+  ${cards}<div class="note" style="margin-top:14px">${I.info}<span>${pay?"Changing your policy now won't change this payout.":"A new policy won't cover this claim, only future ones."}</span></div></div>
+  <div class="foot">${foot}</div>`;}
+const sheetWrap=(t,b)=>`<div class="dim" data-close="1"></div><div class="sheet" role="dialog" aria-label="${t}"><div class="grab"></div><div class="shh"><h2>${t}</h2><button class="x-b" data-close="1" aria-label="Close">${I.x}</button></div>${b}</div>`;
+const addpolSheet=()=>sheetWrap('Add a policy',`<p class="lead" style="margin-bottom:6px">We read the policy and add it to your account.</p>${[['camera','Take a photo'],['upload','Upload a file'],['search','Pick my insurer']].map(([i,l])=>`<button class="hl" data-poladd="1">${I[i]}<span>${l}</span>${I.gt}</button>`).join('')}`);
+const readingSheet=()=>`<div class="dim"></div><div class="sheet" role="dialog" aria-label="Reading your policy"><div class="grab"></div><div class="spin"></div><p class="lead" style="text-align:center;margin-bottom:24px">Reading your policy…</p></div>`;
+
+/* ================= part 2 · add information (7.7) ================= */
+const ADF=['Photo_1.jpg','Photo_2.jpg','Receipt_dryer_rental.pdf','Photo_3.jpg','Photo_4.jpg'];
+const openReps=()=>reportsOf(S.claim).filter(r=>!r.closed);
+function rAdd(){const reps=openReps(),a=S.ad;if(!reps.length||!a)return gone('Add information','This claim is closed and can’t be changed.');
+ const both=a.for==='both'&&reps.length>1,fr=reps.find(r=>r.ins===a.for)||reps[0],self=fr.self;
+ const label=both?'Both reports':fr.name,can=a.files.length||a.note.trim();
+ const fn=both?`It goes to ${BR} and then to each insurer as a new version of that report.`:self?`It goes to ${insName(fr.ins)} as version ${fr.version+1} of your report.`:`It goes to ${BR} and then to ${insName(fr.ins)} as version ${fr.version+1} of your report.`;
+ return `<div class="scr">${hdr('Add information',claimMeta(S.claim).no)}
+  <h1 class="h1">What would you like to add?</h1><p class="lead">Add photos, documents or details you forgot. ${self?'We send them to your insurer':'Your broker checks them and sends them to the insurer'} as an update to your report.</p>
+  <div class="for"><span>For: <b>${esc(label)}</b></span>${reps.length>1?'<button class="lnk" data-adfor="1">Change</button>':''}</div>
+  <button class="upa" data-adadd="1">${I.upload}Add photos or files<small>JPG, PNG or PDF</small></button>
+  ${a.files.length?`<div class="sh">Added</div><div class="card">${a.files.map((f,i)=>fileRow(f,isImg(f)?'2.1 MB':'280 KB',`data-adrm="${i}"`)).join('')}</div>`:''}
+  <label class="fld">Details (optional)<textarea id="adnote" placeholder="For example: the dryer also stopped working.">${esc(a.note)}</textarea></label></div>
+  <div class="foot"><button class="btn" data-adsend="1" ${can?'':'disabled'}>Send</button><p class="fnote">${fn}</p></div>`;}
+function adforSheet(){const reps=openReps(),o=reps.map(r=>[r.ins,r.name]);if(reps.length>1)o.push(['both','Both']);
+ return sheetWrap('Which report is it for?',o.map(([k,l])=>`<button class="opt" data-adpick="${k}" aria-pressed="${S.ad.for===k}"><span class="rd"></span>${esc(l)}</button>`).join(''));}
+
+/* ================= part 2 · insurer letters (9.1–9.2) ================= */
+function rLetters(){const r=cur(),L=lettersList(r);
+ return `<div class="scr">${hdr('Insurer letters',repLine(r))}<div class="card">${L.map(l=>`<button class="row" data-letter="${l.k}"><span class="tx"><b>${esc(l.t)} · ${esc(l.d)}</b><small>${esc(l.sub)}</small></span>${l.nw&&!S.seen[l.k]?'<span class="badge new">1 new</span>':''}<span class="gt">${I.gt}</span></button>`).join('')}</div>
+  <p class="fnote" style="text-align:left;margin-top:12px">Letters from ${insName(r.ins)} about this report.${r.self?'':` ${BR} gets them first and adds them here.`}</p></div>`;}
+function rLetter(){const r=cur(),L=lettersList(r),l=L.find(x=>x.k===S.letter)||L[0],m=claimMeta(S.claim);if(!l)return gone('Insurer letter','There is no letter for this report.');
+ let todo;
+ const sent=S.done.invoice||S.done.selfinv;
+ if(l.todo==='task')todo=r.task?(r.task.id==='selfinv'?`<p>Send the repair invoice by ${r.task.due}. We prepare the e-mail.</p><button class="btn" data-task="selfinv">Prepare the e-mail</button>`:`<p>Upload the repair invoice by ${r.task.due}.</p><button class="btn" data-task="invoice">Open the task</button>`):`<b>Done</b><p>You sent the invoice${sent?' on '+sent:''}.</p>`;
+ else if(l.todo==='cal')todo=`<p>Bring the car or meet the expert on 18 Dec, 10:00–12:00.</p><button class="btn sec" data-cal="1">${I.cal}Add to calendar</button>`;
+ else todo=`<b>Nothing to do</b>${l.nt?`<p>${esc(l.nt)}</p>`:''}`;
+ return `<div class="scr">${hdr('Insurer letter',repLine(r))}
+  <h1 class="h1">${esc(l.t)}</h1><p class="pl">${l.d} ${m.y} · from ${insName(r.ins)}</p>
+  <div class="ai"><div class="hd"><b>What it means</b><span class="aitag">${I.spark}AI summary</span></div><p>${esc(l.sum)}</p></div>
+  ${l.rev&&!r.self?`<div class="note">${I.check}<span>Your broker has reviewed this.</span></div>`:''}
+  ${r.self&&l.t==='Decision'&&/Declines/.test(l.sub)?`<div class="note blk"><div class="l">${I.info}<span>A broker or lawyer can review this decision.</span></div><button class="btn sec" data-broker="1">Find a broker</button></div>`:''}
+  <div class="sh">What you need to do</div><div class="cv" style="margin-top:0">${todo}</div>
+  <div class="sh">Original letter</div><div class="page"><div class="ph"><b>${insName(r.ins)}</b><span>Claims department</span></div>[Your name]<br>Musterstraße 12<br>10115 Berlin<span class="pt">${esc(l.t)} · claim no. [number] · ${l.d} ${m.y}</span><i></i><i></i><i style="width:80%"></i><i></i><i style="width:55%"></i><i></i><i style="width:35%"></i></div>
+  <button class="btn sec" data-orig="1" style="margin-top:12px">${I.ext}Open original</button></div>`;}
+
+/* ================= part 3 · account data (§4) — one source for Account and My claims ================= */
+const POLS=[
+ {id:'bld',name:'Building insurance',short:'Building',ins:'[Insurer A]',no:'4471',sum:'€250,000',ded:'€500',from:0,since:'1 Jan 2019',renew:'1 Jan 2027'},
+ {id:'hh',name:'Household contents',short:'Household contents',ins:'[Insurer B]',no:'1284',sum:'€65,000',ded:'€150',from:0,since:'1 Mar 2020',renew:'1 Mar 2027'},
+ {id:'car',name:'Car insurance',short:'Car',ins:'[Insurer C]',no:'6620',cover:'Fully comprehensive',ded:'€300',from:0,since:'1 Jan 2026',renew:'1 Jan 2027'},
+ {id:'leg',name:'Legal protection',short:'Legal protection',ins:'[Insurer A]',no:'3307',sum:'€1 million',ded:'€250',from:0,since:'1 Jan 2021',renew:'1 Jan 2027'},
+ {id:'bus',name:'Business liability',short:'Business liability',ins:'[Insurer E]',no:'7702',sum:'€3 million',ded:'€500',from:1,since:'1 Apr 2022',renew:'1 Apr 2027'},
+ {id:'pl',name:'Personal liability',short:'Personal liability',ins:'HUK-COBURG',no:'9020',sum:'€10 million',ded:'none',from:'you',since:'1 Jan 2019',read:'3 Dec 2026'},
+ {id:'bike',name:'Bicycle insurance',short:'Bicycle',ins:'[Insurer D]',no:'5118',sum:'€2,400',ded:'none',from:'you',since:'1 Jun 2026',mandate:'4 Dec 2026'}];
+const PET={id:'pet',name:'Pet liability',short:'Pet liability',ins:'[Insurer H]',no:'2290',sum:'€5 million',ded:'none',from:'you',since:'1 Jan 2026',read:'16 Dec 2026'};
+const ENDED=[{id:'car-old',name:'Car insurance',short:'Car',ins:'[Insurer F]',no:'7310',cover:'Fully comprehensive',ded:'€300',from:0,since:'1 Jan 2020',ended:'31 Dec 2025'},
+ {id:'hh-old',name:'Household contents',short:'Household contents',ins:'[Insurer G]',no:'5562',sum:'€40,000',ded:'€150',from:0,since:'1 Jul 2016',ended:'30 Jun 2024'}];
+const hasPol=id=>!S.removed[id];
+const polById=id=>{const p=POLS.concat(ENDED,[PET]).find(x=>x.id===id);return p&&Object.assign({},p,S.polEdit[id]||{});};
+const myPols=()=>POLS.filter(p=>(p.from!==1||S.brokers===2)&&hasPol(p.id)).concat(S.extraPols.filter(id=>hasPol(id)).map(polById)).map(p=>polById(p.id));
+const facts=p=>p.cover?`${p.cover} · Deductible ${p.ded}`:`Sum insured ${p.sum} · ${p.ded==='none'?'No deductible':'Deductible '+p.ded}`;
+/* claims exactly as My claims shows them */
+function allClaims(){return ACTIVE.concat(CLOSEDL).map(id=>{const c=CLAIMS[id];return {id,t:c.t,d:c.d,active:!c.closed,broker:byBroker(id),reps:reportsOf(id).map(r=>({pol:r.pol,pill:r.pill,pc:r.pillCls}))};});}
+const claimsOfPol=id=>allClaims().map(c=>{const r=c.reps.find(x=>x.pol===id);return r&&{...c,pill:r.pill,pc:r.pc};}).filter(Boolean);
+const usedIn=id=>{const c=claimsOfPol(id);return c.length?(c.length===1?'Used in: ':`Used in ${c.length} claims: `)+c.map(x=>`${x.t} · ${x.d}`).join('; '):'';};
+/* broker 1 handles every open claim reported through the app; a self-report doesn't count */
+function brokerSum(i){const P=myPols().filter(p=>p.from===i),open=i===0?allClaims().filter(c=>c.active&&c.broker).length:0;
+ return `${P.length} polic${P.length===1?'y':'ies'} · ${open?open+' open claim'+(open>1?'s':''):'no open claims'}`;}
+function addPolicy(){if(S.extraPols.includes('pet')&&hasPol('pet'))return null;if(!S.extraPols.includes('pet'))S.extraPols.push('pet');S.removed.pet=false;return polById('pet');}
+/* document vault = files of every claim + letters that asked or decided something + insurance documents (brief §4) */
+const nice=n=>n.replace(/\.(jpg|png)$/i,'').replace(/_/g,' ');
+function vault(){const G=[];
+ allClaims().forEach(c=>{const items=[];
+  reportsOf(c.id).forEach(r=>{contentOf(r,c.id).files.forEach(([n,_,m])=>{m=m||{};items.push(isImg(n)?{k:'photo',n,l:nice(n),s:`Photo · ${m.src||'in the app'} · ${m.d}`,d:m.d,src:m.src}:{k:'doc',n,l:m.l||n,s:`${m.kind||'Document'} · ${m.size||'0.3 MB'}`});});
+   if(c.id==='water'&&r.ins==='B'&&S.upl.selfinv)S.upl.selfinv.forEach(n=>items.push({k:'doc',n,l:n,s:`Receipt · e-mailed to [Insurer B] on ${S.done.selfinv}`}));
+   r.ll.filter(k=>LET[k].vault).forEach(k=>items.push({k:'doc',n:k,l:`Letter from ${insName(r.ins)}`,s:`${LET[k].t} · ${LET[k].d}`,letter:true}));});
+  if(items.length)G.push({id:c.id,t:`${c.t} · ${CLAIMS[c.id].no}`,items});});
+ const ins=[{k:'ins',n:'Policy_schedule.pdf',l:'Policy_schedule.pdf',s:'Insurance document · Building insurance'}];
+ myPols().filter(p=>p.read).forEach(p=>ins.push({k:'ins',n:'Policy_schedule.pdf',l:'Policy_schedule.pdf',s:`Insurance document · ${p.name}`}));
+ G.push({id:'ins',t:'Insurance documents',items:ins});return G;}
+const vaultCount=()=>vault().reduce((a,g)=>a+g.items.length,0);
+
+/* ================= part 3 · screens ================= */
+const sw=(on,attr)=>`<button class="sw" role="switch" aria-checked="${on}" ${attr}><i></i></button>`;
+function rAccount(){const me=S.me,P=myPols(),fromB=P.filter(p=>p.from!=='you').length,own=P.length-fromB,two=S.brokers===2;
+ const bRow=two?`<button class="row" data-go="brokers"><span class="tx"><b>My brokers</b><small>${BROKERS.slice(0,2).map(b=>b.name).join(', ')}</small></span><span class="cn2">2</span><span class="gt">${I.gt}</span></button>`
+  :`<button class="row" data-sheet="broker0"><span class="logo sm">LOGO</span><span class="tx"><b>My broker</b><small>${BR} · ${brokerSum(0)}</small></span><span class="gt">${I.gt}</span></button>`;
+ return `<div class="scr">${hdr('Account')}
+  <div class="card prof"><span class="tx"><b>${esc(me.name)}</b><small>${esc(me.mail)}</small><small>${esc(me.mob)}</small></span><button class="edb" data-sheet="edit">${I.pen}Edit</button></div>
+  <div class="sh">Insurance</div><div class="card">${bRow}
+   <button class="row" data-go="policies"><span class="tx"><b>My policies</b><small>${fromB} from ${two?'your brokers':BR}, ${own} added by you</small></span><span class="cn2">${P.length}</span><span class="gt">${I.gt}</span></button>
+   <button class="row" data-go="vault"><span class="tx"><b>Document vault</b><small>Photos, invoices, receipts</small></span><span class="cn2">${vaultCount()}</span><span class="gt">${I.gt}</span></button></div>
+  <div class="sh">Settings</div><div class="card">
+   <button class="row" data-go="notif"><span class="tx"><b>Notifications</b><small>Updates, tasks, status</small></span><span class="gt">${I.gt}</span></button>
+   <button class="row" data-go="consents"><span class="tx"><b>Consents</b><small>Photo location, health data</small></span><span class="gt">${I.gt}</span></button>
+   <button class="row" data-go="legal"><span class="tx"><b>Legal</b><small>Privacy notice, Terms of use, Licences</small></span><span class="gt">${I.gt}</span></button></div>
+  <div class="accf"><button class="lnkb" data-sheet="signout">Sign out</button><button class="lnkb red" data-sheet="delete">Delete account</button></div></div>`;}
+const polCard=p=>`<button class="pc" data-pol-open="${p.id}"><span class="tx"><span class="pno">${esc(p.ins)} · No. •••• ${p.no}</span><b>${esc(p.name)}</b><span class="pf">${p.ended?`<span class="endd">Ended ${p.ended}</span>`:esc(facts(p))}</span>${usedIn(p.id)?`<span class="pu">${esc(usedIn(p.id))}</span>`:''}</span><span class="gt">${I.gt}</span></button>`;
+function rPolicies(){const P=myPols(),groups=[];BROKERS.slice(0,S.brokers).forEach((b,i)=>{const g=P.filter(p=>p.from===i);if(g.length)groups.push([`From ${b.name}`,g]);});
+ const own=P.filter(p=>p.from==='you');
+ return `<div class="scr">${hdr('My policies')}${groups.map(([t,g])=>`<div class="sh">${esc(t)}</div>${g.map(polCard).join('')}`).join('')}
+  <div class="sh">Added by you</div>${own.length?own.map(polCard).join(''):'<p class="pl">No policies added yet.</p>'}
+  <div class="card" style="margin-top:18px"><button class="row" data-go="ended"><span class="tx"><b>Ended policies</b></span><span class="cn2">${ENDED.length}</span><span class="gt">${I.gt}</span></button></div></div>
+  <div class="foot"><button class="btn sec" data-addpol="1">${I.plusSq}Add a policy</button></div>`;}
+function rEnded(){return `<div class="scr">${hdr('Ended policies')}<div class="note" style="margin-top:0">${I.info}<span>You can still report damage that happened before a policy ended.</span></div>${ENDED.map(polCard).join('')}</div>`;}
+function rPolicy(){const p=polById(S.pol);if(!p||(!p.ended&&!hasPol(p.id)))return gone('Policy','This policy was removed.');
+ const own=p.from==='you',C=claimsOfPol(p.id),bn=own?'':BROKERS[p.from].name;
+ const rows=[['Insurer',p.ins],['Type of insurance',p.name],['Policy number','•••• '+p.no],p.cover?['Cover',p.cover]:['Sum insured',p.sum],['Deductible',p.ded],['Valid since',p.since],p.ended?['Ended on',p.ended]:p.renew?['Renews on',p.renew]:null].filter(Boolean);
+ const docs=own?(p.mandate?[[`Mandate for ${BR}`,`PDF · 0.2 MB · Signed ${p.mandate}`]]:[['Policy_schedule.pdf','PDF · 1.2 MB · Uploaded by you']]):[['Policy_schedule.pdf','PDF · 1.2 MB'],['Terms and conditions','PDF · 1.2 MB']];
+ return `<div class="scr">${hdr(esc(p.name),`${own?esc(p.ins):'No. •••• '+p.no}`)}
+  <div class="tags" style="margin-top:0"><span>${own?'Added by you':'From your broker'}</span><span>${p.ended?'Ended':'Active'}</span></div>
+  ${own?`<p class="pl" style="margin-top:12px">${p.mandate?`Added by you · mandate for ${BR} signed on ${p.mandate}. ${BR} handles claims on this policy.`:`Read from your document on ${p.read}.`}</p>`:''}
+  <div class="sh">Details</div><div class="card pad">${rows.map(([a,b])=>`<div class="kv"><span>${a}</span><a class="b">${esc(b)}</a></div>`).join('')}</div>
+  <div class="sh">Documents</div>${docs.length?`<div class="card">${docs.map(([n,s])=>`<button class="row" data-doc="${esc(n)}|${esc(p.name)}"><span class="ib pdfi">PDF</span><span class="tx"><b>${n}</b><small>${s}</small></span><span class="gt">${I.gt}</span></button>`).join('')}</div>`:'<p class="pl">No documents yet.</p>'}
+  <div class="sh">Claims on this policy</div>${C.length?`<div class="card">${C.map(c=>`<button class="row" data-claim="${c.id}"><span class="tx"><b>${c.t}</b><small>${c.d}</small></span><span class="st ${c.pc||'grey'}">${esc(c.pill)}</span><span class="gt">${I.gt}</span></button>`).join('')}</div>`:'<p class="pl">No claims yet.</p>'}
+  ${p.ended?'':`<button class="btn" style="margin-top:20px" data-newclaim="1">Report new damage</button>`}
+  ${own?`<div class="two3"><button class="btn sec" data-sheet="poledit">Edit details</button><button class="btn sec" data-sheet="remove">Remove</button></div>`
+   :`<p class="pl" style="margin-top:16px">Something wrong? Your broker keeps this policy up to date. <button class="lnk" data-bmsg="1">Message ${esc(bn)}</button></p>`}</div>`;}
+function rVault(){const G=vault(),f=S.vf,keep=i=>f==='all'||(f==='photos'&&i.k==='photo')||(f==='docs'&&i.k==='doc')||(f==='ins'&&i.k==='ins');
+ const chips=[['all','All'],['photos','Photos'],['docs','Documents'],['ins','Insurance']].map(([k,l])=>`<button data-vf="${k}" aria-pressed="${f===k}">${l}</button>`).join('');
+ const body=G.map(g=>{const it=g.items.filter(keep);if(!it.length)return '';const shut=S.vaultShut[g.id];
+  return `<div class="sh">${esc(g.t)}<button class="chev-b r" data-vshut="${g.id}" aria-label="${shut?'Show':'Hide'}">${shut?I.down:I.up}</button></div>${shut?'':`<div class="card">${it.map(i=>`<button class="row" ${i.k==='photo'?`data-photo="${g.id}|${esc(i.n)}"`:i.letter?`data-vletter="${g.id}|${i.n}"`:`data-doc="${esc(i.n)}|${esc(i.s)}"`}><span class="th2">${i.k==='photo'?I.camera:I.doc}</span><span class="tx"><b>${esc(i.l)}</b><small>${esc(i.s)}</small></span><span class="gt">${I.gt}</span></button>`).join('')}</div>`}`;}).join('');
+ return `<div class="scr">${hdr('Document vault')}<p class="pl" style="margin-top:-4px">Everything you uploaded for your claims. Sent reports keep their own copy.</p><div class="chips">${chips}</div>${body||'<p class="pl">Nothing here yet.</p>'}</div>`;}
+function rPhoto(){const [gid,n]=S.doc.split('|'),g=vault().find(x=>x.id===gid),ph=g?g.items.filter(i=>i.k==='photo'):[],i=Math.max(0,ph.findIndex(x=>x.n===n)),p=ph[i];if(!p)return gone('Photo','This photo is no longer here.');
+ const y=claimMeta(gid).y,dd=p.d+' '+y,inApp=p.src!=='gallery',sent=reportsOf(gid)[0].rows[0].d;
+ const cap=inApp?`Taken in the app · ${dd}, 08:14${S.cons.loc?' · Musterstraße 12, Berlin · facing north-east':''}`:`From your gallery · added ${dd}`;
+ return `<div class="scr viewer"><div class="vh"><button class="vb" data-back="1" aria-label="Close">${I.x}</button><span>${i+1} of ${ph.length}</span><button class="vb" data-dl="1" aria-label="Download">${I.download}</button></div>
+  <div class="vimg">${I.camera}<span>${esc(p.l)}</span></div><p class="vcap">${esc(cap)}</p><p class="vcap dim2">Part of the report sent on ${sent} · can't be deleted</p>
+  <div class="thumbs">${ph.map((x,k)=>`<button data-photo="${gid}|${esc(x.n)}" aria-current="${k===i}" aria-label="${esc(x.l)}">${I.camera}</button>`).join('')}</div></div>`;}
+function rDoc(){const [n,s]=S.doc.split('|');return `<div class="scr">${hdr(esc(n),esc(s||''))}<div class="page" style="min-height:420px"><div class="ph"><b>${esc(n)}</b><span>Page 1</span></div><i></i><i></i><i style="width:80%"></i><i></i><i style="width:55%"></i><i></i><i></i><i style="width:65%"></i><i></i><i style="width:35%"></i></div></div>
+  <div class="foot"><button class="btn sec" data-dl="1">${I.download}Download</button></div>`;}
+const NOTIF=[['status','Status of my claims'],['tasks','Tasks'],['remind','Reminders for unfinished reports'],['msgs','Messages']],CH=[['app','In the app','App'],['sms','SMS','SMS'],['mail','E-mail','E-mail']];
+const chText=k=>{const v=S.notif[k];return v.length?CH.filter(c=>v.includes(c[0])).map(c=>c[2]).join(', '):'Off';};
+function rNotif(){return `<div class="scr">${hdr('Notifications')}<div class="card">${NOTIF.map(([k,l])=>`<button class="row" data-chan="${k}"><span class="tx"><b style="font-weight:500">${l}</b></span><span class="nv">${chText(k)}</span>${I.updown}</button>`).join('')}</div>
+  <p class="pl" style="margin-top:12px">Choose how we tell you about each topic. You can turn a topic off completely.</p></div>`;}
+const chanSheet=()=>{const k=S.chan,l=NOTIF.find(x=>x[0]===k)[1];return sheetWrap(esc(l),`<div class="card">${CH.map(([c,t])=>`<div class="row" style="cursor:default"><span class="tx"><b style="font-weight:500">${t}</b></span>${sw(S.notif[k].includes(c),`data-chtog="${c}" aria-label="${t}"`)}</div>`).join('')}</div><button class="btn" style="margin-top:18px" data-close="1">Done</button>`);};
+const WD={health:{t:'Use of my health data',g:'Given on 9 Dec for the questions about injuries',x:"We won't use your health data for this claim any more. Reports already sent don't change."},
+ release:{t:'Release from medical confidentiality',g:'Given on 9 Dec · for [Insurer C]',x:"[Insurer C] can't ask your doctors about this claim any more. Reports already sent don't change."}};
+function rConsents(){const c=S.cons;
+ return `<div class="scr">${hdr('Consents')}<div class="sh">Your claims</div><div class="cv" style="margin-top:0"><b>${BR} can contact you about your claims</b><p>Given on 22 Nov 2026 · needed while you have open claims</p></div>
+  <div class="sh">Photos</div><div class="cv cvr" style="margin-top:0"><span class="tx"><b>Location and direction of my photos</b><p>Saved with each photo you take in the app as evidence</p></span>${sw(c.loc,'data-loc="1" aria-label="Location and direction of my photos"')}</div>
+  <div class="sh">Health data</div><p class="sub2">Car accident · 9 Dec 2026</p><div class="card pad">${Object.entries(WD).map(([k,w])=>`<div class="kv cvr"><span class="tx"><b>${w.t}</b><small>${c[k]?`Withdrawn on ${c[k]} 2026`:w.g}</small></span>${c[k]?'':`<button class="lnk" data-wd="${k}">Withdraw</button>`}</div>`).join('')}</div>
+  <p class="pl" style="margin-top:12px">Asked only when a claim includes injuries. Withdrawing doesn't change reports already sent.</p></div>`;}
+const LEGAL=['Privacy notice','Terms of use','Licences','Imprint'];
+function rLegal(){return `<div class="scr">${hdr('Legal')}<div class="card">${LEGAL.map((l,i)=>`<button class="row" data-legal="${i}"><span class="tx"><b style="font-weight:500">${l}</b></span><span class="gt">${I.gt}</span></button>`).join('')}</div></div>`;}
+function rLegalPage(){const t=LEGAL[S.legal],lor='Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
+ const secs=S.legal===0?['Who is responsible','What we collect','Why we use it','Who receives it','How long we keep it','Your rights']:['Scope','Details','Contact'];
+ return `<div class="scr faq">${hdr(t)}<p class="pl">Last updated 1 Dec 2026</p>${secs.map(x=>`<dl><dt>${x}</dt><dd>${lor}</dd></dl>`).join('')}</div>`;}
+function rBye(){const del=S.bye==='deleted';return `<div class="scr"><div class="empty" style="padding-top:150px"><div class="ic">${del?I.check:I.user}</div><h2>${del?'Your account was deleted':'You signed out'}</h2><p>${del?'Reports already sent stay with your broker and your insurers as required by law.':'Your claims stay saved. You can sign in again any time.'}</p></div></div>
+  <div class="foot"><button class="btn" data-newclaim="1">Report a claim</button><button class="btn sec" data-openclaim="1">Open my claim</button></div>`;}
+function rOkp(){const c=S.conf;return `<div class="scr"><div class="ok-s"><div class="ck">${I.check}</div><h1>${esc(c.t)}</h1><p>${esc(c.s)}</p></div></div><div class="foot"><button class="btn" data-topol="1">Back to My policies</button></div>`;}
+/* sheets */
+const editSheet=()=>sheetWrap('Edit your details',`<label class="fld" style="margin-top:0">Name<input id="ed-name" value="${esc(S.me.name)}"></label><label class="fld">Mobile<input id="ed-mob" inputmode="tel" value="${esc(S.me.mob)}"></label><label class="fld">E-mail<input id="ed-mail" inputmode="email" value="${esc(S.me.mail)}"></label><button class="btn" style="margin-top:22px" data-edsave="1">Save</button><button class="btn sec" style="margin-top:10px" data-close="1">Cancel</button>`);
+function codeSheet(){const del=S.codeFor==='delete',to=del?S.me.mob:(S.pend.mob!==S.me.mob?S.pend.mob:S.pend.mail);
+ return sheetWrap(del?'Enter the code to delete':'Enter the code',`<p class="otp-sub">We sent a 6-digit code to ${esc(to)}.</p>
+  <div class="otp" id="otp">${[0,1,2,3,4,5].map(i=>`<i class="${i===0?'nx':''}"></i>`).join('')}<input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="6-digit code"></div>
+  <button class="otp-rs" data-resend="1">Resend code</button>
+  <button class="btn${del?' red':''}" style="margin-top:96px" data-codeok="1" disabled>${del?'Delete account for good':'Confirm'}</button><button class="btn sec" style="margin-top:10px" data-close="1">Cancel</button>`);}
+const confirmSheet=(ic,t,x,btn,attr,red)=>`<div class="dim" data-close="1"></div><div class="sheet" role="dialog" aria-label="${t}"><div class="grab"></div><div style="text-align:right;margin-top:-8px"><button class="x-b" data-close="1" aria-label="Close" style="display:inline-grid">${I.x}</button></div>
+ <div class="cs"><span class="cic${red?' red':''}">${ic}</span><h2>${t}</h2><p>${x}</p></div><button class="btn${red?' red':''}" ${attr}>${btn}</button><button class="btn sec" style="margin-top:10px" data-close="1">Cancel</button></div>`;
+const signoutSheet=()=>confirmSheet(I.logout,'Sign out on this device?','Your claims stay saved. You can sign in again any time.','Sign out','data-signout="1"');
+const deleteSheet=()=>confirmSheet(I.xc,'Delete your account?',`Your contact details, policies and document vault will be deleted. Reports already sent stay with ${BR} and your insurers as required by law.</p><p class="cbox">To confirm, we'll send a code to ${esc(S.me.mob)}.`,'Send code','data-delcode="1"',true);
+const withdrawSheet=()=>confirmSheet(I.alert,'Withdraw your consent?',WD[S.wd].x,'Withdraw','data-wdok="1"',true);
+const removeSheet=()=>{const p=polById(S.pol);return confirmSheet(I.doc,'Remove this policy?',`${esc(p.name)} · ${esc(p.ins)} will be removed from your account. Claims already reported don't change.`,'Remove','data-rmok="1"',true);};
+const poleditSheet=()=>{const p=polById(S.pol);return sheetWrap('Edit details',`<label class="fld" style="margin-top:0">Insurer<input id="pe-ins" value="${esc(p.ins)}"></label><label class="fld">Sum insured<input id="pe-sum" value="${esc(p.sum||'')}"></label><label class="fld">Deductible<input id="pe-ded" value="${esc(p.ded)}"></label><button class="btn" style="margin-top:22px" data-pesave="1">Save</button><button class="btn sec" style="margin-top:10px" data-close="1">Cancel</button>`);};
+const mask=(v,kind)=>{v=v.trim();if(kind==='mob'){if(v.includes('•'))return v;const d=v.replace(/\D/g,'');return d.length<6?null:`+${d.slice(0,2)} ••• •••• ${d.slice(-4)}`;}
+ if(v.includes('•'))return v;const m=v.match(/^(.)[^@]*@(.+\..+)$/);return m?`${m[1]}•••@${m[2]}`:null;};
+
+/* ================= render ================= */
+const SCR={claims:()=>rClaims(),closedall:()=>rClosedAll(),claim:()=>rClaim(),brokers:()=>rBrokers(),faq:()=>rFaq(),task:()=>rTask(),mail:()=>rMail(),ok:()=>rOk(),report:()=>rReport(),msgs:()=>rMsgs(),cover:()=>rCover(),letters:()=>rLetters(),letter:()=>rLetter(),addinfo:()=>rAdd(),
+ account:()=>rAccount(),policies:()=>rPolicies(),ended:()=>rEnded(),policy:()=>rPolicy(),vault:()=>rVault(),photo:()=>rPhoto(),doc:()=>rDoc(),notif:()=>rNotif(),consents:()=>rConsents(),legal:()=>rLegal(),legalp:()=>rLegalPage(),bye:()=>rBye(),okp:()=>rOkp()};
+function render(top){const app=$('#app'),sc=app.querySelector('.scr'),y=sc?sc.scrollTop:0,car=$('#car'),cx=car?car.scrollLeft:0,same=!top&&render.scr===S.screen;
+ let h=(SCR[S.screen]||SCR.claims)();
+ if(S.sheet&&S.sheet.startsWith('sec:'))h+=secSheet();else if(S.sheet==='help')h+=helpSheet();else if(S.sheet&&S.sheet.startsWith('broker'))h+=brokerSheet(+S.sheet.slice(6));
+ else if(S.sheet==='adfor')h+=adforSheet();else if(S.sheet==='addpol')h+=addpolSheet();else if(S.sheet==='reading')h+=readingSheet();
+ else if(S.sheet==='edit')h+=editSheet();else if(S.sheet==='code')h+=codeSheet();else if(S.sheet==='chan')h+=chanSheet();else if(S.sheet==='signout')h+=signoutSheet();
+ else if(S.sheet==='delete')h+=deleteSheet();else if(S.sheet==='withdraw')h+=withdrawSheet();else if(S.sheet==='remove')h+=removeSheet();else if(S.sheet==='poledit')h+=poleditSheet();
+ app.innerHTML=h;render.scr=S.screen;
+ const s2=app.querySelector('.scr');if(same&&s2)s2.scrollTop=y;
+ const ms=$('#ms');if(ms)ms.scrollTop=ms.scrollHeight;
+ const c=$('#car');if(c){if(same)c.scrollLeft=cx;else c.scrollLeft=c.children[S.sel]?c.children[S.sel].offsetLeft-16:0;
+  /* swiping the carousel selects a report: everything below it (and every screen opened from there) follows S.sel */
+  /* the content below is a pager: it slides with the cards, frame by frame (user request) */
+  const pg=$('#pgt'),pw=$('#pager'),step=()=>c.children[0].offsetWidth+10;
+  const sync=()=>{if(!pg)return;const n=pg.children.length-1,mx=c.scrollWidth-c.clientWidth,x=Math.max(0,Math.min(mx>0?c.scrollLeft/mx*n:0,n));pg.style.transform=`translateX(${-x*pw.offsetWidth}px)`;
+   const a=pg.children[Math.floor(x)],b=pg.children[Math.ceil(x)];pw.style.height=Math.max(a.offsetHeight,b.offsetHeight)+'px';};
+  const settle=i=>{document.querySelectorAll('.mc').forEach((d,k)=>{d.classList.toggle('on',k===i);d.setAttribute('aria-selected',k===i);});if(!pg)return;[...pg.children].forEach((d,k)=>{d.id=k===i?'below':'';d.inert=k!==i;});pw.style.height=pg.children[i].offsetHeight+'px';};
+  /* compact sticky bar: appears once the cards scroll away, hides again at the top (user request) */
+  const cs=$('#cs'),mini=$('#mini'),miniUpd=()=>{const on=cs.scrollTop>c.offsetTop+c.offsetHeight-mini.offsetHeight;mini.classList.toggle('show',on);mini.setAttribute('aria-hidden',!on);};
+  cs.addEventListener('scroll',miniUpd,{passive:true});miniUpd();
+  sync();settle(S.sel);
+  c.addEventListener('scroll',()=>{sync();clearTimeout(c.t);c.t=setTimeout(()=>{const i=Math.round(c.scrollLeft/step()),reps=reportsOf(S.claim);settle(i);if(i!==S.sel){S.sel=i;document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i));const sp=$('.dots span');if(sp)sp.textContent=`${i+1} of ${reps.length}`;renderPanel();}},90);},{passive:true});}
+ renderPanel();}
+
+/* ================= panel ================= */
+const SL=[
+ ['My claims',[['claims','My claims'],['closedall','Closed claims · all'],['help','Help sheet'],['contact','Help → Contact broker'],['faq-statuses','FAQ · What do the statuses mean?'],['faq-later','FAQ · How do I add documents later?'],['faq-sealed',"FAQ · Why can't I change a sent report?"],['faq-data','FAQ · Who can see my data?']]],
+ ['Claim screen',[['c-water-a','Water damage · Building'],['c-water-b','Water damage · Household contents'],['c-car','Car accident · Broker checking'],['c-storm','Storm (closed · declined)'],['c-burglary','Burglary (closed · reduced)']]],
+ ['Claim pages',[['task','Task · Upload the repair invoice'],['task-ph','Task · Add photos (overdue)'],['mail','Prepared e-mail (self-report)'],['ok','Confirmation · Sent to [Broker name]'],['report','Your report · Household contents'],['msgs','Messages · Water damage'],['cover','Your cover · possible gap'],['cover-self','Your cover · self-report'],['payout','About your payout · Burglary'],['addinfo','Add information'],['letters','Insurer letters · Household contents'],['letter','Insurer letter · Document request']]],
+ ['Account',[['a-acc','Account'],['a-edit','Edit your details (sheet)'],['a-brokers','My brokers (2 brokers)'],['a-policies','My policies'],['a-addpol','Add a policy (sheet)'],['a-pol-hh','Policy · Household contents (broker)'],['a-pol-pl','Policy · Personal liability (own)'],['a-pol-bike','Policy · Bicycle insurance (own, mandate)'],['a-ended','Ended policies'],['a-vault','Document vault'],['a-photo','Photo viewer'],['a-doc','Document viewer'],['a-notif','Notifications'],['a-consents','Consents'],['a-legal','Legal'],['a-privacy','Privacy notice'],['a-signout','Sign out (sheet)'],['a-signedout','Signed out'],['a-delete','Delete account (sheet)'],['a-deleted','Account deleted']]]];
+let curJ=null;
+const SUB=['task','mail','ok','report','msgs','cover','letters','letter','addinfo','okp'];
+function leaveSub(){if(SUB.includes(S.screen)){S.screen='claim';S.hist=[{screen:'claims'}];return true;}return false;}
+function setScenario(k){S=fresh();S.scenario=k;}
+/* jump to a screen without touching the data (only the scenario, where the screen needs one) */
+function nav(k){const need=['mail','cover-self'].includes(k)?'self':['task','ok','cover','msgs'].includes(k)?'main':null;
+ if(need&&S.scenario!==need)setScenario(need);
+ curJ=k;S.sheet=null;S.hist=[];S.screen='claims';
+ const toC=(id,sel)=>{S.screen='claim';S.claim=id;S.sel=sel||0;S.hist=[{screen:'claims'}];};
+ const sub=(scr,o)=>{S.hist.push({screen:'claim',claim:S.claim,sel:S.sel});Object.assign(S,{screen:scr},o||{});};
+ const acc=(scr,o)=>{S.hist=[{screen:'claims'}];if(scr!=='account')S.hist.push({screen:'account'});Object.assign(S,{screen:scr},o||{});};
+ if(k==='help')S.sheet='help';
+ else if(k==='closedall'){S.screen='closedall';S.hist=[{screen:'claims'}];}
+ else if(k==='contact'){if(S.brokers===1)S.sheet='broker0';else{S.screen='brokers';S.hist=[{screen:'claims'}];}}
+ else if(k.startsWith('faq-')){S.screen='faq';S.faq=k.slice(4);S.hist=[{screen:'claims'}];}
+ else if(k.startsWith('c-')){const m={'c-water-a':['water',0],'c-water-b':['water',1],'c-car':['car'],'c-storm':['storm'],'c-burglary':['burglary']}[k];toC(m[0],m[1]);}
+ else if(k==='task'){toC('water',1);sub('task',{tk:newTk('invoice')});}
+ else if(k==='task-ph'){toC('car');sub('task',{tk:newTk('photos')});}
+ else if(k==='mail'){toC('water',1);sub('mail',{tk:newTk('selfinv')});}
+ else if(k==='ok'){toC('water',1);S.conf={t:`Sent to ${BR}`,s:'They check it and send it to [Insurer B] as version 2 of your report.'};S.screen='ok';}
+ else if(k==='report'){toC('water',1);sub('report',{sec:null});}
+ else if(k==='msgs'){toC('water',0);S.msgSeen.water=true;sub('msgs');}
+ else if(k==='cover'||k==='cover-self'){toC('water',1);sub('cover',{why:false});}
+ else if(k==='payout'){toC('burglary');sub('cover',{why:false});}
+ else if(k==='addinfo'){toC('water',1);sub('addinfo',{ad:{for:'B',files:[],note:''}});}
+ else if(k==='letters'){toC('water',1);sub('letters');}
+ else if(k==='letter'){toC('water',1);S.seen['B-req']=true;sub('letter',{letter:'B-req'});}
+ else if(k.startsWith('a-')){const m={'a-acc':['account'],'a-edit':['account',{sheet:'edit'}],'a-brokers':['brokers'],'a-policies':['policies'],'a-addpol':['policies',{sheet:'addpol',addFrom:'policies'}],'a-pol-hh':['policy',{pol:'hh'}],'a-pol-pl':['policy',{pol:'pl'}],'a-pol-bike':['policy',{pol:'bike'}],'a-ended':['ended'],'a-vault':['vault'],
+   'a-photo':['photo',{doc:'water|Room_overview.jpg'}],'a-doc':['doc',{doc:'Accident_report.pdf|Accident report · 0.3 MB'}],'a-notif':['notif'],'a-consents':['consents'],'a-legal':['legal'],'a-privacy':['legalp',{legal:0}],
+   'a-signout':['account',{sheet:'signout'}],'a-signedout':['bye',{bye:'out'}],'a-delete':['account',{sheet:'delete'}],'a-deleted':['bye',{bye:'deleted'}]}[k];
+  acc(m[0],m[1]);if(k==='a-signedout'||k==='a-deleted')S.hist=[];}
+ render(true);}
+function renderPanel(){const P=$('#panel');
+ P.innerHTML=`<h3>After sending · Schadenpilot</h3><p class="sub">Client app prototype · today is 16 Dec 2026. This panel is not part of the app.</p>
+ <div class="pn-h">Scenario</div><div class="seg">${[['main','Main (broker client)'],['self','Self-report']].map(([k,l])=>`<button data-scen="${k}" aria-pressed="${S.scenario===k}">${l}</button>`).join('')}</div>
+ <div class="pn-h">Screens</div><div class="jl">${SL.map(([g,items])=>`<div class="g">${g}</div>${items.map(([k,l])=>`<button data-jump="${k}" aria-current="${curJ===k}">${l}</button>`).join('')}`).join('')}</div>
+ <button class="reset" data-reset="1">Reset</button>
+ <p class="pn-note">Swipe the Water damage report cards: the task, timeline, gap notice, actions and documents below – and every screen opened from them – belong to the selected report. The user's actions (sending the invoice, requesting advice, opening a letter, adding information or a policy) change the data; jumping keeps it. Reset restores brief sections 4–5.</p>`;}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{const t=e.target,on=a=>t.closest('['+a+']');let el;
+ /* panel */
+ if((el=on('data-scen'))){setScenario(el.dataset.scen);curJ=null;render(true);return;}
+ if((el=on('data-tl'))){const k=el.dataset.tl;S.tlOpen[k]=!S.tlOpen[k];render();return;}
+ if((el=on('data-jump'))){nav(el.dataset.jump);return;}
+ if(on('data-reset')){S=fresh();curJ=null;render(true);toast('Reset · main scenario, 16 Dec 2026');return;}
+ if(!t.closest('#phone'))return;
+ /* app */
+ if(on('data-close')){if(S.sheet==='reading')return;S.sheet=null;render();return;}
+ if((el=on('data-sheet'))){S.sheet=el.dataset.sheet;render();return;}
+ if(on('data-contact')){if(S.brokers===1){S.sheet='broker0';render();}else go('brokers');return;}
+ if((el=on('data-bsheet'))){S.sheet='broker'+el.dataset.bsheet;render();return;}
+ if((el=on('data-faq'))){go('faq',{faq:el.dataset.faq});return;}
+ if(on('data-back')){back();return;}
+ if(on('data-acc')){go('account');return;}
+ if(on('data-newclaim')||on('data-draft')){toast('Opens the Report a claim prototype');return;}
+ if((el=on('data-todo'))){S.todoOpen=el.dataset.todo==='1';render();return;}
+ if((el=on('data-claim'))){go('claim',{claim:el.dataset.claim,sel:0});return;}
+ if((el=on('data-task'))){const id=el.dataset.task,scr=id==='selfinv'?'mail':'task';
+  if(el.dataset.tc){const [c,i]=el.dataset.tc.split('|');go(scr,{claim:c,sel:+i,tk:newTk(id)});}
+  else go(scr,{tk:newTk(id)});return;}
+ if((el=on('data-mc'))){const n=reportsOf(S.claim).length,i=+el.dataset.mc,c=$('#car'),cs=$('#cs'),pw=$('#pager');if(i!==S.sel)c.scrollTo({left:c.children[i].offsetLeft-16,behavior:'smooth'});if(pw)setTimeout(()=>{const mh=$('#mini').offsetHeight;cs.scrollTo({top:Math.max(c.offsetTop+c.offsetHeight-mh+2,pw.offsetTop-mh+18),behavior:'smooth'});},i!==S.sel?320:0);return;}
+ if((el=on('data-rc'))){const i=+el.dataset.rc;if(i!==S.sel){const c=$('#car');c.scrollTo({left:c.children[i].offsetLeft-16,behavior:'smooth'});}return;}
+ /* task + prepared e-mail */
+ if(on('data-tkadd')){const k=S.tk,n=(TKF[k.id]||['File.pdf']).find(f=>!k.files.includes(f));if(!n){toast('That’s all the sample files in this prototype');return;}k.files.push(n);
+  if(k.id==='invoice'&&/^Invoice/.test(n)&&!k.ai){k.ai='reading';setTimeout(()=>{if(S.tk===k&&k.ai==='reading'){k.ai='ask';render();}},1100);}render();return;}
+ if((el=on('data-tkrm'))){const k=S.tk;k.files.splice(+el.dataset.tkrm,1);if(!k.files.some(f=>/^Invoice/.test(f)))k.ai=null;render();return;}
+ if(on('data-aiok')){S.tk.ai='ok';render();return;}
+ if(on('data-aiedit')){S.tk.prevAi=S.tk.ai==='ok'?'ok':'ask';S.tk.ai='edit';render();return;}
+ if(on('data-aisave')){const k=S.tk,a=$('#aiamt').value.replace(/[€\s]/g,''),d=$('#aidate').value.trim();if(a)k.amt=a;if(d)k.date=d;k.ai='ok';render();return;}
+ if(on('data-aicancel')){S.tk.ai=S.tk.prevAi||'ask';render();return;}
+ if(on('data-tksend')){const x=taskCtx();if(!x||!S.tk.files.length)return;const {t,r}=x,nv=r.version+1;
+  S.done[t.id]=today();S.upl[t.id]=S.tk.files.slice();if(t.id==='invoice')S.invAmt='€'+S.tk.amt;S.actT[S.claim]=Date.now();S.act[S.claim]=t.id==='photos'?'Photos sent':'Invoice sent';
+  toOk({t:`Sent to ${BR}`,s:t.id==='photos'?`They check your report and send it to ${insName(r.ins)}.`:`They check it and send it to ${insName(r.ins)} as version ${nv} of your report.`});return;}
+ if(on('data-mailsend')){const r=cur();if(!S.tk.files.length)return;S.done.selfinv=today();S.upl.selfinv=S.tk.files.slice();S.actT[S.claim]=Date.now();S.act[S.claim]='Invoice sent';
+  toOk({t:`Sent to ${insName(r.ins)}`,s:`Your e-mail with the invoice went to ${insName(r.ins)}. We've added a copy to your claim.`});return;}
+ if(on('data-toclaim')){S.screen='claim';S.sheet=null;S.hist=[{screen:'claims'}];render(true);return;}
+ /* your report */
+ if(on('data-report')){go('report',{sec:null});return;}
+ if((el=on('data-sec'))){S.sheet='sec:'+el.dataset.sec;render();return;}
+ if(on('data-pdf')){toast('Opens the PDF');return;}
+ if(on('data-dl')){toast('Downloads the PDF');return;}
+ /* messages */
+ if(on('data-msg')){S.msgSeen[S.claim]=true;go('msgs');return;}
+ if(on('data-send')){const i=$('#cmsg'),v=i.value.trim();if(!v)return;S.myMsgs.push({claim:S.claim,who:'me',d:'Today',tm:hhmm(),t:v});render();$('#cmsg').focus();return;}
+ /* your cover */
+ if(on('data-gap')){go('cover',{why:false});return;}
+ if((el=on('data-why'))){const k=el.dataset.why;S.why=S.why===k?false:k;render();return;}
+ if(on('data-advice')){const g=cur().gap;S.adv[g&&g.kind==='pay'?'pay':'cover']=today();toOk({t:'Advice requested',s:'Your broker will contact you within 2 working days.',extra:brokerCard()});return;}
+ if(on('data-poladd')){S.sheet='reading';render();setTimeout(()=>{if(S.sheet!=='reading')return;const p=addPolicy();S.sheet=null;
+  if(!p){render();toast('That’s the only sample policy in this prototype');return;}
+  S.screen='okp';S.conf={t:'Policy added',s:`${p.name} · ${p.ins}. You find it under “Added by you”.`};render(true);},1500);return;}
+ /* add information */
+ if(on('data-addinfo')){const r=cur(),reps=openReps();go('addinfo',{ad:{for:!r.closed?r.ins:(reps[0]||{}).ins,files:[],note:''}});return;}
+ if(on('data-adfor')){S.sheet='adfor';render();return;}
+ if((el=on('data-adpick'))){S.ad.for=el.dataset.adpick;S.sheet=null;render();return;}
+ if(on('data-adadd')){if(S.adN>=ADF.length){toast('That’s all the sample files in this prototype');return;}S.ad.files.push(ADF[S.adN++]);render();return;}
+ if((el=on('data-adrm'))){S.ad.files.splice(+el.dataset.adrm,1);render();return;}
+ if(on('data-adsend')){const a=S.ad,reps=openReps();if(!(a.files.length||a.note.trim()))return;
+  const tg=a.for==='both'&&reps.length>1?reps:[reps.find(r=>r.ins===a.for)||reps[0]],self=tg[0].self;
+  const msg=tg.length>1?`They check it and send it to ${tg.map(r=>insName(r.ins)).join(' and ')} as a new version of each report.`:self?`It's added to your report as version ${tg[0].version+1}.`:`They check it and send it to ${insName(tg[0].ins)} as version ${tg[0].version+1} of your report.`;
+  const ex=S.extra[S.claim]=S.extra[S.claim]||{};tg.forEach(r=>(ex[r.ins]=ex[r.ins]||[]).push({d:today(),files:a.files.slice(),note:a.note}));S.actT[S.claim]=Date.now();S.act[S.claim]='Information added';
+  toOk({t:`Sent to ${self?insName(tg[0].ins):BR}`,s:msg});return;}
+ /* insurer letters */
+ if(on('data-letters')){go('letters');return;}
+ if((el=on('data-letter'))){const k=el.dataset.letter;if(!k)return;S.seen[k]=true;go('letter',{letter:k});return;}
+ if(on('data-orig')){toast('Opens the original letter');return;}
+ /* account (part 3) */
+ if((el=on('data-go'))){go(el.dataset.go);return;}
+ if((el=on('data-pol-open'))){go('policy',{pol:el.dataset.polOpen});return;}
+ if(on('data-addpol')){S.addFrom='policies';S.sheet='addpol';render();return;}
+ if(on('data-topol')){S.screen='policies';S.hist=[{screen:'claims'},{screen:'account'}];render(true);return;}
+ if(on('data-bmsg')){toast(`Opens a message to ${BR}`);return;}
+ if((el=on('data-vf'))){S.vf=el.dataset.vf;render();return;}
+ if((el=on('data-vshut'))){const k=el.dataset.vshut;S.vaultShut[k]=!S.vaultShut[k];render();return;}
+ if((el=on('data-photo'))){if(S.screen==='photo'){S.doc=el.dataset.photo;render();}else go('photo',{doc:el.dataset.photo});return;}
+ if((el=on('data-doc'))){go('doc',{doc:el.dataset.doc});return;}
+ if((el=on('data-vletter'))){const [cid,k]=el.dataset.vletter.split('|'),reps=reportsOf(cid),i=Math.max(0,reps.findIndex(r=>lettersList(r).some(l=>l.k===k)));S.seen[k]=true;go('letter',{claim:cid,sel:i,letter:k});return;}
+ if((el=on('data-chan'))){S.chan=el.dataset.chan;S.sheet='chan';render();return;}
+ if((el=on('data-chtog'))){const v=S.notif[S.chan],c=el.dataset.chtog,i=v.indexOf(c);if(i<0)v.push(c);else v.splice(i,1);render();return;}
+ if(on('data-loc')){S.cons.loc=!S.cons.loc;render();toast(S.cons.loc?'Location saved with new photos':'New photos are saved without location');return;}
+ if((el=on('data-wd'))){S.wd=el.dataset.wd;S.sheet='withdraw';render();return;}
+ if(on('data-wdok')){S.cons[S.wd]=today();S.sheet=null;render();toast('Consent withdrawn');return;}
+ if((el=on('data-legal'))){go('legalp',{legal:+el.dataset.legal});return;}
+ if(on('data-edsave')){const n=$('#ed-name').value.trim()||S.me.name,mo=mask($('#ed-mob').value,'mob'),ma=mask($('#ed-mail').value,'mail');
+  if(!mo||!ma){toast(!mo?'Please enter a valid mobile number':'Please enter a valid e-mail address');return;}
+  if(mo!==S.me.mob||ma!==S.me.mail){S.pend={name:n,mob:mo,mail:ma};S.codeFor='edit';S.sheet='code';render();setTimeout(()=>{const c=$('#code');if(c)c.focus();},50);}
+  else{S.me.name=n;S.sheet=null;render();toast('Saved');}return;}
+ if(on('data-resend')){toast('We sent a new code');return;}
+ if(on('data-codeok')){const c=$('#code').value;if(!/^\d{6}$/.test(c))return;
+  if(S.codeFor==='delete'){S.sheet=null;render();toast('Deleting your account… · not in this prototype');return;}
+  S.me=S.pend;S.pend=null;S.sheet=null;render();toast('Saved');return;}
+ /* prototype: signing out / deleting doesn't end the demo – the end screens are in the panel's screen list (user request) */
+ if(on('data-signout')){S.sheet=null;render();toast('Signing you out… · not in this prototype');return;}
+ if(on('data-delcode')){S.codeFor='delete';S.sheet='code';render();setTimeout(()=>{const c=$('#code');if(c)c.focus();},50);return;}
+ if(on('data-later')){toast('Coming later — not part of the first version');return;}
+ if(on('data-openclaim')){toast('Opens sign-in · not linked in this prototype');return;}
+ if(on('data-rmok')){S.removed[S.pol]=true;S.sheet=null;back();toast('Policy removed');return;}
+ if(on('data-pesave')){const o={ins:$('#pe-ins').value.trim(),sum:$('#pe-sum').value.trim(),ded:$('#pe-ded').value.trim()};Object.keys(o).forEach(k=>{if(!o[k])delete o[k];});S.polEdit[S.pol]=Object.assign(S.polEdit[S.pol]||{},o);S.sheet=null;render();toast('Saved');return;}
+ if(on('data-broker')){toast('Opens broker referral');return;}
+ if(on('data-cal')){toast('Adds the expert visit to your calendar');return;}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet&&S.sheet!=='reading'){S.sheet=null;render();}
+ if(e.key==='Enter'&&e.target.id==='cmsg'){e.preventDefault();$('[data-send]').click();}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='code'){t.value=t.value.replace(/\D/g,'').slice(0,6);const v=t.value,n=Math.min(v.length,5);document.querySelectorAll('#otp i').forEach((b,i)=>{b.textContent=v[i]||'';b.className=(v[i]?'f':'')+(i===n?' nx':'');});const b=$('[data-codeok]');if(b)b.disabled=v.length!==6;}
+ if(t.id==='tknote'&&S.tk)S.tk.note=t.value;
+ if(t.id==='adnote'&&S.ad){S.ad.note=t.value;const b=$('[data-adsend]');if(b)b.disabled=!(S.ad.files.length||t.value.trim());}});
+render(true);
+</script>
+</body>
+</html>
