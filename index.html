@@ -1720,7 +1720,7 @@ const itWhatOpts=()=>/Burglary|theft/i.test((S.understanding&&S.understanding.ty
 const itWhat=(it,id)=>`<div class="ihap${!it.what&&U.itNeed?' need':''}" ${id==='draft'?'':`data-ihap="${it.id}"`}><span class="q">What happened to it?${id==='draft'?' <small style="font-weight:400;color:#7A7A7A">(required)</small>':''}</span><div class="chips">${itWhatOpts().map(w=>`<button class="chip" aria-pressed="${it.what===w}" data-itwhat="${id||it.id}" data-w="${w}">${w}</button>`).join('')}</div></div>`;
 const itemsOk=()=>(S.items.length>0||!!S.itemList||!!S.itemListLater)&&S.items.every(i=>i.what)&&!U.itf;
 function itemListCard(){const f=S.itemList;
- return `<div class="ilist"><h3>Many items?</h3><p>Upload a list instead: Excel, PDF or a photo of a handwritten list. It goes with your report.</p>${!f&&S.itemListLater?`<div class="frow"><span class="fmeta"><b>List of items</b><span>Follows later · we’ll remind you</span></span><button class="lnk" data-illater="0">Undo</button></div>${btn(`${I.upload}Upload now`,'data-ilist="1" style="margin-top:10px"','sec')}`:f?`<div class="frow">${fileTile(f)}<span class="fmeta"><b>${esc(f.name)}</b><span>${esc(f.kind)} · ${esc(f.size)}</span></span><button class="prm" data-ilrm="1" aria-label="Remove ${esc(f.name)}">${I.x}</button></div>`:`<button class="addb" data-ilist="1">${I.upload}Upload a list</button>`}</div>`;}
+ return `<div class="ilist"><h3>Many items?</h3><p>Upload a list instead: Excel, PDF or a photo of a handwritten list. ${tickedPolicies().length>=2?'It goes with both reports.':'It goes with your report.'}</p>${!f&&S.itemListLater?`<div class="frow"><span class="fmeta"><b>List of items</b><span>Follows later · we’ll remind you</span></span><button class="lnk" data-illater="0">Undo</button></div>${btn(`${I.upload}Upload now`,'data-ilist="1" style="margin-top:10px"','sec')}`:f?`<div class="frow">${fileTile(f)}<span class="fmeta"><b>${esc(f.name)}</b><span>${esc(f.kind)} · ${esc(f.size)}</span></span><button class="prm" data-ilrm="1" aria-label="Remove ${esc(f.name)}">${I.x}</button></div>`:`<button class="addb" data-ilist="1">${I.upload}Upload a list</button>`}</div>`;}
 const itListSheet=()=>sheet('Upload a list of items',`<p class="lv-t" style="margin:0 0 12px">Name, and if you know them: brand, age and price.</p><button class="aopt first" data-ilvia="photo"><span class="atile">${I.camera}</span><span class="rtx"><b>Take a photo</b><small>Of a handwritten list</small></span>${I.gt}</button><button class="aopt" data-ilvia="file"><span class="atile">${I.upload}</span><span class="rtx"><b>Upload a file</b><small>XLSX, PDF, JPG, PNG</small></span>${I.gt}</button>`,{sk:'itlist'});
 const fmtEur=v=>{const n=parseFloat(String(v).replace(/[^\d.]/g,''));return isNaN(n)?v:n.toLocaleString('en-GB');};
 const itemRow=it=>`<div class="iwrap"><div class="irow2"><span class="nm">${esc(it.name)}${it.fromInvoice?`<small class="fromi">${I.spark}From your ${itWord(it)}</small>`:''}</span>${it.fromInvoice&&it.cost?`<b class="iamt">€${esc(fmtEur(it.cost))}</b>`:''}<button class="xbtn" data-rmitem="${it.id}" aria-label="Remove ${esc(it.name)}">${I.x}</button></div>${itWhat(it)}${itemDoc(it)}</div>`;
@@ -1773,7 +1773,7 @@ function rDamaged(){ensureItems();const pols=tickedPolicies();
   return `<h3 class="sh3">${esc(forYour(p.name))}</h3>${desc.length?`<div class="grp"><div class="grp-h">${I.spark}From your description</div><div class="grp-c">${desc.map(itemRow).join('')}</div></div>`:''}
    ${own.map(i=>`<div class="grp-c solo">${itemRow(i)}</div>`).join('')}
    ${U.itf&&U.itf.report===p.id?itemForm():`<button class="addb" data-additem="${p.id}">${I.plus}Add item</button>`}`;};
- return screen('damaged',{body:`<h1 class="h1">Affected items</h1>${pols.length?pols.map(sec).join('<hr class="sep2">'):'<p class="lead">No policy is selected yet.</p>'}${pols.length?itemListCard():''}`,
+ return screen('damaged',{body:`<h1 class="h1">Affected items</h1>${pols.length?pols.map(sec).join('<hr class="sep2">'):'<p class="lead">No policy is selected yet.</p>'}${pols.length&&!isCar()?itemListCard():''}`,
   foot:reqFoot(itemsOk(),'damNext')});}
 
 /* ================= step 5 · Finish (brief §5.5–5.7, §6 Finish, §9) ================= */
@@ -2426,7 +2426,7 @@ function jump(k){
   if(k==='dam-added'&&hc)S.items.push({id:pid('it'),report:hc.id,name:'Dishwasher',cost:'',what:'Destroyed',fromDescription:false});
   if(k==='dam-type'&&hc){S.items.push({id:pid('it'),report:hc.id,name:'Dishwasher',cost:'',what:null,fromDescription:false});U.itNeed=true;}
   if(k==='dam-list-sheet')U.sheet='itlist';
-  if(k==='dam-list')S.itemList={name:'Stolen_items_list.xlsx',kind:'XLSX',size:'48 KB'};
+  if(k==='dam-list')S.itemList={name:'Items_list.xlsx',kind:'XLSX',size:'48 KB'};
   {const ki=hc&&S.items.find(i=>i.report===hc.id);
    if(ki&&k==='dam-sheet'){U.sheet='itdoc';U.itDocFor=ki.id;}
    if(ki&&/^dam-(reading|check|edit|used|unreadable)$/.test(k)){ki.doc={...itDocSpec(ki,'file'),st:'check',pct:100,amount:IT_AMT[ki.name]||'380',date:'20 Nov 2026'};
@@ -2726,7 +2726,7 @@ document.addEventListener('click',e=>{
  if(on('data-itadd')){const t=U.itf;if(!t.draft.name.trim()||!t.draft.what)return;S.items.push({id:pid('it'),report:t.report,name:t.draft.name.trim(),what:t.draft.what||null,cost:t.draft.cost||'',fromInvoice:!!t.draft.fromInvoice,doc:t.draft.doc||null,fromDescription:false});U.itf=null;render();setHash(current());return;}
  if((el=on('data-itwhat'))){const id=el.dataset.itwhat,it=findIt(id);if(it){it.what=el.dataset.w;}if(!S.items.some(i=>!i.what))U.itNeed=false;render();if(id==='draft'){const i=$('#it-name');if(i)i.value=U.itf.draft.name;}setHash(current());return;}
  if(on('data-ilist')){U.sheet='itlist';render();setHash(current());return;}
- if((el=on('data-ilvia'))){U.sheet=null;S.itemList=el.dataset.ilvia==='photo'?{name:'Item_list_photo.jpg',kind:'JPG',size:'2.4 MB'}:{name:'Stolen_items_list.xlsx',kind:'XLSX',size:'48 KB'};render();setHash(current());return;}
+ if((el=on('data-ilvia'))){U.sheet=null;S.itemList=el.dataset.ilvia==='photo'?{name:'Items_list_photo.jpg',kind:'JPG',size:'2.4 MB'}:{name:'Items_list.xlsx',kind:'XLSX',size:'48 KB'};render();setHash(current());return;}
  if((el=on('data-illater'))){S.itemListLater=el.dataset.illater==='1';render();setHash(current());return;}
  if(on('data-ilrm')){S.itemList=null;render();setHash(current());return;}
  if((el=on('data-rmitem'))){S.items=S.items.filter(i=>i.id!==el.dataset.rmitem);render();setHash(current());return;}
