@@ -54,6 +54,10 @@ button{font:inherit;color:inherit}
 .due{display:inline-flex;align-items:center;gap:6px;margin-top:8px;height:28px;padding:0 10px;border-radius:100px;background:#F1F1F1;font-size:14px;font-weight:600;color:#333}
 .due.od{background:var(--redbg);color:var(--red)}.due.od svg *{stroke:var(--red)}
 .due svg{width:14px;height:14px}
+.dl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}.dl .due{margin-top:0}
+.effl{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px;color:#6B6B6B;font-weight:400}.effl svg{width:15px;height:15px}.effl svg *{stroke:#9A9A9A;stroke-width:1.6}
+/* To do row: chevron centred on title + description, due pill left and effort right below them */
+.tdr{flex-direction:column;align-items:stretch;gap:0}.tdt{display:flex;align-items:center;gap:12px}.tdr .dl{justify-content:space-between}
 .draft{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#F1F1F1;cursor:pointer;margin-top:16px}
 .draft .ic{width:40px;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none}
 .draft b{display:block;font-size:17px;font-weight:600}.draft small{display:block;font-size:15px;color:#222;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -79,7 +83,7 @@ button{font:inherit;color:inherit}
 .btn.sec{background:#fff;color:#000;border:1px solid var(--line)}
 .btn.sm{height:40px;width:auto;padding:0 16px;border-radius:12px;font-size:16px}
 /* claim screen */
-.car{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.car{display:flex;align-items:stretch;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .car::-webkit-scrollbar{display:none}
 .rc{flex:0 0 calc(100% - 34px);scroll-snap-align:start;scroll-margin-left:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 14px 14px;cursor:pointer}
 .rc.solo{flex-basis:100%}
@@ -92,6 +96,8 @@ button{font:inherit;color:inherit}
 .ai p{margin:0;font-size:15.5px;line-height:1.4;color:#333}
 .ai .nx{display:flex;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #DCDCDC;font-size:15.5px;font-weight:500;line-height:1.35}
 .ai .nx svg{flex:none;width:20px;height:20px;margin-top:1px}
+/* report cards: equal height – the shorter one stretches, its summary box fills it and the next-step line sits at the bottom (user request) */
+.rc{display:flex;flex-direction:column}.rc .ai{flex:1;display:flex;flex-direction:column}.rc .ai .nx{margin-top:auto}.rc .ai p{margin-bottom:12px}
 .dots{display:flex;align-items:center;gap:6px;margin:12px 0 0}.dots i{width:8px;height:4px;border-radius:2px;background:#D0D0D0}.dots i.on{width:22px;background:#000}
 .pager{overflow:hidden;margin:0 -16px;transition:height .2s ease}.pgt{display:flex;align-items:flex-start;will-change:transform}.pgp{flex:0 0 100%;box-sizing:border-box;padding:0 16px;min-width:0}
 .mini-w{position:sticky;top:0;height:0;z-index:6;margin:0 -16px}
@@ -312,6 +318,35 @@ svg.i{width:20px;height:20px;fill:none;stroke:#000;stroke-width:1.6;stroke-linec
 .jl .g{font-size:12px;color:#888;margin:8px 0 2px 8px;font-weight:600}
 .reset{width:100%;margin-top:14px;border:1px solid #DDD;background:#fff;border-radius:8px;padding:8px;cursor:pointer;font-weight:600}
 .pn-note{font-size:12px;color:#777;margin-top:10px;line-height:1.4}
+/* NEW badges: what changed after the Requirements doc (hover / tap for a short note) – not part of the app */
+.newb{display:inline-flex;align-items:center;height:17px;padding:0 6px;margin-left:6px;border-radius:5px;background:#6D28D9;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.04em;vertical-align:middle;cursor:help;line-height:1;flex:none;font-family:inherit}
+body.nonew .newb{display:none}
+#tip{position:fixed;z-index:9999;max-width:260px;background:#1F1147;color:#fff;font-size:12.5px;font-weight:400;line-height:1.38;padding:8px 10px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .12s;left:-999px;top:-999px}
+#tip.on{opacity:1}
+.pn-chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:12px;cursor:pointer}
+/* correct a detail */
+.pick{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;text-align:left;cursor:pointer;font:inherit;color:#000}
+.pick .tx{flex:1}.pick small{display:block;color:#666;font-size:14px}.pick b{display:block;font-size:17px;font-weight:600}
+.req{font-weight:400;color:#8A8A8A}
+.crc{border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 16px;margin-top:14px}
+.crc .crh{display:flex;align-items:center;justify-content:space-between;gap:10px}.crc .crh b{font-size:17px;font-weight:600}
+.crc .was{display:block;font-size:14.5px;color:var(--muted);margin-top:3px}
+.crc .fld{margin-top:12px}.crc .chips{flex-wrap:wrap;overflow:visible;margin:12px 0 0;padding:0}
+.crdt{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:12px}.crdt .inp{margin-top:0}
+.cradd{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:16px}.cradd svg{width:20px;height:20px}
+.kvv{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}.crl{font-size:14px;font-weight:500;color:#444}
+
+.rnote{font-size:14.5px;color:#555;line-height:1.4;margin:14px 0 0}.rnote .lnk{font-size:14.5px}
+.sheet.noan{animation:none}
+.rowbtn{flex:none;height:38px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:15.5px;font-weight:600;color:#000;cursor:pointer}
+.row.na small{color:var(--muted)}.shh .bk{flex:none;margin-left:-6px}
+.crrow{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line2);background:none;padding:13px 0;text-align:left;cursor:pointer;font:inherit;color:#000}
+.crrow .tx{flex:1;min-width:0}.crrow small{display:block;font-size:14.5px;color:var(--muted)}.crrow b{display:block;font-size:16.5px;font-weight:500;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crc .chips button:disabled{opacity:.45;cursor:default}
+.crsh .crc{border:0;padding:0;margin:0}.crsh .btn{margin-top:18px}
+.opt .tx{flex:1}.opt .tx small{display:block;font-weight:400;font-size:14.5px;color:#666;margin-top:2px}
+.task .hd .effl{font-size:13.5px;font-weight:400;color:#444;margin-left:8px}.task .hd .r{display:inline-flex;align-items:center;white-space:nowrap}.task .hd{flex-wrap:wrap;row-gap:6px}
+.ch .t small .effl{margin-left:8px;font-size:inherit;font-weight:inherit;color:inherit;vertical-align:-3px}
 @media (max-width:820px){.stage{flex-direction:column;align-items:center}.panel{position:static;width:100%;max-width:420px;max-height:none}}
 /* phone in a real browser: the app fills the screen, the panel becomes a drawer behind a small menu tab (user request) */
 .pn-fab,.pn-dim,.pn-x{display:none}
@@ -340,7 +375,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:#000;stroke-width:1.6;stroke-linec
  <div class="pwrap"><div class="phone" id="phone">
   <div class="sb"><span>9:41</span><svg viewBox="0 0 70 13"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M27 4.5a9 9 0 0 1 12 0M29.5 7.3a5 5 0 0 1 7 0M32 10.2a1.6 1.6 0 0 1 2 0" stroke="#000" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="45" y="1" width="22" height="11" rx="3" fill="none" stroke="#000" stroke-width="1"/><rect x="47" y="3" width="18" height="7" rx="1.5"/></svg></div>
   <div id="app"></div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div><div id="tip" role="tooltip"></div>
   <div class="home"></div>
  </div></div>
  <aside class="panel" id="panel" aria-label="Prototype panel"></aside>
@@ -364,6 +399,7 @@ const I={
  gt:ic('<path d="M9 6l6 6-6 6"/>'),
  down:ic('<path d="M6 9l6 6 6-6"/>'),
  up:ic('<path d="M6 15l6-6 6 6"/>'),
+ timer:ic('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.2 1.4M10 3h4M12 3v3M18.2 6.8l1.3-1.3"/>'),
  clock:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
  alert:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.2"/>'),
  info:ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.2"/>'),
@@ -408,7 +444,7 @@ function fresh(){return {scenario:'main',brokers:2,policies:2,screen:'claims',cl
  done:{invoice:null,selfinv:null},act:{},invAmt:null,adv:{},upl:{},extra:{},
  /* part 3 */me:{name:'Name Last Name',mob:'+49 ••• •••• 4821',mail:'m•••@example.com'},pend:null,codeFor:null,removed:{},polEdit:{},extraPols:[],addFrom:'policies',pol:null,legal:null,doc:null,vf:'all',vaultShut:{},
  notif:{status:['sms'],tasks:['app','sms'],remind:['sms'],msgs:['mail']},chan:null,cons:{loc:true,health:null,release:null},wd:null,bye:null,
- /* part 2 */tk:null,ad:null,adN:0,myMsgs:[],why:false,sec:null,letter:null,conf:null};}
+ /* part 2 */tk:null,ad:null,cr:null,bank:{},bk:null,adN:0,myMsgs:[],why:false,sec:null,letter:null,conf:null};}
 S=fresh();
 const today=()=>TODAY;
 const isSelf=()=>S.scenario==='self';
@@ -423,9 +459,16 @@ const selfNote={kind:'self',t:'A broker or lawyer can review insurer replies for
 const chk=d=>row('Broker checking','done',d,`${BR} checked your report.`);
 
 /* Water damage · Building · [Insurer A] — With insurer */
+/* Water damage · Building · [Insurer A] — main: settled, then REOPENED by the broker for late damage (Requirements 3.5, 3.6); self-report: with insurer */
 function waterA(){const b={name:POL.A,ins:'A',pol:'bld',cn:true,pill:'With insurer',summary:'[Insurer A] confirmed your report and is checking it.',next:['bank','[Insurer A] decides – nothing to do for you.'],ll:['A-conf']};
- if(isSelf())return R({...b,self:true,notice:selfNote,rows:[row('Sent by you','done','24 Nov','Your report was sent to [Insurer A].'),row('With insurer','cur','Since 26 Nov','Claim no. [number]. [Insurer A] is checking your claim.'),fut('Decision'),fut('Payment')]});
- return R({...b,rows:[row('Received','done','22 Nov','Your report was received.'),chk('23 Nov'),row('Sent to insurer','done','24 Nov',`${BR} sent it to [Insurer A].`),row('With insurer','cur','Since 26 Nov','Claim no. [number]. [Insurer A] is checking your claim.'),fut('Decision'),fut('Payment')]});}
+ const dr=[];
+ if(isSelf())return R({...b,self:true,notice:selfNote,rows:[row('Sent by you','done','24 Nov','Your report was sent to [Insurer A].'),...dr,row('With insurer','cur','Since 26 Nov','Claim no. [number]. [Insurer A] is checking your claim.'),fut('Decision'),fut('Payment')]});
+ return R({...b,pill:'Reopened',ll:['A-dec','A-conf'],summary:`Mould was found under the kitchen floor after your claim was closed. ${BR} reopened it and adds the new damage to your report.`,
+  next:['brief',`${BR} sends it to [Insurer A]. You can add photos of the mould.`],
+  rows:[row('Received','done','22 Nov','Your report was received.'),chk('23 Nov'),row('Sent to insurer','done','24 Nov',`${BR} sent it to [Insurer A].`),row('With insurer','done','26 Nov','Claim no. [number].'),
+   row('Decision','done','2 Dec','Paid in full: €2,300.','letter'),row('Payment','done','4 Dec','€2,300 paid to your account.'),row('Closed','done','4 Dec',''),
+   row('Reopened','reo','Since 12 Dec','Reason: mould under the kitchen floor.','reo'),
+   fut('Sent to insurer'),fut('Decision'),fut('Payment')]});}
 /* Water damage · Household contents · [Insurer B] — Information needed + coverage gap */
 function waterB(){const self=isSelf(),inv=self?S.done.selfinv:S.done.invoice;
  const b={name:POL.B,ins:'B',pol:'hh',cn:true,self,notice:self?selfNote:null,ll:['B-req','B-conf'],
@@ -433,19 +476,21 @@ function waterB(){const self=isSelf(),inv=self?S.done.selfinv:S.done.invoice;
  const head=self?[row('Sent by you','done','24 Nov','Your report was sent to [Insurer B].'),row('With insurer','done','26 Nov','Claim no. [number].')]
   :[row('Received','done','22 Nov','Your report was received.'),chk('23 Nov'),row('Sent to insurer','done','24 Nov','Sent to [Insurer B] · claim no. [number] on 26 Nov.')];
  if(!inv)return R({...b,pill:'Action needed',pillCls:'act',summary:'[Insurer B] needs the repair invoice to calculate the payout.',next:['person',self?'You send the invoice by e-mail (due 19 Dec).':'You upload the repair invoice (due 19 Dec).'],
-  task:self?{id:'selfinv',title:'Send the repair invoice to [Insurer B]',why:'We prepare the e-mail, you send it.',due:'19 Dec',od:false,btn:'Send'}
-   :{id:'invoice',title:'Upload the repair invoice',why:'[Insurer B] needs it to calculate the payout.',due:'19 Dec',od:false,btn:'Upload'},
+  task:self?{id:'selfinv',title:'Send the repair invoice to [Insurer B]',why:'We prepare the e-mail, you send it.',due:'19 Dec',od:false,btn:'Send',eff:'1 min'}
+   :{id:'invoice',title:'Upload the repair invoice',why:'[Insurer B] needs it to calculate the payout.',due:'19 Dec',od:false,btn:'Upload',eff:'1 min'},
   rows:[...head,row('Information needed','warn','Since 5 Dec','[Insurer B] asked for the repair invoice.'),fut('Decision'),fut('Payment')]});
  return R({...b,version:self?1:2,pill:'With insurer',summary:self?'You e-mailed the repair invoice today. [Insurer B] is checking your claim.':'You sent the repair invoice today. [Insurer B] is checking your claim.',next:['bank','[Insurer B] decides – nothing to do for you.'],
   rows:[...head,row('Information needed','done',inv,self?'You e-mailed the repair invoice.':`You sent the repair invoice (${S.invAmt||'€1,240'}).`),row('With insurer','cur','Today','[Insurer B] is checking your claim.'),fut('Decision'),fut('Payment')]});}
 /* Car accident: broker checking, waits for photos of the damage (task overdue since 14 Dec) */
-function carR(){const done=S.done.photos,b={name:'Car insurance',ins:'C',pol:'car',cn:false,pill:'Broker checking',ll:[]},
- head=[row('Received','done','9 Dec','Your report was received.')];
- if(!done)return R({...b,summary:`${BR} needs photos of the damage before sending your report to [Insurer C].`,next:['person','You add photos of the damage (was due 14 Dec).'],
-  task:{id:'photos',title:'Add photos of the damage',why:`${BR} needs them to send your report to [Insurer C].`,due:'14 Dec',od:true,btn:'Add'},
-  rows:[...head,row('Broker checking','cur','Since 10 Dec',`${BR} asked for photos of the damage.`),fut('Sent to insurer'),fut('Decision'),fut('Payment')]});
- return R({...b,version:2,summary:`You sent the photos today. ${BR} checks your report and sends it to [Insurer C].`,next:['brief',`${BR} sends it to your insurer – nothing to do for you.`],
-  rows:[...head,row('Broker checking','cur','Since 10 Dec',`You sent the photos today. ${BR} is checking your report.`),fut('Sent to insurer'),fut('Decision'),fut('Payment')]});}
+/* Car accident: photos still missing, so the broker sent an INITIAL NOTICE before the reporting deadline („Erstmeldung – Unterlagen folgen“, Requirements 3.1 step 9, 3.6) */
+function carR(){const done=S.done.photos,b={name:'Car insurance',ins:'C',pol:'car',cn:false,pill:'With insurer',ll:[]},
+ head=[row('Received','done','9 Dec','Your report was received.'),row('Broker checking','done','10 Dec',`${BR} asked for photos of the damage.`),
+  row('Sent to insurer','done','15 Dec','Sent before the reporting deadline (16 Dec). The photos follow.','init')];
+ if(!done)return R({...b,summary:`${BR} sent an initial notice to [Insurer C] so the deadline is met. Your photos complete the report.`,next:['person','You add photos of the damage (was due 14 Dec).'],
+  task:{id:'photos',title:'Add photos of the damage',why:'They complete the initial notice to [Insurer C].',due:'14 Dec',od:true,btn:'Add',eff:'3 min'},
+  rows:[...head,row('With insurer','cur','Since 15 Dec','[Insurer C] is waiting for the photos.'),fut('Decision'),fut('Payment')]});
+ return R({...b,version:2,summary:`You sent the photos today. ${BR} sends them to [Insurer C] to complete your report.`,next:['brief',`${BR} sends them to your insurer – nothing to do for you.`],
+  rows:[...head,row('You sent the photos','done',done,`Sent to ${BR} as version 2 of your report.`),row('With insurer','cur','Since 15 Dec','[Insurer C] gets your photos to complete the report.'),fut('Decision'),fut('Payment')]});}
 const burglaryR=()=>R({name:POL.B,ins:'B',pol:'hh',cn:true,closed:true,pill:'Settled',ll:['Bu-dec','Bu-conf'],gap:{kind:'pay',t:'About your payout',s:S.adv.pay?`Advice requested on ${S.adv.pay}`:'Tap to see details'},
  summary:'[Insurer B] paid €1,450 of €1,850 because the sum insured was too low (underinsurance). Your broker has reviewed this.',next:['check','Done – nothing more to do.'],
  rows:[row('Received','done','14 Mar','Your report was received.'),chk('15 Mar'),row('Sent to insurer','done','16 Mar','Sent to [Insurer B] · claim no. [number] on 18 Mar.'),row('With insurer','done','18 Mar','[Insurer B] checked your claim.'),row('Decision','done','28 Mar','Reduced: €1,450 of €1,850 (underinsurance). Reviewed by your broker.'),row('Payment','done','2 Apr','€1,450 paid to your account.')]});
@@ -460,8 +505,8 @@ const stormR=()=>R({name:POL.A,ins:'A',pol:'bld',cn:true,closed:true,pill:'Decli
 
 /* all claims (brief §4–5) — one source for My claims, claim screens and Account */
 const CLAIMS={
- water:{no:'SP-2026-4711',t:'Water damage',d:'22 Nov 2026',reps:()=>[waterA(),waterB()],upd:()=>S.act.water?['today',S.act.water]:['5 Dec','Insurer needs a document']},
- car:{no:'SP-2026-4836',t:'Car accident',d:'9 Dec 2026',reps:()=>[carR()],upd:()=>S.act.car?['today',S.act.car]:['10 Dec','Broker needs photos']},
+ water:{no:'SP-2026-4711',t:'Water damage',d:'22 Nov 2026',reps:()=>[waterA(),waterB()],upd:()=>S.act.water?['today',S.act.water]:isSelf()?['5 Dec','Insurer needs a document']:['12 Dec','Claim reopened']},
+ car:{no:'SP-2026-4836',t:'Car accident',d:'9 Dec 2026',reps:()=>[carR()],upd:()=>S.act.car?['today',S.act.car]:['15 Dec','Sent as initial notice']},
  storm:{no:'SP-2026-3105',t:'Storm',d:'14 Aug 2026',closed:true,pill:'Declined',pc:'out',reps:()=>[stormR()]},
  burglary:{no:'SP-2026-1120',t:'Burglary',d:'14 Mar 2026',closed:true,pill:'Settled',pc:'',reps:()=>[burglaryR()]},
  glass:{no:'SP-2026-2304',t:'Glass breakage',d:'10 Jun 2026',closed:true,pill:'Settled',pc:'',reps:()=>[glassR()]},
@@ -475,11 +520,24 @@ const byBroker=id=>!(id==='water'&&isSelf());
 /* active claims: most recently updated first */
 const byUpdate=()=>ACTIVE.slice().sort((a,b)=>{const d=id=>{const u=CLAIMS[id].upd()[0];return dn(u==='today'?TODAY:u);};return d(b)-d(a)||(S.actT[b]||0)-(S.actT[a]||0);});
 function tasks(){const out=[];ACTIVE.forEach(id=>reportsOf(id).forEach((r,i)=>{if(r.task)out.push({...r.task,claim:id,sel:i,sub:`${CLAIMS[id].t} · ${r.name}`});}));
- return out.sort((x,y)=>(y.od-x.od)||(dn(x.due)-dn(y.due)));}
+ const dd=d=>{const n=dn(d);return n<600?n+1300:n;};return out.sort((x,y)=>(y.od-x.od)||(dd(x.due)-dd(y.due)));}
 
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NEW=t=>`<span class="newb" tabindex="0" data-tip="${esc(t)}">NEW</span>`;
+const N_CORR='New · Correct a detail (Angabe korrigieren): from Your report, tap Correct next to a detail. A reason is required for each change; one or more corrections go in as one new version marked “Correction to version n”. Photos and documents → Add information. (Requirements 3.5, E13)',
+ N_RN='New · Correct a detail (Angabe korrigieren): “Correct” at the bottom of each section opens that section’s details → tap one → edit it in the same sheet (back arrow), reason required. One detail per correction; it goes in as a new version marked “Correction to version n”. (Requirements 3.5, E13)',
+ N_EFF='New · Effort per task: a timer icon with about how long it takes, always right after the due date – in To do, on the task card and on the task screen. (Requirements 4.1)',
+ EFF=t=>`<span class="effl" title="Takes about ${esc(t.eff)}" aria-label="Takes about ${esc(t.eff)}">${I.timer}${esc(t.eff)}</span>`,
+ N_VER='New · Correction version: old → new value and the reason. Version 1 stays unchanged. (Requirements E13)',
+ N_TL='New · Timeline step after a correction. (Requirements 3.5)',
+ N_E3='Changed · No statement about whether the insurer will pay (before: “a claim is paid only in part”). Only an indication about the policy, checked by the broker. (Requirements E3)',
+ N_RULE='New · Task from the rule set: a follow-up deadline per claim type, calculated from the date of the damage, with a reminder. (Requirements E11)',
+ N_INIT='New · Initial notice („Erstmeldung – Unterlagen folgen“): the broker sent the report before the deadline although photos are missing; they follow. (Requirements 3.1 step 9, 3.6)',
+ N_REO='New · Reopened (Wiedereröffnet): the broker reopened a closed claim with a reason, here damage found later. The client can add information again. (Requirements 3.5, 3.6)',
+ N_BANK='New · Bank details (Annex A13: account holder, IBAN – optional at Finish) as their own section in Your report. If missing, “Add” opens a sheet; it goes in as a new version. No task for it yet (user decision).',
+ N_TXT='Changed · Text now mentions Correct a detail. (Requirements 3.5)';
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
 const lettersNew=r=>r.ll.some(k=>LET[k].nw&&!S.seen[k]);
 const unread=id=>!byBroker(id)||S.msgSeen[id]||!MSGS[id]?0:MSGS[id].filter(m=>m.nw).length;
@@ -494,8 +552,8 @@ function rClosedAll(){return `<div class="scr">${hdr('Closed claims')}<div style
 function rClaims(){const T=tasks();
  let h=`<div class="mh"><h1>My claims</h1><button class="pill-b" data-sheet="help">${I.help}Help</button><button class="circ" data-acc="1" aria-label="Account">${I.user}</button></div>`;
  if(T.length){const many=T.length>2,list=many&&!S.todoOpen?T.slice(0,2):T;
-  h+=`<div class="sh">To do${many?(S.todoOpen?`<button class="chev-b r" data-todo="0" aria-label="Show less">${I.up}</button>`:`<button class="lnk r" data-todo="1">Show all</button>`):''}</div>
-   <div class="card">${list.map(t=>`<button class="row" data-task="${t.id}" data-tc="${t.claim}|${t.sel}"><span class="tx"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small><span class="due${t.od?' od':''}">${t.od?I.alert+'Overdue · was due '+t.due:I.clock+'Due '+t.due}</span></span><span class="gt">${I.gt}</span></button>`).join('')}</div>`;}
+  h+=`<div class="sh">To do${NEW(N_EFF)}${many?(S.todoOpen?`<button class="chev-b r" data-todo="0" aria-label="Show less">${I.up}</button>`:`<button class="lnk r" data-todo="1">Show all</button>`):''}</div>
+   <div class="card">${list.map(t=>`<button class="row tdr" data-task="${t.id}" data-tc="${t.claim}|${t.sel}"><span class="tdt"><span class="tx"><b>${esc(t.title)}${t.rule?NEW(N_RULE):''}</b><small>${esc(t.sub)}</small></span><span class="gt">${I.gt}</span></span><span class="dl"><span class="due${t.od?' od':''}">${t.od?I.alert+'Overdue · was due '+t.due:I.clock+'Due '+t.due}</span>${EFF(t)}</span></button>`).join('')}</div>`;}
  h+=`<button class="draft" data-draft="1"><span class="ic">${I.docEdit}</span><span class="tx"><b>Finish your report</b><small>Glass breakage · Next step: Photos</small></span><span class="gt">${I.gt}</span></button>`;
  h+=`<div class="sh">Active claims</div>`+byUpdate().map(id=>{const c=CLAIMS[id],u=c.upd(),reps=reportsOf(id);
   return `<button class="cc" data-claim="${id}"><span class="top"><span class="tx"><span class="no">${c.no}</span><span class="tt" style="display:block">${c.t} · ${c.d}</span><span class="up">${I.clock}Updated ${u[0]} · ${esc(u[1])}</span></span><span class="gt">${I.gt}</span></span>
@@ -521,36 +579,36 @@ function rClaim(){const id=S.claim,reps=reportsOf(id),meta=claimMeta(id);
   ${reps.length>1?`<div class="pager" id="pager"><div class="pgt" id="pgt">${reps.map((r,i)=>`<div class="pgp"${i===S.sel?' id="below"':''}>${below(r)}</div>`).join('')}</div></div>`:`<div id="below">${below(reps[S.sel])}</div>`}</div>`;}
 
 function below(r){let h='';
- if(r.closed)h+=`<div class="note">${I.info}<span>This report is closed and can't be changed.</span></div>`;
- else if(r.notice&&r.notice.kind==='self')h+=`<div class="note blk"><div class="l">${I.info}<span>${esc(r.notice.t)}</span></div><button class="btn sec" data-broker="1">Get a broker</button></div>`;
- if(r.task){const t=r.task;h+=`<div class="task"><div class="hd"><span class="tag${t.od?' od':''}">${t.od?I.alert+'Overdue':'Action needed'}</span><span>Task · ${t.od?'was due':'due'} ${t.due}</span></div>
-  <div class="bd"><span class="tx"><b>${esc(t.title)}</b><small>${esc(t.why)}</small></span><button class="btn" data-task="${t.id}">${t.btn}</button></div></div>`;}
+ /* no "closed" banner: the status pill and timeline already say it (user decision) */
+ if(r.notice&&r.notice.kind==='self')h+=`<div class="note blk"><div class="l">${I.info}<span>${esc(r.notice.t)}</span></div><button class="btn sec" data-broker="1">Get a broker</button></div>`;
+ if(r.task){const t=r.task;h+=`<div class="task"><div class="hd"><span class="tag${t.od?' od':''}">${t.od?I.alert+'Overdue':'Action needed'}</span><span class="r">Task · ${t.od?'was due':'due'} ${t.due}${EFF(t)}</span></div>
+  <div class="bd"><span class="tx"><b>${esc(t.title)}</b><small>${esc(t.why)}${t.rule?NEW(N_RULE):''}</small></span><button class="btn" data-task="${t.id}">${t.btn}</button></div></div>`;}
  /* timeline: earlier finished steps fold away – visible: the step before the current one, the current one and all future steps (user request) */
  const key=`${S.claim}|${r.ins}`,ci=(i=>i>=0?i:r.rows.map(x=>x.st).filter(st=>st!=='fut').length-1)(r.rows.findIndex(x=>x.st==='cur'||x.st==='warn')),
   hid=Math.max(0,ci-1),fold=hid>=2,open=!!S.tlOpen[key],rows=fold&&!open?r.rows.slice(hid):r.rows;
  const tog=fold?`<div class="tr done more"><span class="dt more" aria-hidden="true">${open?I.up:hid}</span><button class="lb lnk" data-tl="${key}" aria-expanded="${open}">${open?'Hide earlier steps':`Show ${hid} earlier step${hid>1?'s':''}`}</button></div>`:'';
  h+=`<div class="sh">Status</div><div class="tl">${tog}${rows.map(x=>{
    const dot=x.st==='done'?`<span class="dt done">${I.check}</span>`:x.st==='cur'?'<span class="dt cur"></span>':x.st==='warn'?'<span class="dt warn">!</span>':x.st==='decl'?`<span class="dt decl">${I.x}</span>`:x.st==='reo'?`<span class="dt reo">${I.reo}</span>`:x.st==='none'?'<span class="dt none"></span>':'<span class="dt fut"></span>';
-   let extra='';if(x.x==='Declined')extra=`<span class="x">Declined</span>`;
+   let extra='';if(x.x==='Declined')extra=`<span class="x">Declined</span>`;if(x.x==='corr')extra=NEW(N_TL);if(x.x==='init')extra=`<span class="x">Initial notice</span>${NEW(N_INIT)}`;if(x.x==='reo')extra=NEW(N_REO);
    let tx=esc(x.t||'');if(x.x==='letter')tx+=`${tx?' ':''}<button class="lnk" data-letter="${r.ll[0]||''}">Read the letter</button>`;if(x.x==='cal')tx+=` <button class="lnk" data-cal="1">Add to calendar</button>`;
    return `<div class="tr ${x.st}">${dot}<span class="lb">${esc(x.l)}${extra}</span><span class="dd">${esc(x.d==='Today'||x.d==='Since Today'?'Today':x.d)}</span>${tx?`<span class="tx2">${tx}</span>`:''}</div>`;}).join('')}</div>`;
  if(r.gap)h+=`<button class="gap" data-gap="1">${I.alert}<span class="tx"><b>${esc(r.gap.t)}</b><small>${esc(r.gap.s)}</small></span><span class="gt">${I.gt}</span></button>`;
  const acts=[];
- if(!r.closed)acts.push(`<button class="row" data-addinfo="1"><span class="ib">${I.plusSq}</span><span class="tx"><b>Add information</b><small>Files, photos or details</small></span><span class="gt">${I.gt}</span></button>`);
+ if(!r.closed)acts.push(`<button class="row" data-addinfo="1"><span class="ib">${I.plusSq}</span><span class="tx"><b>Add information</b><small>Files, photos or details</small></span><span class="gt">${I.gt}</span></button>`); /* Correct a detail lives in Your report (user decision) */
  if(r.self)acts.push(`<button class="row" data-broker="1"><span class="ib">${I.brief}</span><span class="tx"><b>Find a broker</b><small>Free review of insurer replies</small></span><span class="gt">${I.gt}</span></button>`);
  else acts.push(`<button class="row" data-msg="1"><span class="ib">${I.msg}</span><span class="tx"><b>Messages</b><small>Chat with your broker</small></span>${unread(S.claim)?`<span class="badge">${unread(S.claim)}</span>`:''}<span class="gt">${I.gt}</span></button>`);
  /* Phase 2 (brief §2): rows shown on active reports, a tap only shows a toast */
  if(!r.closed)acts.push(...[['tool','Find a contractor','Repair help near you'],['search','Book an expert','An independent assessment']].map(([ic,t,sm])=>`<button class="row" data-later="1"><span class="ib">${I[ic]}</span><span class="tx"><b>${t}</b><small>${sm}</small></span><span class="gt">${I.gt}</span></button>`));
  h+=`<div class="sh">What you can do</div><div class="card act">${acts.join('')}</div>`;
- h+=`<div class="sh">Documents</div><div class="docs"><div class="card"><button class="row" data-report="1"><span class="tx"><b>Your report</b><small>What was sent · version ${r.version} of ${r.version}</small></span><span class="gt">${I.gt}</span></button></div>
+ h+=`<div class="sh">Documents</div><div class="docs"><div class="card"><button class="row" data-report="1"><span class="tx"><b>Your report${r.closed?'':NEW('Changed · subtitle says you can view or correct your report here. (Requirements 3.5)')}</b><small>${r.closed?`What was sent · version ${r.version} of ${r.version}`:'What was sent · view or correct'}</small></span><span class="gt">${I.gt}</span></button></div>
   ${lettersList(r).length?`<div class="card"><button class="row" data-letters="1"><span class="tx"><b>Insurer letters</b><small>${esc(lettersList(r)[0].t+' · '+lettersList(r)[0].d)}</small></span>${lettersNew(r)?'<span class="badge new">1 new</span>':''}<span class="gt">${I.gt}</span></button></div>`:''}</div>`;
  return h;}
 
 /* Help sheet + FAQ */
 const FAQ={
- statuses:{q:'What do the statuses mean?',a:`<dl>${[['Received','Your report reached your broker.'],['Broker checking','Your broker checks it before sending it to your insurer.'],['Action needed','We need something from you – see your task.'],['Sent to insurer','Sent, waiting for a claim number.'],['With insurer','Your insurer is checking your claim.'],['Settled','The payment has been started.'],['Declined',"Your insurer won't pay; your broker has reviewed the reply."],['Closed',"Nothing more happens; the claim can't be changed."],['Reopened','Your broker reopened it to add something.']].map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`},
+ statuses:{q:'What do the statuses mean?',a:`<dl>${[['Received','Your report reached your broker.'],['Broker checking','Your broker checks it before sending it to your insurer.'],['Action needed','We need something from you – see your task.'],['Sent to insurer','Sent, waiting for a claim number.'],['With insurer','Your insurer is checking your claim.'],['Settled','The payment has been started.'],['Declined',"Your insurer won't pay; your broker has reviewed the reply."],['Closed',"Nothing more happens; the claim can't be changed."],['Reopened','Your broker reopened a closed claim, for example for damage found later. You can add information again.'],['Initial notice','Your broker sent your report before the deadline although something was missing. The missing documents follow.']].map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`},
  later:{q:'How do I add documents later?',a:'<p>Open the claim and tap “Add information”. Your broker checks what you add and sends it to your insurer as a new version of your report.</p>'},
- sealed:{q:"Why can't I change a sent report?",a:"<p>Every report is sealed when it's sent, so everyone can trust it hasn't been changed. New information goes in as a new version, and all versions stay visible.</p>"},
+ sealed:{q:"Why can't I change a sent report?",a:"<p>Every report is sealed when it's sent, so everyone can trust it hasn't been changed. New information goes in as a new version, and all versions stay visible.</p><p>If something in it is wrong, open Your report and tap “Correct information”. Say why – the correction goes in as a new version, marked “Correction to version n”. Photos and documents can’t be corrected; add new ones with “Add information”.${NEW(N_TXT)}</p>"},
  data:{q:'Who can see my data?',a:"<p>Your broker and the insurer of each report. Your data is stored encrypted in Germany. Schadenpilot staff can't see it without your broker's approval.</p>"}};
 function helpSheet(){return `<div class="dim" data-close="1"></div><div class="sheet" role="dialog" aria-label="Need help?"><div class="grab"></div><div class="shh"><h2>Need help?</h2><button class="x-b" data-close="1" aria-label="Close">${I.x}</button></div>
  <div class="card"><button class="row" data-contact="1"><span class="tx"><b>Contact broker</b><small>Call, e-mail or emergency number</small></span><span class="gt">${I.gt}</span></button></div>
@@ -580,12 +638,14 @@ const gone=(t,msg)=>`<div class="scr">${hdr(t)}<div class="empty" style="padding
 /* info added later = a new sealed version of that report */
 function augment(r,cid){const ex=(S.extra[cid]||{})[r.ins]||[];r.base=r.version;if(!ex.length)return r;r.version+=ex.length;
  if(!r.closed){let i=r.rows.findIndex(x=>x.st!=='done');if(i<1)i=1;
-  r.rows.splice(i,0,...ex.map(e=>row('You added information','done',e.d,r.self?`Sent to ${insName(r.ins)} as a new version of your report.`:`Sent to ${BR} as a new version of your report.`)));}
+  r.rows.splice(i,0,...ex.map(e=>e.corr?row(e.corr.length>1?`You corrected ${e.corr.length} details`:'You corrected a detail','done',e.d,e.corr.map(x=>`${x.f}: ${x.o} → ${x.n}`).join('; ')+'. '+(r.self?`Sent to ${insName(r.ins)} as a new version of your report.`:`${BR} checks it before it goes to ${insName(r.ins)}.`),'corr')
+   :e.bank?row('You added bank details','done',e.d,r.self?`Sent to ${insName(r.ins)} as a new version of your report.`:`Sent to ${BR} as a new version of your report.`)
+   :row('You added information','done',e.d,r.self?`Sent to ${insName(r.ins)} as a new version of your report.`:`Sent to ${BR} as a new version of your report.`)));}
  return r;}
 function versionsOf(r){const d0=r.rows[0].d,first=d0==='Today'?today():d0.replace('Since ',''),base=r.base||r.version;
  const v=[{d:first,l:'first report'}];
- if(base===2)v.push({d:S.done.invoice||today(),l:'repair invoice added'});
- ((S.extra[S.claim]||{})[r.ins]||[]).forEach(e=>v.push({d:e.d,l:'information added'}));
+ if(base===2)v.push(r.v2||{d:S.done.invoice||today(),l:'repair invoice added'});
+ ((S.extra[S.claim]||{})[r.ins]||[]).forEach(e=>v.push(e.corr?{d:e.d,cr:1,l:esc(`correction to version ${e.v}: `+e.corr.map(x=>`${x.f} ${x.o} → ${x.n} (reason: ${x.why})`).join('; '))}:e.bank?{d:e.d,l:'bank details added'}:{d:e.d,l:'information added'}));
  v.sort((a,b)=>dn(a.d)-dn(b.d));return v.map((x,i)=>({...x,n:i+1})).reverse();}
 /* what was sent (Your report) — file names match the document vault in brief §4 */
 function contentOf(r,cid=S.claim){
@@ -594,7 +654,7 @@ function contentOf(r,cid=S.claim){
  const v2=(r.base||r.version)>=2,ph=(n,src,d)=>[n,'Photo · version 1',{src,d}],rc=(n,v,kind='Receipt')=>[n,`${kind} · version ${v}`,{kind,size:'0.3 MB'}];let c;
  /* Damaged items mirror Report a claim (client2): what happened to it + optional receipt/invoice/estimate, amount read by AI and confirmed by the client – no manual prices */
  if(cid==='water'){c={desc:'A pipe burst under the kitchen sink at night. Water ran across the kitchen floor into the hallway and the flat below.',what:wh('Water damage','22 Nov 2026 · about 02:30'),ans:[['Leak point','Appliance hose'],['Drying needed','Yes'],['Owner or tenant','Owner'],['Others involved','Neighbour downstairs']]};
-  if(r.ins==='A'){c.items=[['Kitchen floor (laminate, 14 m²)','Damaged','€2,300','Estimate_kitchen_floor.pdf',1,'Estimate'],['Skirting boards','Damaged']];c.files=[ph('Room_overview.jpg','in the app','22 Nov'),ph('Leak_point.jpg','in the app','22 Nov'),rc('Estimate_kitchen_floor.pdf',1,'Estimate')];}
+  if(r.ins==='A'){c.items=[['Kitchen floor (laminate, 14 m²)','Damaged','€2,300','Estimate_kitchen_floor.pdf',1,'Estimate'],['Skirting boards','Damaged']];c.files=[ph('Room_overview.jpg','in the app','22 Nov'),ph('Leak_point.jpg','in the app','22 Nov'),rc('Estimate_kitchen_floor.pdf',1,'Estimate')];if(S.done.drying)(S.upl.drying||['Drying_report.pdf']).forEach(n=>c.files.push([n,'Report · version 2',{kind:'Drying report',size:'0.8 MB'}]));}
   else{const inv=(S.upl.invoice||S.upl.selfinv||['Invoice_washing_machine.pdf'])[0];
    c.items=[v2?['Washing machine','Damaged',S.invAmt||'€1,240',inv,2,'Invoice']:['Washing machine','Damaged'],['Hallway rug','Damaged','€610','Receipt_hallway_rug.pdf',1,'Receipt']];
    c.files=[ph('Damage_close-up.jpg','in the app','22 Nov'),ph('Appliance_serial_plate.jpg','gallery','22 Nov'),rc('Receipt_hallway_rug.pdf',1)];
@@ -609,11 +669,18 @@ function contentOf(r,cid=S.claim){
  else if(cid==='liab')c={desc:"I knocked a friend's phone off the table while visiting. The screen broke.",what:wh('Liability','8 May 2026 · about 20:30'),items:[["Friend's phone (screen)",'Damaged','€180','Repair_estimate_phone.pdf',1,'Estimate']],files:[ph('Broken_phone.jpg','in the app','8 May'),rc('Repair_estimate_phone.pdf',1,'Estimate')],ans:[['Who was harmed','A friend'],['Related to you','No']]};
  else if(cid==='hail')c={desc:'A hailstorm dented the garage door and cracked two roof windows.',what:wh('Hail','2 Jul 2026 · about 16:00'),items:[['Garage door','Damaged'],['Roof windows (2)','Damaged','€380','Estimate_hail_repair.pdf',1,'Estimate']],files:[ph('Garage_door.jpg','in the app','2 Jul'),rc('Estimate_hail_repair.pdf',1,'Estimate')],ans:[['Emergency repair done','No'],['Owner or tenant','Owner']]};
  else if(cid==='storm')c={desc:'During the storm, water came through the roof into the attic.',what:wh('Storm','14 Aug 2026 · about 21:00'),items:[['Attic ceiling','Damaged'],['Roof tiles','Damaged']],files:[],ans:[['Emergency repair done','Yes'],['Owner or tenant','Owner']]};
- c.missing=c.missing||[];c.files=c.files.concat(ex);return c;}
+ c.missing=c.missing||[];c.files=c.files.concat(ex);
+ /* bank details (Annex A13, optional at Finish): given for reports already paid; missing on Household contents and Car */
+ const bk=S.bank[cid+'|'+r.ins];c.bank=bk?{iban:bk.iban,holder:bk.holder}:((cid==='water'&&r.ins==='B')||cid==='car'?null:{iban:'DE89 •••• 3000',holder:S.me.name});
+ /* corrections: the report content shows the corrected value and the version it came in */
+ ((S.extra[cid]||{})[r.ins]||[]).forEach((e,i)=>{if(!e.corr)return;const V=(r.base||r.version)+i+1;e.corr.forEach(x=>{const nv=`${x.n} (corrected in version ${V})`;
+  if(x.f==='IBAN'&&c.bank)c.bank.iban=maskIban(x.n);else if(x.f==='Description')c.desc=nv;else if(/ · condition$/.test(x.f))c.items.forEach(it=>{if(it[0]+' · condition'===x.f)it[1]=nv;});else [c.what,c.ans].forEach(L=>L.forEach(kv=>{if(kv[0]===x.f)kv[1]=nv;}));});});
+ return c;}
 
 /* insurer letters (brief §9.1–9.2) — newest first per report */
 const conf=(ins,d)=>({t:'Confirmation',d,sub:'Claim confirmed · claim no. [number]',sum:`${insName(ins)} confirms it has received your report and gives it claim no. [number].`});
 const LET={
+ 'A-dec':{t:'Decision',d:'2 Dec',vault:true,sub:'Pays €2,300',sum:'[Insurer A] pays the full €2,300 for the kitchen floor.'},
  'A-conf':{...conf('A','26 Nov'),sum:'[Insurer A] confirmed your report, gave it claim no. [number] and is checking it.'},
  'B-req':{t:'Document request',d:'5 Dec',nw:true,vault:true,todo:'task',sub:'Asks for the repair invoice',sum:"[Insurer B] needs the repair invoice for the washing machine. Without it, it can't calculate how much to pay you."},
  'B-conf':conf('B','26 Nov'),
@@ -624,9 +691,9 @@ const LET={
 const lettersList=r=>r.ll.map(k=>({k,...LET[k]}));
 
 /* ================= part 2 · task (7.3) + prepared e-mail (9.4) ================= */
-const TKF={photos:['Rear_bumper.jpg','Boot_lid.jpg','Car_overview.jpg'],invoice:['Invoice_washing_machine.pdf','Invoice_page_2.pdf'],selfinv:['Invoice_washing_machine.pdf']};
+const TKF={drying:['Drying_report.pdf'],photos:['Rear_bumper.jpg','Boot_lid.jpg','Car_overview.jpg'],invoice:['Invoice_washing_machine.pdf','Invoice_page_2.pdf'],selfinv:['Invoice_washing_machine.pdf']};
 const newTk=id=>({id,files:[],ai:null,prevAi:null,amt:'1,240',date:'20 Nov',note:''});
-const TWHY={photos:`You couldn't take photos at the scene because the car was towed. ${BR} needs them to send your report to [Insurer C] – you can take them at the garage.`,invoice:'[Insurer B] needs it to calculate the payment for your household contents.'};
+const TWHY={drying:"[Insurer A]'s terms for water damage ask for the drying company's report once the drying is finished. The deadline is calculated from the date of the damage (22 Nov).",photos:'The car was towed, so there are no photos from the scene. You can take them at the garage.',invoice:'[Insurer B] needs it to calculate the payment for your household contents.'};
 function taskCtx(){const id=S.tk&&S.tk.id;if(!id)return null;const r=cur();
  if(r&&r.task&&r.task.id===id)return {t:r.task,r};return null;}
 function aiBlock(k){if(k.id!=='invoice'||!k.files.some(f=>/^Invoice/.test(f)))return '';
@@ -637,13 +704,13 @@ function aiBlock(k){if(k.id!=='invoice'||!k.files.some(f=>/^Invoice/.test(f)))re
  return `<div class="aic ok">${I.check}<span class="tx"><b>€${esc(k.amt)}</b> · used as repair cost</span><button class="lnk" data-aiedit="1">Change</button></div>`;}
 function rTask(){const x=taskCtx();if(!x)return gone('Task','This task is no longer open.');
  const {t,r}=x,k=S.tk,ph=t.id==='photos',can=k.files.length&&k.ai!=='reading'&&k.ai!=='edit';
- return `<div class="scr">${hdr('Task',`${t.od?'Overdue · was due':'Due'} ${t.due}`)}
-  <h1 class="h1">${esc(t.title)}</h1><p class="pl">${repLine(r)}</p><p class="lead">${esc(TWHY[t.id]||t.why)}</p>
+ return `<div class="scr">${hdr('Task',`${t.od?'Overdue · was due':'Due'} ${t.due}`+EFF(t))}
+  <h1 class="h1">${esc(t.title)}</h1><p class="pl">${repLine(r)}</p><p class="lead">${esc(TWHY[t.id]||t.why)}</p>${t.rule?`<div class="note" style="margin-top:12px">${I.cal}<span>From the rules for water damage. We remind you 7 days before the deadline.${NEW(N_RULE)}</span></div>`:''}
   <button class="upa" data-tkadd="1">${ph?I.camera:I.upload}${ph?'Take or upload photos':'Upload a file'}<small>${ph?'JPG or PNG':'PDF, JPG or PNG'}</small></button>
   ${k.files.length?`<div class="sh">Uploaded</div><div class="card">${k.files.map((f,i)=>fileRow(f,'Uploaded · '+(isImg(f)?'2.4 MB':'310 KB'),`data-tkrm="${i}"`)).join('')}</div>`:''}
   ${aiBlock(k)}
   <label class="fld">Note (optional)<textarea id="tknote" placeholder="Anything your broker should know?">${esc(k.note)}</textarea></label></div>
-  <div class="foot"><button class="btn" data-tksend="1" ${can?'':'disabled'}>Send</button><p class="fnote">${ph?`It goes to ${BR} with your report.`:`It goes to ${BR} and then to your insurer as version ${r.version+1} of your report.`}</p></div>`;}
+  <div class="foot"><button class="btn" data-tksend="1" ${can?'':'disabled'}>Send</button><p class="fnote">${ph?`They complete your report to ${insName(r.ins)}.`:r.self?`It goes to ${insName(r.ins)} as version ${r.version+1} of your report.`:`It goes to ${BR} and then to your insurer as version ${r.version+1} of your report.`}</p></div>`;}
 function rMail(){const r=cur(),k=S.tk;if(!r.task||r.task.id!=='selfinv')return gone('Prepared e-mail','This task is no longer open.');
  return `<div class="scr">${hdr('Prepared e-mail',`Due ${r.task.due}`)}
   <h1 class="h1">Send the repair invoice to ${insName(r.ins)}</h1><p class="pl">${repLine(r)} · We prepare the e-mail, you send it.</p>
@@ -658,28 +725,36 @@ function toOk(conf){S.conf=conf;S.sheet=null;S.hist=[{screen:'claims'}];S.screen
 
 /* ================= part 2 · your report (7.4) ================= */
 /* What's inside: each section opens in a bottom sheet (user request) */
-function reportSecs(r){const c=contentOf(r);
-return [['happened','What happened',c.what[1][1],`<p class="pd">${esc(c.desc)}</p>${c.what.map(([a,b])=>`<div class="kv"><span>${a}</span><a>${esc(b)}</a></div>`).join('')}`],
+function reportSecs(r){const c=contentOf(r),ed=!r.closed;
+ const kv=([a,b])=>`<div class="kv"><span>${a}</span><a>${esc(b)}</a></div>`;
+ const addL=t=>ed?`<p class="rnote">${t} <button class="lnk" data-addinfo="1">Add information</button></p>`:'';
+return [['happened','What happened',c.what[1][1],`<p class="pd">${esc(c.desc)}</p>${c.what.map(kv).join('')}`],
   ['items','Damaged items',`${c.items.length} items`,c.items.map(([n,s,a,f,v,k])=>`<div class="it"><b>${esc(n)}</b><small>${s}</small>${a?`<div class="amt"><span class="th">${I.doc}</span><span class="tx"><b>${esc(a)}</b><small>${esc(k)} · ${esc(f)}${v>1?` · added in version ${v}`:''}</small><small class="src">${I.spark}Read by AI · confirmed by you</small></span></div>`:`<div class="amt none">No receipt added</div>`}</div>`).join('')],
   ['files','Photos & documents',(n=>`${n} photo${n===1?'':'s'}`)(c.files.filter(f=>isImg(f[0])).length)+' · '+(n=>`${n} document${n===1?'':'s'}`)(c.files.filter(f=>!isImg(f[0])).length)+(c.missing.length?` · ${c.missing.length} not provided`:''),
    (c.missing.length?`<div class="card" style="margin-bottom:10px">${c.missing.map(([n,why])=>`<div class="fl"><span class="th">${I.camera}</span><span class="tx"><b>${esc(n)}</b><small><span class="np">Not provided</span>${esc(why)}</small></span></div>`).join('')}</div>`:'')+(c.files.length?`<div class="card">${c.files.map(([n,s])=>fileRow(n,s)).join('')}</div>`:'<p class="pd">No photos or documents were sent with this report.</p>')],
-  ['answers','Your answers',`${c.ans.length} answers`,c.ans.map(([a,b])=>`<div class="kv"><span>${a}</span><a>${esc(b)}</a></div>`).join('')]];}
-const secSheet=()=>{const r=cur(),x=reportSecs(r).find(z=>z[0]===S.sheet.slice(4));if(!x)return '';
- return sheetWrap(x[1],`<p class="pl" style="margin:-4px 0 10px">${r.name} · version ${r.version} · as sent</p>${x[3]}`);};
+  ['answers','Your answers',`${c.ans.length} answers`,c.ans.map(kv).join('')],
+  c.bank?['bank','Bank details',`${c.bank.iban} · ${c.bank.holder}`,kv(['Account holder',c.bank.holder])+kv(['IBAN',c.bank.iban])+`<p class="rnote">Giving your bank details doesn't mean the insurer has to pay.</p>`]
+   :['bank','Bank details',ed?'Not added · needed for a payout':'Not added','',ed?'add':'none']];}
+/* section sheets: one secondary button at the bottom – Correct (opens this section's details) or, for photos and documents, Add information (user decision; no banner on Your report) */
+const secSheet=()=>{const r=cur(),k=S.sheet.slice(4),x=reportSecs(r).find(z=>z[0]===k);if(!x)return '';
+ const ft=r.closed?'':k==='files'?`<button class="btn sec" data-addinfo="1" style="margin-top:18px">${I.plusSq}Add information</button><p class="fnote">Photos and documents can't be changed – you can add new ones.</p>`
+  :corrFields(r).some(F=>F.sec===k)?`<button class="btn sec" data-crsec="${k}" style="margin-top:18px">${I.pen}Correct${NEW(N_RN)}</button><p class="fnote">${r.self?`Your correction goes to ${insName(r.ins)} as a new version.`:`${BR} checks your correction first.`}</p>`:'';
+ return `<div class="dim" data-close="1"></div><div class="sheet${S.shSt?' noan':''}" role="dialog" aria-label="${x[1]}"><div class="grab"></div><div class="shh"><h2>${x[1]}</h2><button class="x-b" data-close="1" aria-label="Close">${I.x}</button></div><p class="pl" style="margin:-4px 0 10px">${r.name} · version ${r.version} · as sent</p>${x[3]}${ft}</div>`;};
 function rReport(){const r=cur(),m=claimMeta(S.claim),V=versionsOf(r),secs=reportSecs(r);
  const sentIns=r.rows.some(x=>/^(Sent to insurer|With insurer|Sent by you)$/.test(x.l)&&x.st!=='fut');
 
  return `<div class="scr">${hdr('Your report',repLine(r))}
   <div class="card"><div class="pdf"><span class="pg"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="tx"><b>Report_${m.no}_${r.name.split(' ')[0]}_v${r.version}.pdf</b><small>Version ${r.version} · sealed ${V[0].d} ${m.y}</small></span></div>
    <div class="two2"><button class="btn sec" data-pdf="1">${I.ext}Open PDF</button><button class="btn sec" data-dl="1">${I.download}Download</button></div></div>
-  <div class="note">${I.info}<span>This is exactly what was sent to ${sentIns?insName(r.ins):BR}. It's sealed and can't be changed.${r.closed?'':' To add something, use Add information.'}</span></div>
-  <div class="sh">What's inside</div><div class="card">${secs.map(([k,t,s])=>`<button class="row" data-sec="${k}" aria-haspopup="dialog"><span class="tx"><b>${t}</b><small>${esc(s)}</small></span><span class="gt">${I.gt}</span></button>`).join('')}</div>
-  <div class="sh">Versions</div><div class="card">${V.map((v,i)=>`<div class="fl"><span class="tx"><b>Version ${v.n}${i===0?'<span class="cur-t">current</span>':''}</b><small>Sealed ${v.d} ${m.y} · ${v.l}</small></span><button class="lnk" data-pdf="1">Open PDF</button></div>`).join('')}</div></div>`;}
+  <div class="sh">What's inside</div><div class="card">${secs.map(([k,t,s,b,m])=>m==='add'?`<div class="row na" style="cursor:default"><span class="tx"><b>${t}${NEW(N_BANK)}</b><small>${esc(s)}</small></span><button class="rowbtn" data-bankadd="1">Add</button></div>`
+   :m==='none'?`<div class="row na" style="cursor:default"><span class="tx"><b>${t}</b><small>${esc(s)}</small></span></div>`
+   :`<button class="row" data-sec="${k}" aria-haspopup="dialog"><span class="tx"><b>${t}${k==='bank'?NEW(N_BANK):''}</b><small>${esc(s)}</small></span><span class="gt">${I.gt}</span></button>`).join('')}</div>${r.closed?`<div class="note" style="margin-top:12px">${I.info}<span>This is exactly what was sent to ${sentIns?insName(r.ins):BR}. It's sealed and can't be changed.</span></div>`:''}
+  <div class="sh">Versions</div><div class="card">${V.map((v,i)=>`<div class="fl"><span class="tx"><b>Version ${v.n}${i===0?'<span class="cur-t">current</span>':''}${v.cr?NEW(N_VER):''}</b><small>Sealed ${v.d} ${m.y} · ${v.l}</small></span><button class="lnk" data-pdf="1">Open PDF</button></div>`).join('')}</div></div>`;}
 
 /* ================= part 2 · messages (7.5) — one chat per claim ================= */
 const MSGS={
- water:[{d:'22 Nov',tm:'09:12',t:"Hello! We've received your report about the water damage. We'll check it and get back to you."},{d:'5 Dec',tm:'10:05',t:'[Insurer B] needs the repair invoice for the washing machine. You find the task in the app.',nw:true}],
- car:[{d:'9 Dec',tm:'18:20',t:"We've received your report about the car accident. We hope you're OK – we'll take care of it."},{d:'10 Dec',tm:'11:40',t:'Please add photos of the damage to the rear bumper and boot lid. We need them before we send your report to [Insurer C].',nw:true}]};
+ water:[{d:'22 Nov',tm:'09:12',t:"Hello! We've received your report about the water damage. We'll check it and get back to you."},{d:'5 Dec',tm:'10:05',t:'[Insurer B] needs the repair invoice for the washing machine. You find the task in the app.',nw:true},{d:'12 Dec',tm:'15:20',t:"We've reopened your building claim: the mould under the kitchen floor comes from the same water damage. We'll send it to [Insurer A]. If you can, add photos of the mould.",nw:true}],
+ car:[{d:'9 Dec',tm:'18:20',t:"We've received your report about the car accident. We hope you're OK – we'll take care of it."},{d:'10 Dec',tm:'11:40',t:'Please add photos of the damage to the rear bumper and boot lid. We need them for your report to [Insurer C].'},{d:'15 Dec',tm:'09:30',t:'We sent an initial notice to [Insurer C] so the reporting deadline (16 Dec) is met. Please add the photos as soon as you can – they complete your report.',nw:true}]};
 function brokerMsgs(){const L=MSGS[S.claim];if(L)return L.map(m=>({who:'them',...m}));const r=reportsOf(S.claim)[0];
  return [{who:'them',d:r.rows[r.rows.length-1].d,tm:'11:02',t:'Your claim is closed. If you have any questions, just write to us here.'}];}
 function rMsgs(){const m=claimMeta(S.claim),L=brokerMsgs().concat(S.myMsgs.filter(x=>x.claim===S.claim));let last='',h='';
@@ -693,9 +768,9 @@ function rCover(){const r=cur(),g=r.gap;if(!g)return gone('Your cover','There is
  const k=g.kind,pay=k==='pay',self=k==='selfgap',adv=S.adv[pay?'pay':'cover'];
  /* each finding explains itself: its own "Why do we think so?" (user request) */
  const cv=(id,t,f,p,w)=>`<div class="cv"><b>${t}</b><span class="fact">${f}</span><p>${p}</p>${S.why===id?`<p class="whyp">${w}</p>`:''}<button class="lnk cvw" data-why="${id}" aria-expanded="${S.why===id}">${S.why===id?'Hide':(id==='red'?'How was this calculated?':'Why do we think so?')}</button></div>`;
- const under=cv('under','Your contents may be underinsured',`Insured ${polById('hh').sum} · typical for 85 m²: €55,000–90,000`,'If your contents are worth more than the sum insured, a claim is paid only in part.',
-  `We compared the sum insured in your policy schedule (${polById('hh').sum}) with the flat size you gave in your report (85 m²). Contents in a flat this size are typically worth €650–1,050 per m². Non-binding – your broker checks the details.`);
- const old=cv('old','Your policy terms are quite old','Terms from 2009','Newer terms often cover more, for example overvoltage or theft from a car.',
+ const under=cv('under',`Your sum insured may be too low${NEW(N_E3)}`,`Insured ${polById('hh').sum} · typical for 85 m²: €75,000–90,000`,self?'A flat this size usually has more contents. A broker can check your sum insured for free.':'A flat this size usually has more contents. Your broker can check your sum insured and suggest a better amount.',
+  `We compared the sum insured in your policy schedule (${polById('hh').sum}) with the flat size you gave in your report (85 m²). Contents in a flat this size are typically worth €900–1,050 per m². Non-binding – your broker checks the details.`);
+ const old=cv('old','Your policy terms are quite old','Terms from 2009','Newer terms often include more, for example overvoltage or theft from a car.',
   'Your policy schedule says the terms date from 2009. Terms are usually updated every few years, and newer ones often include more. Non-binding – your broker checks the details.');
  const red=cv('red','Why your payout was reduced','Paid €1,450 of €1,850 · reason: underinsurance',`Your contents are insured for less than they're worth, so [Insurer B] pays only part of the damage. Your broker has reviewed this.`,
   `From [Insurer B]'s decision of ${LET['Bu-dec'].d} 2026: your contents were insured for about 78% of their value, so [Insurer B] paid 78% of the €1,850 damage. ${BR} checked the calculation.`);
@@ -725,6 +800,51 @@ function rAdd(){const reps=openReps(),a=S.ad;if(!reps.length||!a)return gone('Ad
   ${a.files.length?`<div class="sh">Added</div><div class="card">${a.files.map((f,i)=>fileRow(f,isImg(f)?'2.1 MB':'280 KB',`data-adrm="${i}"`)).join('')}</div>`:''}
   <label class="fld">Details (optional)<textarea id="adnote" placeholder="For example: the dryer also stopped working.">${esc(a.note)}</textarea></label></div>
   <div class="foot"><button class="btn" data-adsend="1" ${can?'':'disabled'}>Send</button><p class="fnote">${fn}</p></div>`;}
+/* ================= correct a detail (Requirements 3.5, E13) =================
+   Entry: Your report → section sheet → "Correct" next to a detail (user decision: no separate row on the claim screen).
+   One detail by default, "+ Correct another detail" for more; each change needs its own reason; all go in as ONE new version.
+   Not correctable: type of claim, who reported, photos and documents (→ Add information). */
+const plainV=v=>String(v).replace(/ \(corrected in version \d+\)$/,'');
+const CORRECTABLE=f=>!['Type','Who reported'].includes(f);
+const COPTS={'Leak point':['Appliance hose','Water pipe','Radiator','Roof or window','Other'],'Owner or tenant':['Owner','Tenant'],'Others involved':['No one','Neighbour downstairs','Landlord','Other'],'Anyone injured':['No','Yes – you, minor','Yes – someone else']};
+const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function corrFields(r){const c=contentOf(r),F=[['Description',c.desc,'happened']];
+ c.what.forEach(([a,b])=>{if(CORRECTABLE(a))F.push([a,b,'happened']);});c.items.forEach(it=>F.push([it[0]+' · condition',it[1],'items']));c.ans.forEach(x=>F.push([x[0],x[1],'answers']));if(c.bank)F.push(['IBAN',c.bank.iban,'bank']);
+ return F.map(([f,v,sec])=>{const o=plainV(v),kind=f==='Description'?'long':f==='Date and time'?'date':/ · condition$/.test(f)?'choice':/^(Yes|No)$/.test(o)?'yesno':COPTS[f]?'choice':'text';
+  return {f,o,sec,kind,opts:kind==='yesno'?['Yes','No']:/ · condition$/.test(f)?['Damaged','Destroyed','Stolen']:COPTS[f]||null};});}
+const crRep=()=>{const reps=openReps();return reps.find(x=>x.ins===S.cr.for)||reps[0];};
+const crField=(r,f)=>corrFields(r).find(x=>x.f===f);
+function newCr(r,f){const F=crField(r,f),it={f,nv:'',why:''};
+ if(F&&F.kind==='date'){const m=F.o.match(/(\d+) (\w+) (\d{4}).*?(\d\d:\d\d)/);if(m){it.dv=`${m[3]}-${String(MONS.indexOf(m[2])+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`;it.tv=m[4];}it.nv=F.o;}
+ if(F&&F.kind==='long')it.nv=F.o;return it;}
+const crOk=(r,it)=>{const F=crField(r,it.f);return !!(F&&it.nv.trim()&&it.nv.trim()!==F.o&&it.why.trim());};
+const crCan=()=>{const r=crRep();return S.cr.items.length>0&&S.cr.items.every(it=>crOk(r,it));};
+function crNote(){const r=crRep(),N=r.version+1,L=S.cr.items;
+ return r.self?`It goes to ${insName(r.ins)} as a new version of your report.`:`${BR} checks it, then sends it to ${insName(r.ins)} as a new version.`;}
+function crInput(F,it,i){
+ if(F.kind==='date')return `<div class="crdt"><input class="inp" type="date" id="crd-${i}" value="${esc(it.dv||'')}" aria-label="Date"><input class="inp" type="time" id="crt-${i}" value="${esc(it.tv||'')}" aria-label="Time"></div>`;
+ if(F.opts)return `<div class="chips" role="group" aria-label="New value">${F.opts.map(o=>`<button data-crv="${i}|${esc(o)}" aria-pressed="${it.nv===o}"${o===F.o?' disabled title="This is what your report says"':''}>${esc(o)}</button>`).join('')}</div>`;
+ if(F.kind==='long')return `<label class="fld">Your description<textarea id="crn-${i}">${esc(it.nv)}</textarea></label>`;
+ return `<label class="fld">Correct value<input class="inp" id="crn-${i}" value="${esc(it.nv)}" autocomplete="off"></label>`;}
+/* sheet: list of correctable details → edit view of one detail (back arrow returns to the list) */
+const maskIban=v=>{const r=String(v).replace(/\s/g,'').toUpperCase();return r.length>8?`${r.slice(0,4)} •••• ${r.slice(-4)}`:r;};
+function bankSheet(){const r=cur(),b=S.bk,raw=b.iban.replace(/\s/g,''),ok=raw.length>=15&&b.holder.trim();
+ return sheetWrap('Add bank details',`<p class="pl" style="margin:-8px 0 4px">${repLine(r)}</p><p class="lead" style="margin:0">For a payout from ${insName(r.ins)}.</p>
+  <label class="fld">Account holder<input class="inp" id="bk-holder" value="${esc(b.holder)}" autocomplete="name"></label>
+  <label class="fld">IBAN<input class="inp" id="bk-iban" value="${esc(b.iban)}" placeholder="DE00 0000 0000 0000 0000 00" autocomplete="off" inputmode="text"></label>
+  <p class="rnote">Giving your bank details doesn't mean the insurer has to pay.</p>
+  <button class="btn" data-banksend="1" style="margin-top:18px" ${ok?'':'disabled'}>Add bank details</button>
+  <p class="fnote">${r.self?`It goes to ${insName(r.ins)} as a new version of your report.`:`${BR} checks it, then sends it to ${insName(r.ins)} as a new version.`}</p>`);}
+const crWrap=(head,b,label)=>`<div class="dim" data-close="1"></div><div class="sheet crsh${S.shSt?' noan':''}" role="dialog" aria-label="${esc(label)}"><div class="grab"></div><div class="shh">${head}<button class="x-b" data-close="1" aria-label="Close">${I.x}</button></div>${b}</div>`;
+function crListSheet(){const r=cur(),k=S.crSec,F=corrFields(r).filter(x=>!k||x.sec===k),st=(reportSecs(r).find(z=>z[0]===k)||[])[1]||'';
+ return crWrap(`${k?`<button class="x-b bk" data-crsecback="1" aria-label="Back">${I.back}</button>`:''}<h2 style="font-size:22px">Correct · ${esc(st)}</h2>`,`<p class="pl" style="margin:-8px 0 6px">Tap the detail that's wrong.</p>
+  ${F.map(x=>`<button class="crrow" data-crpick2="${esc(x.f)}"><span class="tx"><small>${esc(x.f)}</small><b>${esc(x.o)}</b></span><span class="gt">${I.gt}</span></button>`).join('')}
+  ${k==='happened'?`<p class="rnote">Wrong type of claim? ${r.self?'Contact us via Help.':`<button class="lnk" data-msg="1">Write to ${BR}</button>.`}</p>`:''}`,'Correct');}
+function crEditSheet(){const r=crRep(),it=S.cr.items[0],F=it&&crField(r,it.f);if(!F)return '';
+ return crWrap(`<button class="x-b bk" data-crback="1" aria-label="Back">${I.back}</button><h2 style="font-size:22px">${esc(F.f)}</h2>`,
+  `<div class="crc">${F.kind==='long'?'<small class="was" style="margin-top:-8px">Change the text where it’s wrong.</small>':`<small class="was" style="margin-top:-8px">In your report: ${esc(F.o)}</small>`}${crInput(F,it,0)}
+   <label class="fld">Reason <span class="req">· required</span><textarea id="crw-0" placeholder="For example: I checked again and remembered it wrong.">${esc(it.why)}</textarea></label></div>
+  <button class="btn" data-crsend="1" ${crCan()?'':'disabled'}>Send correction</button><p class="fnote" id="crfn">${esc(crNote())}</p>`,F.f);}
 function adforSheet(){const reps=openReps(),o=reps.map(r=>[r.ins,r.name]);if(reps.length>1)o.push(['both','Both']);
  return sheetWrap('Which report is it for?',o.map(([k,l])=>`<button class="opt" data-adpick="${k}" aria-pressed="${S.ad.for===k}"><span class="rd"></span>${esc(l)}</button>`).join(''));}
 
@@ -733,17 +853,12 @@ function rLetters(){const r=cur(),L=lettersList(r);
  return `<div class="scr">${hdr('Insurer letters',repLine(r))}<div class="card">${L.map(l=>`<button class="row" data-letter="${l.k}"><span class="tx"><b>${esc(l.t)} · ${esc(l.d)}</b><small>${esc(l.sub)}</small></span>${l.nw&&!S.seen[l.k]?'<span class="badge new">1 new</span>':''}<span class="gt">${I.gt}</span></button>`).join('')}</div>
   <p class="fnote" style="text-align:left;margin-top:12px">Letters from ${insName(r.ins)} about this report.${r.self?'':` ${BR} gets them first and adds them here.`}</p></div>`;}
 function rLetter(){const r=cur(),L=lettersList(r),l=L.find(x=>x.k===S.letter)||L[0],m=claimMeta(S.claim);if(!l)return gone('Insurer letter','There is no letter for this report.');
- let todo;
- const sent=S.done.invoice||S.done.selfinv;
- if(l.todo==='task')todo=r.task?(r.task.id==='selfinv'?`<p>Send the repair invoice by ${r.task.due}. We prepare the e-mail.</p><button class="btn" data-task="selfinv">Prepare the e-mail</button>`:`<p>Upload the repair invoice by ${r.task.due}.</p><button class="btn" data-task="invoice">Open the task</button>`):`<b>Done</b><p>You sent the invoice${sent?' on '+sent:''}.</p>`;
- else if(l.todo==='cal')todo=`<p>Bring the car or meet the expert on 18 Dec, 10:00–12:00.</p><button class="btn sec" data-cal="1">${I.cal}Add to calendar</button>`;
- else todo=`<b>Nothing to do</b>${l.nt?`<p>${esc(l.nt)}</p>`:''}`;
+ /* no "What you need to do" block in the letter (user decision) – tasks live on the claim screen and in To do */
  return `<div class="scr">${hdr('Insurer letter',repLine(r))}
   <h1 class="h1">${esc(l.t)}</h1><p class="pl">${l.d} ${m.y} · from ${insName(r.ins)}</p>
   <div class="ai"><div class="hd"><b>What it means</b><span class="aitag">${I.spark}AI summary</span></div><p>${esc(l.sum)}</p></div>
   ${l.rev&&!r.self?`<div class="note">${I.check}<span>Your broker has reviewed this.</span></div>`:''}
   ${r.self&&l.t==='Decision'&&/Declines/.test(l.sub)?`<div class="note blk"><div class="l">${I.info}<span>A broker or lawyer can review this decision.</span></div><button class="btn sec" data-broker="1">Find a broker</button></div>`:''}
-  <div class="sh">What you need to do</div><div class="cv" style="margin-top:0">${todo}</div>
   <div class="sh">Original letter</div><div class="page"><div class="ph"><b>${insName(r.ins)}</b><span>Claims department</span></div>[Your name]<br>Musterstraße 12<br>10115 Berlin<span class="pt">${esc(l.t)} · claim no. [number] · ${l.d} ${m.y}</span><i></i><i></i><i style="width:80%"></i><i></i><i style="width:55%"></i><i></i><i style="width:35%"></i></div>
   <button class="btn sec" data-orig="1" style="margin-top:12px">${I.ext}Open original</button></div>`;}
 
@@ -876,7 +991,7 @@ const SCR={claims:()=>rClaims(),closedall:()=>rClosedAll(),claim:()=>rClaim(),br
 function render(top){const app=$('#app'),sc=app.querySelector('.scr'),y=sc?sc.scrollTop:0,car=$('#car'),cx=car?car.scrollLeft:0,same=!top&&render.scr===S.screen;
  let h=(SCR[S.screen]||SCR.claims)();
  if(S.sheet&&S.sheet.startsWith('sec:'))h+=secSheet();else if(S.sheet==='help')h+=helpSheet();else if(S.sheet&&S.sheet.startsWith('broker'))h+=brokerSheet(+S.sheet.slice(6));
- else if(S.sheet==='adfor')h+=adforSheet();else if(S.sheet==='addpol')h+=addpolSheet();else if(S.sheet==='reading')h+=readingSheet();
+ else if(S.sheet==='adfor')h+=adforSheet();else if(S.sheet==='crlist')h+=crListSheet();else if(S.sheet==='bankadd')h+=bankSheet();else if(S.sheet==='credit')h+=crEditSheet();else if(S.sheet==='addpol')h+=addpolSheet();else if(S.sheet==='reading')h+=readingSheet();
  else if(S.sheet==='edit')h+=editSheet();else if(S.sheet==='code')h+=codeSheet();else if(S.sheet==='chan')h+=chanSheet();else if(S.sheet==='signout')h+=signoutSheet();
  else if(S.sheet==='delete')h+=deleteSheet();else if(S.sheet==='withdraw')h+=withdrawSheet();else if(S.sheet==='remove')h+=removeSheet();else if(S.sheet==='poledit')h+=poleditSheet();
  app.innerHTML=h;render.scr=S.screen;
@@ -899,8 +1014,8 @@ function render(top){const app=$('#app'),sc=app.querySelector('.scr'),y=sc?sc.sc
 /* ================= panel ================= */
 const SL=[
  ['My claims',[['claims','My claims'],['closedall','Closed claims · all'],['help','Help sheet'],['contact','Help → Contact broker'],['faq-statuses','FAQ · What do the statuses mean?'],['faq-later','FAQ · How do I add documents later?'],['faq-sealed',"FAQ · Why can't I change a sent report?"],['faq-data','FAQ · Who can see my data?']]],
- ['Claim screen',[['c-water-a','Water damage · Building'],['c-water-b','Water damage · Household contents'],['c-car','Car accident · Broker checking'],['c-storm','Storm (closed · declined)'],['c-burglary','Burglary (closed · reduced)']]],
- ['Claim pages',[['task','Task · Upload the repair invoice'],['task-ph','Task · Add photos (overdue)'],['mail','Prepared e-mail (self-report)'],['ok','Confirmation · Sent to [Broker name]'],['report','Your report · Household contents'],['msgs','Messages · Water damage'],['cover','Your cover · possible gap'],['cover-self','Your cover · self-report'],['payout','About your payout · Burglary'],['addinfo','Add information'],['letters','Insurer letters · Household contents'],['letter','Insurer letter · Document request']]],
+ ['Claim screen',[['c-water-a','Water damage · Building (reopened) · NEW'],['c-water-b','Water damage · Household contents'],['c-car','Car accident · Initial notice · NEW'],['c-storm','Storm (closed · declined)'],['c-burglary','Burglary (closed · reduced)']]],
+ ['Claim pages',[['task','Task · Upload the repair invoice'],['task-ph','Task · Add photos (overdue)'],['mail','Prepared e-mail (self-report)'],['ok','Confirmation · Sent to [Broker name]'],['report','Your report · Household contents'],['msgs','Messages · Water damage'],['cover','Your cover · possible gap'],['cover-self','Your cover · self-report'],['payout','About your payout · Burglary'],['addinfo','Add information'],['bankadd','Bank details · add (sheet) · NEW'],['correct','Correct · What happened (sheet) · NEW'],['correct-ed','Correct · edit Leak point (sheet) · NEW'],['letters','Insurer letters · Household contents'],['letter','Insurer letter · Document request']]],
  ['Account',[['a-acc','Account'],['a-edit','Edit your details (sheet)'],['a-brokers','My brokers (2 brokers)'],['a-policies','My policies'],['a-addpol','Add a policy (sheet)'],['a-pol-hh','Policy · Household contents (broker)'],['a-pol-pl','Policy · Personal liability (own)'],['a-pol-bike','Policy · Bicycle insurance (own, mandate)'],['a-ended','Ended policies'],['a-vault','Document vault'],['a-photo','Photo viewer'],['a-doc','Document viewer'],['a-notif','Notifications'],['a-consents','Consents'],['a-legal','Legal'],['a-privacy','Privacy notice'],['a-signout','Sign out (sheet)'],['a-signedout','Signed out'],['a-delete','Delete account (sheet)'],['a-deleted','Account deleted']]]];
 let curJ=null;
 const SUB=['task','mail','ok','report','msgs','cover','letters','letter','addinfo','okp'];
@@ -927,6 +1042,9 @@ function nav(k){const need=['mail','cover-self'].includes(k)?'self':['task','ok'
  else if(k==='cover'||k==='cover-self'){toC('water',1);sub('cover',{why:false});}
  else if(k==='payout'){toC('burglary');sub('cover',{why:false});}
  else if(k==='addinfo'){toC('water',1);sub('addinfo',{ad:{for:'B',files:[],note:''}});}
+ else if(k==='bankadd'){toC('water',1);sub('report',{sec:null});S.bk={iban:'',holder:S.me.name};S.sheet='bankadd';}
+ else if(k==='correct'){toC('water',1);sub('report',{sec:null});S.crSec='happened';S.crDirect=false;S.sheet='crlist';}
+ else if(k==='correct-ed'){toC('water',1);sub('report',{sec:null});S.crSec='answers';S.crDirect=false;S.cr={for:'B',items:[newCr(cur(),'Leak point')]};S.sheet='credit';}
  else if(k==='letters'){toC('water',1);sub('letters');}
  else if(k==='letter'){toC('water',1);S.seen['B-req']=true;sub('letter',{letter:'B-req'});}
  else if(k.startsWith('a-')){const m={'a-acc':['account'],'a-edit':['account',{sheet:'edit'}],'a-brokers':['brokers'],'a-policies':['policies'],'a-addpol':['policies',{sheet:'addpol',addFrom:'policies'}],'a-pol-hh':['policy',{pol:'hh'}],'a-pol-pl':['policy',{pol:'pl'}],'a-pol-bike':['policy',{pol:'bike'}],'a-ended':['ended'],'a-vault':['vault'],
@@ -938,6 +1056,7 @@ function renderPanel(){const P=$('#panel');
  P.innerHTML=`<button class="pn-x" data-pnclose="1" aria-label="Close panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>After sending · Schadenpilot</h3><p class="sub">Client app prototype · today is 16 Dec 2026. This panel is not part of the app.</p>
  <div class="pn-h">Scenario</div><div class="seg">${[['main','Main (broker client)'],['self','Self-report']].map(([k,l])=>`<button data-scen="${k}" aria-pressed="${S.scenario===k}">${l}</button>`).join('')}</div>
  <div class="pn-h">Screens</div><div class="jl">${SL.map(([g,items])=>`<div class="g">${g}</div>${items.map(([k,l])=>`<button data-jump="${k}" aria-current="${curJ===k}">${l}</button>`).join('')}`).join('')}</div>
+ <label class="pn-chk"><input type="checkbox" id="newt" ${document.body.classList.contains('nonew')?'':'checked'}> Show <span class="newb" style="margin:0">NEW</span> badges (hover for what changed)</label>
  <button class="reset" data-reset="1">Reset</button>
  <p class="pn-note">Swipe the Water damage report cards: the task, timeline, gap notice, actions and documents below – and every screen opened from them – belong to the selected report. The user's actions (sending the invoice, requesting advice, opening a letter, adding information or a policy) change the data; jumping keeps it. Reset restores brief sections 4–5.</p>`;}
 
@@ -974,14 +1093,14 @@ document.addEventListener('click',e=>{const t=e.target,on=a=>t.closest('['+a+']'
  if(on('data-aisave')){const k=S.tk,a=$('#aiamt').value.replace(/[€\s]/g,''),d=$('#aidate').value.trim();if(a)k.amt=a;if(d)k.date=d;k.ai='ok';render();return;}
  if(on('data-aicancel')){S.tk.ai=S.tk.prevAi||'ask';render();return;}
  if(on('data-tksend')){const x=taskCtx();if(!x||!S.tk.files.length)return;const {t,r}=x,nv=r.version+1;
-  S.done[t.id]=today();S.upl[t.id]=S.tk.files.slice();if(t.id==='invoice')S.invAmt='€'+S.tk.amt;S.actT[S.claim]=Date.now();S.act[S.claim]=t.id==='photos'?'Photos sent':'Invoice sent';
-  toOk({t:`Sent to ${BR}`,s:t.id==='photos'?`They check your report and send it to ${insName(r.ins)}.`:`They check it and send it to ${insName(r.ins)} as version ${nv} of your report.`});return;}
+  S.done[t.id]=today();S.upl[t.id]=S.tk.files.slice();if(t.id==='invoice')S.invAmt='€'+S.tk.amt;S.actT[S.claim]=Date.now();S.act[S.claim]=t.id==='photos'?'Photos sent':t.id==='drying'?'Drying report sent':'Invoice sent';
+  toOk({t:`Sent to ${r.self?insName(r.ins):BR}`,s:t.id==='photos'?`They send your photos to ${insName(r.ins)} to complete your report.`:r.self?`It's added to your report as version ${nv}.`:`They check it and send it to ${insName(r.ins)} as version ${nv} of your report.`});return;}
  if(on('data-mailsend')){const r=cur();if(!S.tk.files.length)return;S.done.selfinv=today();S.upl.selfinv=S.tk.files.slice();S.actT[S.claim]=Date.now();S.act[S.claim]='Invoice sent';
   toOk({t:`Sent to ${insName(r.ins)}`,s:`Your e-mail with the invoice went to ${insName(r.ins)}. We've added a copy to your claim.`});return;}
  if(on('data-toclaim')){S.screen='claim';S.sheet=null;S.hist=[{screen:'claims'}];render(true);return;}
  /* your report */
  if(on('data-report')){go('report',{sec:null});return;}
- if((el=on('data-sec'))){S.sheet='sec:'+el.dataset.sec;render();return;}
+ if((el=on('data-sec'))){S.shSt=false;S.sheet='sec:'+el.dataset.sec;render();return;}
  if(on('data-pdf')){toast('Opens the PDF');return;}
  if(on('data-dl')){toast('Downloads the PDF');return;}
  /* messages */
@@ -1005,6 +1124,23 @@ document.addEventListener('click',e=>{const t=e.target,on=a=>t.closest('['+a+']'
   const msg=tg.length>1?`They check it and send it to ${tg.map(r=>insName(r.ins)).join(' and ')} as a new version of each report.`:self?`It's added to your report as version ${tg[0].version+1}.`:`They check it and send it to ${insName(tg[0].ins)} as version ${tg[0].version+1} of your report.`;
   const ex=S.extra[S.claim]=S.extra[S.claim]||{};tg.forEach(r=>(ex[r.ins]=ex[r.ins]||[]).push({d:today(),files:a.files.slice(),note:a.note}));S.actT[S.claim]=Date.now();S.act[S.claim]='Information added';
   toOk({t:`Sent to ${self?insName(tg[0].ins):BR}`,s:msg});return;}
+ /* correct a detail (from Your report): list sheet → edit sheet */
+ if((el=on('data-crsec'))){const r=cur(),k=el.dataset.crsec,F=corrFields(r).filter(x=>x.sec===k);S.crSec=k;S.shSt=true;
+  if(F.length===1){S.crDirect=true;S.cr={for:r.ins,items:[newCr(r,F[0].f)]};S.sheet='credit';}else{S.crDirect=false;S.sheet='crlist';}render();return;}
+ if(on('data-crsecback')){S.shSt=true;S.sheet='sec:'+S.crSec;render();return;}
+ if((el=on('data-crpick2'))){const r=cur();S.cr={for:r.ins,items:[newCr(r,el.dataset.crpick2)]};S.shSt=true;S.sheet='credit';render();return;}
+ if(on('data-crback')){S.shSt=true;S.sheet=S.crDirect?'sec:'+S.crSec:'crlist';render();return;}
+ if((el=on('data-crv'))){if(el.disabled)return;const [i,v]=el.dataset.crv.split('|');S.cr.items[+i].nv=v;
+  el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));const b=$('[data-crsend]');if(b)b.disabled=!crCan();const n=$('#crfn');if(n)n.textContent=crNote();return;}
+ if(on('data-crsend')){if(!crCan())return;const r=crRep(),ex=S.extra[S.claim]=S.extra[S.claim]||{},n=S.cr.items.length;
+  (ex[r.ins]=ex[r.ins]||[]).push({d:today(),files:[],note:'',v:r.version,corr:S.cr.items.map(it=>({f:it.f,o:crField(r,it.f).o,n:it.nv.trim(),why:it.why.trim()}))});
+  S.actT[S.claim]=Date.now();S.act[S.claim]=n>1?'Details corrected':'Detail corrected';
+  S.shSt=false;toOk({t:`Sent to ${r.self?insName(r.ins):BR}`,s:r.self?`Your correction${n>1?'s are':' is'} added to your report as version ${r.version+1}.`:`They check your correction${n>1?'s':''} and send ${n>1?'them':'it'} to ${insName(r.ins)} as version ${r.version+1} of your report.`});return;}
+ /* bank details (Your report) */
+ if(on('data-bankadd')){S.bk={iban:'',holder:S.me.name};S.sheet='bankadd';render();const i=$('#bk-iban');if(i)i.focus();return;}
+ if(on('data-banksend')){const r=cur(),b=S.bk,raw=b.iban.replace(/\s/g,'');if(raw.length<15||!b.holder.trim())return;
+  S.bank[S.claim+'|'+r.ins]={iban:maskIban(raw),holder:b.holder.trim()};const ex=S.extra[S.claim]=S.extra[S.claim]||{};(ex[r.ins]=ex[r.ins]||[]).push({d:today(),files:[],note:'',v:r.version,bank:true});
+  S.actT[S.claim]=Date.now();S.act[S.claim]='Bank details added';S.sheet=null;render();toast(`Sent to ${r.self?insName(r.ins):BR}`);return;}
  /* insurer letters */
  if(on('data-letters')){go('letters');return;}
  if((el=on('data-letter'))){const k=el.dataset.letter;if(!k)return;S.seen[k]=true;go('letter',{letter:k});return;}
@@ -1049,7 +1185,23 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet&&S.sheet!==
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='code'){t.value=t.value.replace(/\D/g,'').slice(0,6);const v=t.value,n=Math.min(v.length,5);document.querySelectorAll('#otp i').forEach((b,i)=>{b.textContent=v[i]||'';b.className=(v[i]?'f':'')+(i===n?' nx':'');});const b=$('[data-codeok]');if(b)b.disabled=v.length!==6;}
  if(t.id==='tknote'&&S.tk)S.tk.note=t.value;
+ if((t.id==='bk-iban'||t.id==='bk-holder')&&S.bk){if(t.id==='bk-iban'){const pos=t.value.length;t.value=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,34).replace(/(.{4})/g,'$1 ').trim();S.bk.iban=t.value;}else S.bk.holder=t.value;
+  const b=$('[data-banksend]');if(b)b.disabled=!(S.bk.iban.replace(/\s/g,'').length>=15&&S.bk.holder.trim());}
+ if(S.cr&&/^cr[nwdt]-\d+$/.test(t.id)){const k=t.id[2],it=S.cr.items[+t.id.split('-')[1]];
+  if(k==='n')it.nv=t.value;else if(k==='w')it.why=t.value;else{if(k==='d')it.dv=t.value;else it.tv=t.value;
+   const m=(it.dv||'').match(/(\d{4})-(\d\d)-(\d\d)/);it.nv=m?`${+m[3]} ${MONS[+m[2]-1]} ${m[1]} · about ${it.tv||'00:00'}`:'';}
+  const b=$('[data-crsend]');if(b)b.disabled=!crCan();const n=$('#crfn');if(n)n.textContent=crNote();}
  if(t.id==='adnote'&&S.ad){S.ad.note=t.value;const b=$('[data-adsend]');if(b)b.disabled=!(S.ad.files.length||t.value.trim());}});
+/* NEW badge tooltip: hover, focus or tap */
+function tipShow(el){const t=$('#tip');t.textContent=el.dataset.tip||'';if(!el.dataset.tip)return;t.classList.add('on');const b=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+ const x=Math.min(Math.max(8,b.left+b.width/2-w/2),innerWidth-w-8);let y=b.top-h-8;if(y<8)y=b.bottom+8;t.style.left=x+'px';t.style.top=y+'px';}
+const tipHide=()=>$('#tip').classList.remove('on');
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('.newb[data-tip]');el?tipShow(el):tipHide();});
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('.newb[data-tip]'))tipShow(e.target);});
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.newb[data-tip]');if(el){e.preventDefault();e.stopPropagation();tipShow(el);}else tipHide();},true);
+document.addEventListener('scroll',tipHide,true);
+document.body.classList.add('nonew');
+document.addEventListener('change',e=>{if(e.target.id==='newt'){document.body.classList.toggle('nonew',!e.target.checked);tipHide();}});
 render(true);
 </script>
 </body>
